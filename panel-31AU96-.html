@@ -25,7 +25,7 @@ button.g{background:#fff;color:var(--dark);border:1px solid #ccc}button.k{backgr
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}.cards div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:11px 18px;border-radius:10px;z-index:50;display:none;max-width:90%}#toast.err{background:#b00020}
 #login{max-width:340px;margin:12vh auto;padding:20px}
-.cl{width:70px}.th{width:44px;height:44px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;flex:none}.th.ph{display:flex;align-items:center;justify-content:center;font-size:20px;background:#f3f3f3}.xw{position:relative}.xw input{padding-right:38px}.xw .xb{position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:4px 10px;font-size:18px;line-height:1}.tg{cursor:pointer;margin:0!important}.pr{width:95px}
+.cl{width:70px}.th{width:44px;height:44px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;flex:none}.th.ph{display:flex;align-items:center;justify-content:center;font-size:20px;background:#f3f3f3}.xw{position:relative}.cpk{position:relative}.cpr{display:flex;gap:6px;align-items:center}.cpr input{flex:1;min-width:0}.cpr .qa{flex:none;width:42px;height:40px;padding:0;font-size:22px;line-height:1}.qcb{position:absolute;z-index:30;left:0;right:0;top:100%;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:12px}.qcb:before{content:"";position:absolute;top:-7px;right:14px;width:12px;height:12px;background:#fff;border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}.qcb h4{margin:0 0 8px;font-size:15px}.qcb input{margin-bottom:6px}.qcb .qbt{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}.xw input{padding-right:38px}.xw .xb{position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:4px 10px;font-size:18px;line-height:1}.tg{cursor:pointer;margin:0!important}.pr{width:95px}
 .srow{cursor:pointer}.sd{display:none;margin:0 0 8px;padding:8px 10px;background:#f6f6f6;border-radius:8px;font-size:13px}.sd div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.sd .t{border-top:1px solid #ddd;margin-top:4px;padding-top:4px;font-weight:600}.srow:hover .sd,.srow.open .sd{display:block}
 @media(max-width:560px){.g2,.g3{grid-template-columns:1fr}.row{flex-wrap:wrap}}
 </style></head><body>
@@ -154,7 +154,10 @@ function custRes(){
 function custPick(){
   var c=S.sc&&S.C.filter(function(x){return x.no===S.sc})[0];
   if(c)return'<div><span class="mut">Müşteri / Cari</span><div class="row" style="border:1px solid #ccc;border-radius:8px;padding:6px 10px"><div class="n"><b>'+esc(c.ad)+'</b><small>Bakiye: '+m(c.bakiye)+'</small></div><button class="g" data-csx="1">Değiştir</button></div></div>';
-  return'<div><span class="mut">Müşteri / Cari (isteğe bağlı)</span><input id="csq" placeholder="Cari ara (ünvan veya vergi no)..." value="'+esc(S.csq||"")+'"><div id="csres">'+custRes()+"</div></div>"}
+  var f=S.qf||{};
+  return'<div class="cpk"><span class="mut">Müşteri / Cari (isteğe bağlı)</span><div class="cpr"><input id="csq" placeholder="Cari ara (ünvan veya vergi no)..." value="'+esc(S.csq||"")+'"><button class="qa" id="qcb" title="Yeni cari ekle">+</button></div>'+
+   (S.qcO?'<div class="qcb"><h4>Yeni cari</h4><input id="q_n" placeholder="Ünvan *" value="'+esc(f.n||"")+'"><input id="q_p" placeholder="Telefon" value="'+esc(f.p||"")+'"><div class="g2"><input id="q_v" placeholder="Vergi no" value="'+esc(f.v||"")+'"><input id="q_x" placeholder="Vergi dairesi" value="'+esc(f.x||"")+'"></div><input id="q_c" placeholder="Yetkili" value="'+esc(f.c||"")+'"><div class="qbt"><button class="g" id="qcx">Vazgeç</button><button id="qcs">Kaydet</button></div></div>':"")+
+   '<div id="csres">'+custRes()+"</div></div>"}
 function saleRes(){var res=S.q.length>1?filt(S.q).slice(0,25):[];
   return res.map(function(p){return'<div class="row">'+thumb(p)+'<div class="n">'+esc(p.ad)+"<small>"+esc(p.marka)+(p.kod?" · "+esc(p.kod):"")+"</small></div>"+badge(p)+'<span class="p">'+(p.fiyat?m(p.fiyat):"—")+'</span><button data-add="'+p.id+'">Ekle</button></div>'}).join("")}
 function vSale(){var c=calc();
@@ -378,6 +381,7 @@ $("view").addEventListener("input",function(e){
   var t=e.target,id=t.id;
   if(id==="nt")S.nt=t.value;
   if(id==="sd")S.sd=t.value;
+  if(id&&id.slice(0,2)==="q_"){S.qf=S.qf||{};S.qf[id.slice(2)]=t.value}
   else if(id==="kr"){S.kr=t.value;upd()}
   else if(id==="q"){S.q=t.value;$("qres").innerHTML=saleRes();$("qx").style.display=S.q?"":"none"}
   else if(id==="csq"){S.csq=t.value;$("csres").innerHTML=custRes()}
@@ -396,7 +400,7 @@ $("view").addEventListener("input",function(e){
 });
 $("view").addEventListener("change",function(e){var t=e.target;if(t.id==="bm"){S.bm=t.checked;render()}if(t.dataset.bpm!==undefined)S.bpays[t.dataset.bpm].m=t.value;if(t.dataset.pk!==undefined){S.pays[t.dataset.pk].k=t.checked;upd()}if(t.id==="sc")S.sc=t.value;if(t.dataset.pm!==undefined)S.pays[t.dataset.pm].m=t.value;if(t.id==="src")S.src=t.value;if(t.id==="sd"){S.sd=t.value;render()}if(t.id==="low"){S.low=t.checked;render()}});
 $("view").addEventListener("click",function(e){
-  var el=e.target.closest("[data-add],[data-del],[data-c],[data-cp],[data-cs],[data-sin],[data-sset],[data-cs2],[data-csx],[data-pd],[data-pf],[data-tg],#qx,#addt,#spay,[data-ts],[data-badd],[data-bdel],#baddpay,[data-bpd],[data-bpf],#bsave,[data-cb],[data-csp],#addp,#addpay,#save,#addc,#paybtn"),d;if(!el)return;d=el.dataset;
+  var el=e.target.closest("[data-add],[data-del],[data-c],[data-cp],[data-cs],[data-sin],[data-sset],[data-cs2],[data-csx],[data-pd],[data-pf],[data-tg],#qx,#addt,#spay,[data-ts],[data-badd],[data-bdel],#baddpay,[data-bpd],[data-bpf],#bsave,[data-cb],[data-csp],#addp,#addpay,#save,#addc,#paybtn,#qcb,#qcx,#qcs"),d;if(!el)return;d=el.dataset;
   if(d.add){var p=S.P.filter(function(x){return x.id===d.add})[0],ex=S.cart.filter(function(l){return l.id===p.id})[0];if(ex)ex.qty=Number(ex.qty)+1;else S.cart.push({id:p.id,ad:p.ad,qty:1,price:p.fiyat,img:p.img});render()}
   else if(d.del!==undefined){S.cart.splice(d.del,1);render()}
   else if(d.cs2!==undefined){S.sc=d.cs2;S.csq="";render()}
@@ -434,6 +438,10 @@ $("view").addEventListener("click",function(e){
     if(!pl.length||Math.abs(sm-c1.a)>0.01)return toast("Ödeme payları ara toplama (KDV hariç) eşit olmalı. Kalan: "+m(c1.a-sm),1);
     if(pl.some(function(q){return q.method==="Veresiye"})&&!S.sc)return toast("Açık hesap için cari seçin",1);
     act(function(){return api("sale",{customerNo:S.sc,payment:pl[0].method,payments:pl,source:$("src").value,note:$("nt").value,date:S.sd||today(),items:S.cart.map(function(l){return{id:l.id,qty:l.qty,price:l.price}})})},"Satış kaydedildi").then(function(r){if(r){S.cart=[];S.q="";S.sc="";S.csq="";S.nt="";S.sd="";S.pays=[{m:S.pays[0].m,a:"",k:S.pays[0].k}];return fresh()}})}
+  else if(el.id==="qcb"){if(S.qcO)S.qcO=false;else{S.qcO=true;S.qf={n:S.csq||""}}render();if(S.qcO){var n=$("q_n");n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
+  else if(el.id==="qcx"){S.qcO=false;S.qf={};render()}
+  else if(el.id==="qcs"){var f=S.qf||{};if(!String(f.n||"").trim()){toast("Ünvan gerekli",1);return}
+    act(function(){return api("addCust",{name:f.n.trim(),contact:f.c||"",phone:f.p||"",tax:f.v||"",note:f.x||""})},"Cari eklendi ve seçildi").then(function(r){if(r&&r.no){S.sc=String(r.no);S.csq="";S.qcO=false;S.qf={};return fresh()}})}
   else if(el.id==="addc"){act(function(){return api("addCust",{name:$("nn").value,contact:$("nc").value,phone:$("np").value,tax:$("nv").value,note:$("nx").value})},"Cari eklendi").then(function(r){if(r){S.cOpen=false;return fresh()}})}
   else if(el.id==="paybtn"){act(function(){return api("pay",{customerNo:S.cust,amount:$("pa").value,method:$("pm").value,note:$("pn").value})},"Tahsilat kaydedildi").then(function(r){if(r)return reCust()})}
   else if(d.cp){if(confirm("Tahsilat iptal edilsin mi?"))act(function(){return api("cancelPay",{no:d.cp,customerNo:S.cust})},"İptal edildi").then(function(r){if(r)return reCust()})}
