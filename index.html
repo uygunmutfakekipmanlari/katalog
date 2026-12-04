@@ -493,6 +493,34 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
   .hbtn.wa{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* hamburger menu: the filter panel opens as a left drawer on every page; on wide screens in the shop it sits inline and can be hidden */
+.mbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+.mbtn .ico{width:24px;height:24px}
+.fsec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding-right:16px}
+.fsec>summary::-webkit-details-marker{display:none}
+.fsec>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-top:-4px;transition:transform .15s}
+.fsec:not([open])>summary::after{transform:rotate(-45deg);margin-top:0}
+.fsec>summary h2{pointer-events:none}
+@media (min-width:901px){
+  .side .shd{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 0 16px}
+  .side .shd h2{margin:0;font-size:16px;color:var(--mut)}
+  .side .shd button{border:0;background:none;font-size:24px;width:36px;height:36px;cursor:pointer;color:var(--mut)}
+  body.fcol .main .in{grid-template-columns:1fr}
+  body.fcol .ftog{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:600;cursor:pointer}
+  body:not(.shop) .side,body.fcol .side{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(340px,88%);max-height:none;z-index:31;border-radius:0;border:0;transform:translateX(-100%);transition:transform .22s;visibility:hidden;padding:0 0 30px}
+  body:not(.shop) .side .shd,body.fcol .side .shd{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 8px 6px 16px;z-index:1}
+  body:not(.shop) .side .shd h2,body.fcol .side .shd h2{font-size:19px;color:inherit}
+  body:not(.shop).fopen .side,body.fcol.fopen .side{transform:none;visibility:visible}
+}
+@media (max-width:900px){
+  .side{inset:0 auto 0 0;transform:translateX(-100%)}
+  .mbtn{width:40px;height:40px;margin-right:-6px}
+}
+body.fopen:not(.shop) .main{display:block}
+body.fopen:not(.shop) .main section{display:none}
+body.fopen:not(.shop) .main .in{padding:0}
+body.fopen .ov{display:block}
 </style>
 </head>
 <body>
@@ -504,6 +532,7 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="18" r=".6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
 <symbol id="i-l" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
 <symbol id="i-r" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
@@ -517,6 +546,7 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <a href="https://wa.me/905326038025" target="_blank" rel="noopener"><svg class="ico f"><use href="#i-wa"/></svg>0532 603 8025</a>
 </div></div>
 <header class="hd"><div class="in">
+<button class="mbtn" id="mbtn" aria-label="Kategoriler ve markalar" aria-controls="side" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg></button>
 <a class="logo" href="./" aria-label="Uygun Mutfak Ekipmanları ana sayfa"><img src="logo.jpg" width="462" height="166" alt="Uygun Mutfak Ekipmanları"></a>
 <label class="srch"><span class="sr">Ürün ara</span><svg class="ico"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Ürün adı, marka veya ürün kodu ara" autocomplete="off" enterkeyhint="search"></label>
 <div class="hact">
@@ -553,13 +583,13 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 </div></section>
 <main class="main" id="urunler"><div class="in">
 <aside class="side" id="side" aria-label="Filtreler">
-<div class="shd"><h2>Filtrele</h2><button id="fclose" aria-label="Filtreleri kapat">×</button></div>
-<h2>Kategori</h2>
-<ul class="flist" id="clist"></ul>
+<div class="shd"><h2>Kategoriler ve markalar</h2><button id="fclose" aria-label="Menüyü kapat" title="Gizle">×</button></div>
+<details class="fsec" id="fsc" open><summary><h2>Kategori</h2></summary>
+<ul class="flist" id="clist"></ul></details>
 <hr>
-<h2>Marka</h2>
+<details class="fsec" id="fsb" open><summary><h2>Marka</h2></summary>
 <input class="bfind" id="bfind" type="search" placeholder="Marka ara" aria-label="Marka ara">
-<ul class="flist blist" id="blist"></ul>
+<ul class="flist blist" id="blist"></ul></details>
 </aside>
 <section aria-labelledby="ttl">
 <nav class="crumb" aria-label="Konum"><button id="home2">Ana sayfa</button> › <span id="crumbc">Tüm ürünler</span></nav>
@@ -1148,10 +1178,17 @@ document.addEventListener("click",function(e){
   else if(b.id==="cclear"){cart={};saveCart();drawCart()}
   else if(b.id==="home2")goHome(true);
   else if(b.id==="eclr"){state.q="";$("q").value="";state.cat=-1;state.brand="";filter()}
-  else if(b.id==="ftog")document.body.classList.add("fopen");
-  else if(b.id==="fclose")document.body.classList.remove("fopen");
+  else if(b.id==="ftog"){if(page==="shop"&&matchMedia("(min-width:901px)").matches)setFcol(false);else openMenu(true)}
+  else if(b.id==="mbtn")toggleMenu();
+  else if(b.id==="fclose"){if(sideInline()){setFcol(true)}else openMenu(false)}
 });
-$("ov").onclick=function(){openCart(false)};
+$("ov").onclick=function(){openCart(false);openMenu(false)};
+// Menu: on wide screens in the shop the panel is inline, so the button hides/shows it; elsewhere it slides in from the left.
+function sideInline(){return page==="shop"&&!document.body.classList.contains("fcol")&&matchMedia("(min-width:901px)").matches}
+function setFcol(on){document.body.classList.toggle("fcol",on);try{localStorage.setItem("fcol",on?"1":"")}catch(e){}if(!on)openMenu(false)}
+function openMenu(o){document.body.classList.toggle("fopen",o);$("mbtn").setAttribute("aria-expanded",o?"true":"false");if(o)setTimeout(function(){var x=$("side").querySelector("button.on")||$("fclose");x.focus()},60)}
+function toggleMenu(){if(sideInline()){setFcol(true);return}if(page==="shop"&&document.body.classList.contains("fcol")&&matchMedia("(min-width:901px)").matches&&!document.body.classList.contains("fopen")){setFcol(false);return}openMenu(!document.body.classList.contains("fopen"))}
+try{if(localStorage.getItem("fcol"))document.body.classList.add("fcol")}catch(e){}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("drawer").classList.contains("open"))openCart(false);document.body.classList.remove("fopen")}});
 function setView(v){view=v;try{localStorage.setItem("view",v)}catch(e){}state.shown=STEP();render()}
 $("vg").onclick=function(){setView("grid")};
