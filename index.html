@@ -224,6 +224,60 @@ body.shop .hero,body.shop .hcats,body.shop .hbr{display:none}
 main.corp{display:none;background:var(--steel-2)}
 body.corp main.corp{display:block}
 body.corp .hero,body.corp .hcats,body.corp .hbr,body.corp .how{display:none}
+main.cow{display:none;background:var(--steel-2)}
+body.co main.cow{display:block}
+body.co .mcart{display:none!important}
+body.co .hero,body.co .hcats,body.co .hbr,body.co .how{display:none}
+.cow>.in{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:24px;padding-top:22px;padding-bottom:44px;align-items:start}
+.cof,.cos,.cores{background:#fff;border:1px solid var(--line);border-radius:6px;padding:24px 26px}
+.cof h1,.cores h1{font-family:var(--cond);font-size:32px;line-height:1.1;margin:0 0 4px}
+.cof .lead{color:var(--mut);margin:0 0 6px}
+.cof h2,.cos h2{font-family:var(--cond);font-size:21px;margin:22px 0 10px}
+.cos h2{margin-top:0}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg .w{grid-column:1/-1}
+.cof label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:600}
+.cof input,.cof textarea{font:inherit;font-size:15px;font-weight:400;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.cof textarea{min-height:70px;resize:vertical}
+.cof .opt{font-weight:400;color:var(--mut)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.cof .seg label{flex-direction:row;align-items:center;gap:8px;border:1px solid var(--line);padding:10px 14px;border-radius:6px;cursor:pointer;font-size:14.5px}
+.cof .seg label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.kurum{display:none}.kurum.on{display:grid}
+.tinfo{background:var(--steel);border-radius:6px;padding:11px 14px;font-size:14px;margin-top:12px}
+.cof .agr{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:14px;line-height:1.5;margin-top:16px}
+.cof .agr input{margin-top:3px;width:18px;height:18px;flex:none}
+.cos{position:sticky;top:150px}
+.sl{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--steel);font-size:14px}
+.sl b{white-space:nowrap}
+.st3{display:flex;justify-content:space-between;padding:5px 0;font-size:14.5px}
+.st3:first-of-type{margin-top:8px}
+.st3.g{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;align-items:baseline;font-weight:700}
+.st3.g b{font-family:var(--cond);font-size:30px}
+.pay{display:flex;align-items:center;justify-content:center;width:100%;margin-top:16px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:17px;padding:15px;border-radius:6px;cursor:pointer;text-decoration:none}
+.pay:hover{filter:brightness(.92)}
+.pay:disabled{opacity:.55;cursor:default;filter:none}
+.cerr{color:var(--red);font-weight:600;margin-top:12px}
+.cerr:empty{display:none}
+.secure{font-size:12.5px;color:var(--mut);margin-top:10px;text-align:center;line-height:1.45}
+.cores{grid-column:1/-1;max-width:600px;margin:10px auto;text-align:center}
+.cores .ic{font-size:46px}
+.cores p{color:var(--mut);line-height:1.55}
+.cores .pay{display:inline-flex;width:auto;padding:13px 26px}
+#cgo{display:none;background:var(--red)}
+#cgo:hover{filter:brightness(.92)}
+body.shopon #cgo{display:flex}
+body.shopon #csend{background:#fff;color:var(--wa);border:1.5px solid var(--wa);padding:11px;font-size:15px}
+body.shopon #csend:hover{background:#eef8f1}
+.tkdv{display:none;justify-content:space-between;font-size:14px;color:var(--mut)}
+body.shopon .tkdv{display:flex}
+.son{display:none}body.shopon .son{display:block}body.shopon .soff{display:none}
+.cnv a.son{display:none}body.shopon .cnv a.son{display:block}
+.cpg ol{padding-left:20px;max-width:68ch}.cpg ol li{margin-bottom:6px}
+.cpg .sb{background:var(--steel);border-radius:6px;padding:12px 16px;margin:0 0 14px;max-width:68ch}
+.cpg .sb p{margin:0 0 4px}
+.cpg .ph{background:#fff3cd;padding:0 4px;border-radius:3px}
+@media (max-width:900px){.cow>.in{grid-template-columns:1fr;padding-top:14px}.cos{position:static}.fg{grid-template-columns:1fr}.cof,.cos{padding:20px 18px}}
 main.pdpw{display:none;background:var(--steel-2)}
 body.pdp main.pdpw{display:block}
 body.pdp .hero,body.pdp .hcats,body.pdp .hbr,body.pdp .how{display:none}
@@ -525,6 +579,7 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <button class="more" id="more" hidden>Daha fazla göster</button>
 </section>
 </div></main>
+<main class="cow" id="odeme"><div class="in" id="co"></div></main>
 <main class="pdpw" id="urun"><div class="in" id="pdp"></div></main>
 <main class="corp" id="kurumsal"><div class="in">
 <nav class="cnv" aria-label="Kurumsal sayfalar"><h2>Kurumsal</h2>
@@ -532,6 +587,9 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <a href="#kurumsal/iletisim" data-cp="iletisim">İletişim ve mağaza</a>
 <a href="#kurumsal/siparis" data-cp="siparis">Sipariş ve teslimat</a>
 <a href="#kurumsal/gizlilik" data-cp="gizlilik">Gizlilik ve kişisel veriler</a>
+<a class="son" href="#kurumsal/on-bilgilendirme" data-cp="on-bilgilendirme">Ön bilgilendirme formu</a>
+<a class="son" href="#kurumsal/mesafeli" data-cp="mesafeli">Mesafeli satış sözleşmesi</a>
+<a class="son" href="#kurumsal/iade" data-cp="iade">İade ve cayma hakkı</a>
 </nav>
 <div>
 <article class="cpg" id="cp-hakkimizda">
@@ -573,7 +631,17 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 </article>
 <article class="cpg" id="cp-siparis">
 <h1>Sipariş ve teslimat</h1>
-<p class="lead">Siparişler WhatsApp üzerinden alınır. Sitede ödeme yapılmaz, kart bilgisi istenmez.</p>
+<p class="lead soff">Siparişler WhatsApp üzerinden alınır. Sitede ödeme yapılmaz, kart bilgisi istenmez.</p>
+<div class="son"><p class="lead">Fiyatı yazan ürünleri sitede kartla satın alabilir ya da siparişinizi WhatsApp'tan gönderebilirsiniz.</p>
+<h2>Online sipariş</h2>
+<ol class="csteps">
+<li><b>Ürünleri sepete ekleyin.</b></li>
+<li><b>“Siparişi tamamla ve öde”ye basın,</b> teslimat ve fatura bilgilerinizi yazın.</li>
+<li><b>Kartla ödeyin.</b> Ödeme iyzico'nun güvenli sayfasında yapılır; kart bilgileriniz bize ulaşmaz. Tutarlar KDV dahil gösterilir.</li>
+<li><b>Siparişinizi hazırlayıp teslim ediyoruz.</b> İstanbul içi adrese teslim ücretsiz; İstanbul dışına kargo ücreti alıcı ödemeli gönderilir.</li>
+</ol>
+<p>İade koşulları için <a href="#kurumsal/iade">İade ve cayma hakkı</a>, sözleşme için <a href="#kurumsal/mesafeli">Mesafeli satış sözleşmesi</a> sayfasına bakın.</p>
+<h2>WhatsApp ile sipariş</h2></div>
 <h2>Sipariş adımları</h2>
 <ol class="csteps">
 <li><b>Ürünleri sepete ekleyin.</b> Adedi seçip ürünü sepete atın. Fiyatı yazmayan ürünleri de ekleyebilirsiniz.</li>
@@ -598,6 +666,79 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <h2>Stok</h2>
 <p>Stokta olmayan ürünler katalogda gösterilmez. Yine de stoklar mağaza satışlarıyla gün içinde değişebildiği için her sipariş gönderilmeden önce teyit edilir.</p>
 </article>
+<article class="cpg" id="cp-on-bilgilendirme">
+<h1>Ön bilgilendirme formu</h1>
+<p class="lead">Mesafeli Sözleşmeler Yönetmeliği uyarınca, siparişi onaylamadan önce bilmeniz gerekenler.</p>
+<h2>1. Satıcı</h2>
+<div class="sb">
+<p><b>Satıcı:</b> <span data-s="unvan"></span></p>
+<p><b>Adres:</b> Alemdağ Cd. No:868/A, Ümraniye / İstanbul</p>
+<p><b>Telefon / WhatsApp:</b> 0532 603 80 25</p>
+<p><b>E-posta:</b> <span data-s="eposta"></span></p>
+<p><b>Vergi dairesi / no:</b> <span data-s="vergi"></span></p>
+<p><b>MERSİS no:</b> <span data-s="mersis"></span></p>
+</div>
+<h2>2. Ürünler ve fiyat</h2>
+<p>Satın aldığınız ürünlerin adı, adedi, birim fiyatı ve toplam tutarı ödeme sayfasındaki sipariş özetinde yer alır. Katalogda fiyatlar KDV hariç gösterilir; ödeme sayfasındaki toplam tutar KDV (%20) dahildir ve ödediğiniz tutar budur.</p>
+<h2>3. Teslimat</h2>
+<ul>
+<li>İstanbul içi siparişleri adresinize kendimiz teslim ederiz; teslimat için ayrıca ücret alınmaz.</li>
+<li>İstanbul dışına kargo ile gönderilir; kargo ücreti teslimatta alıcı tarafından ödenir.</li>
+<li>Stoktaki ürünler sipariş onayından sonra genellikle 1–3 iş günü içinde teslim edilir. Teslim süresi hiçbir durumda 30 günü geçmez.</li>
+</ul>
+<h2>4. Ödeme</h2>
+<p>Ödeme, lisanslı ödeme kuruluşu iyzico'nun güvenli ödeme sayfasında banka kartı veya kredi kartıyla yapılır. Kart bilgileriniz bize iletilmez ve saklanmaz. Taksit seçenekleri ödeme sayfasında bankanıza göre gösterilir.</p>
+<h2>5. Cayma hakkı</h2>
+<p>Tüketici olarak, ürünü teslim aldığınız günden itibaren 14 gün içinde hiçbir gerekçe göstermeden ve cezai şart ödemeden sözleşmeden cayabilirsiniz. Ayrıntılar ve istisnalar <a href="#kurumsal/iade">İade ve cayma hakkı</a> sayfasındadır.</p>
+<h2>6. Şikâyet ve itiraz</h2>
+<p>Şikâyetlerinizi yukarıdaki iletişim bilgilerinden bize iletebilirsiniz. Ticaret Bakanlığı'nın belirlediği parasal sınırlar içinde yerleşim yerinizdeki veya işlemi yaptığınız yerdeki Tüketici Hakem Heyeti'ne, bu sınırların üzerinde Tüketici Mahkemesi'ne başvurabilirsiniz.</p>
+</article>
+<article class="cpg" id="cp-mesafeli">
+<h1>Mesafeli satış sözleşmesi</h1>
+<p class="lead">Bu sözleşme, ödeme sayfasında onay kutusunu işaretleyip siparişi tamamladığınızda yürürlüğe girer.</p>
+<h2>1. Taraflar</h2>
+<div class="sb">
+<p><b>Satıcı:</b> <span data-s="unvan"></span></p>
+<p><b>Adres:</b> Alemdağ Cd. No:868/A, Ümraniye / İstanbul</p>
+<p><b>Telefon / WhatsApp:</b> 0532 603 80 25</p>
+<p><b>E-posta:</b> <span data-s="eposta"></span></p>
+<p><b>Vergi dairesi / no:</b> <span data-s="vergi"></span></p>
+<p><b>MERSİS no:</b> <span data-s="mersis"></span></p>
+</div>
+<p><b>Alıcı:</b> Ödeme sayfasında adı, iletişim ve teslimat bilgileri yazılı olan kişi veya kurum.</p>
+<h2>2. Konu</h2>
+<p>Bu sözleşmenin konusu, alıcının uygunmutfakekipmanlari sitesi üzerinden elektronik ortamda sipariş verdiği ürünlerin satışı ve teslimidir. Taraflar, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümlerine tabidir.</p>
+<h2>3. Ürün, fiyat ve ödeme</h2>
+<p>Ürünlerin cinsi, adedi, KDV dahil satış fiyatı ve toplam tutar sipariş özetinde ve alıcıya iletilen sipariş bilgisinde yer alır. Ödeme iyzico güvenli ödeme sayfası üzerinden kartla yapılır. Ödeme gerçekleşmeden sipariş kesinleşmez.</p>
+<h2>4. Teslimat</h2>
+<p>Ürünler alıcının bildirdiği adrese, ön bilgilendirme formundaki koşullarla ve en geç 30 gün içinde teslim edilir. Teslimatta ürünü kontrol etmenizi, hasarlı paketi teslim almamanızı ve tutanak tutturmanızı rica ederiz. Stok, fiyat veya yazım hatası gibi nedenlerle ürün tedarik edilemezse alıcıya bilgi verilir ve ödenen tutar en geç 14 gün içinde iade edilir.</p>
+<h2>5. Cayma hakkı</h2>
+<p>Alıcı tüketici ise, ürünü teslim aldığı günden itibaren 14 gün içinde cayma hakkını kullanabilir. Cayma bildirimi telefon, WhatsApp veya e-posta ile yapılabilir. Satıcı bildirimin kendisine ulaştığı tarihten itibaren 14 gün içinde ödenen tutarı, alıcının ödeme yaptığı kartına iade eder. Alıcı ürünü cayma bildiriminden itibaren 10 gün içinde geri gönderir. Cayma hakkının kullanılamadığı durumlar <a href="#kurumsal/iade">İade ve cayma hakkı</a> sayfasında yazılıdır.</p>
+<h2>6. Ticari alıcılar</h2>
+<p>Ürünü ticari veya mesleki amaçla (örneğin işletmesi için kurumsal faturayla) satın alan alıcılar tüketici sayılmaz; bu alıcılar için cayma hakkı yerine Türk Borçlar Kanunu ve Türk Ticaret Kanunu hükümleri uygulanır. Ayıplı ürün bildirimleri her durumda kabul edilir.</p>
+<h2>7. Uyuşmazlık</h2>
+<p>Uyuşmazlıklarda, Ticaret Bakanlığı'nın her yıl ilan ettiği parasal sınırlar içinde Tüketici Hakem Heyetleri, bu sınırların üzerinde Tüketici Mahkemeleri yetkilidir.</p>
+</article>
+<article class="cpg" id="cp-iade">
+<h1>İade ve cayma hakkı</h1>
+<p class="lead">Online siparişlerde ürünü teslim aldığınız günden itibaren 14 gün içinde gerekçe göstermeden iade edebilirsiniz.</p>
+<h2>Nasıl iade ederim?</h2>
+<ol>
+<li>0532 603 80 25 numarasına WhatsApp'tan ya da telefonla sipariş numaranızı ve iade etmek istediğiniz ürünü bildirin.</li>
+<li>İstanbul içinde ürünü adresinizden biz teslim alırız. İstanbul dışında size bildirdiğimiz anlaşmalı kargo ile gönderirsiniz; bu durumda iade kargo ücretini biz karşılarız.</li>
+<li>Ürün bize ulaştıktan sonra, cayma bildiriminizden itibaren en geç 14 gün içinde ödediğiniz tutar kartınıza iade edilir. Paranın hesabınıza geçme süresi bankanıza bağlıdır.</li>
+</ol>
+<h2>Ürünün durumu</h2>
+<p>Ürünü faturası ve mümkünse kutusuyla birlikte gönderin. Ürünü olağan kullanımı aşan şekilde kullandıysanız ya da zarar verdiyseniz, değerindeki azalmadan sorumlu olabilirsiniz.</p>
+<h2>Cayma hakkının kullanılamadığı ürünler</h2>
+<ul>
+<li>Sizin isteğinize göre özel olarak üretilen, ölçüye göre kesilen veya kişiselleştirilen ürünler.</li>
+<li>Ambalajı açılmış ve sağlık ile hijyen açısından iadesi uygun olmayan ürünler.</li>
+<li>Kurulumu veya montajı yapılarak kullanılmaya başlanmış ürünler için montaj hizmeti bedeli.</li>
+</ul>
+<h2>Ayıplı veya hasarlı ürün</h2>
+<p>Ürün hasarlı ya da kusurlu çıkarsa bize hemen bildirin. Ayıplı üründe değişim, onarım, bedel indirimi veya iade haklarınız 6502 sayılı Kanun kapsamında saklıdır; bu durumda tüm masraflar bize aittir.</p>
+</article>
 <article class="cpg" id="cp-gizlilik">
 <h1>Gizlilik ve kişisel veriler</h1>
 <p class="lead">Bu katalog sitesi üyelik istemez ve sizden kişisel veri toplamaz.</p>
@@ -605,6 +746,8 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <p>Sepetinizdeki ürünler yalnızca kendi tarayıcınızda saklanır, bize gönderilmez. Tarayıcı verilerini sildiğinizde sepet de silinir.</p>
 <h2>WhatsApp siparişleri</h2>
 <p>“WhatsApp'tan gönder” dediğinizde sipariş mesajı sizin WhatsApp uygulamanızda açılır; mesajı siz gönderirsiniz. Bu mesajla bize ulaşan adınız, telefon numaranız ve sipariş bilgileriniz yalnızca siparişinizi yanıtlamak, teklif vermek ve teslimatı planlamak için kullanılır, üçüncü kişilerle paylaşılmaz.</p>
+<div class="son"><h2>Online siparişler</h2>
+<p>Online sipariş verdiğinizde adınız, telefonunuz, e-posta adresiniz, teslimat adresiniz ve kurumsal faturada vergi bilgileriniz siparişinizi teslim etmek, fatura kesmek ve yasal kayıt yükümlülüklerimizi yerine getirmek amacıyla, sözleşmenin kurulması ve ifası ile hukuki yükümlülük hukuki sebeplerine dayanarak işlenir. Bu bilgiler sipariş kayıtlarımızda saklanır; yalnızca teslimatı yapan kargo şirketiyle, ödeme kuruluşu iyzico ile ve yasal zorunluluk olduğunda yetkili kurumlarla paylaşılır. Kart bilgileriniz bize ulaşmaz; ödeme iyzico tarafından işlenir.</p></div>
 <h2>Üçüncü taraf hizmetler</h2>
 <p>Sayfadaki harita Google Haritalar'dan, yazı tipleri Google Fonts'tan yüklenir. Bu hizmetlerin kendi gizlilik koşulları geçerlidir.</p>
 <h2>Haklarınız</h2>
@@ -658,9 +801,11 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <div id="cl"></div>
 <div class="df">
 <div class="tot"><span>Toplam (KDV hariç)</span><b id="ct">0 ₺</b></div>
+<div class="tkdv"><span>KDV dahil (%20)</span><span id="ctk">0 ₺</span></div>
 <div class="nt" id="cn2"></div>
 <input id="cname" placeholder="Adınız soyadınız ya da firma (isteğe bağlı)" aria-label="Ad soyad ya da firma">
 <textarea id="cnote" placeholder="Sipariş notu (isteğe bağlı)" aria-label="Sipariş notu"></textarea>
+<button class="send" id="cgo">Siparişi tamamla ve öde</button>
 <button class="send" id="csend"><svg class="ico f"><use href="#i-wa"/></svg>Siparişi WhatsApp'tan gönder</button>
 <button class="clr" id="cclear">Sepeti boşalt</button>
 </div></aside>
@@ -785,8 +930,8 @@ function render(){
 function hashStr(){var u=new URLSearchParams();if(state.cat>=0)u.set("k",catName(state.cat));if(state.brand)u.set("m",state.brand);if(state.q)u.set("q",state.q);var x=u.toString();return "#urunler"+(x?"?"+x:"")}
 var pushNext=false;
 function syncHash(){if(page!=="shop")return;var h=hashStr();if(location.hash!==h){if(pushNext)history.pushState(null,"",h);else history.replaceState(null,"",h)}pushNext=false}
-function setPage(p){page=p;document.body.classList.toggle("shop",p==="shop");document.body.classList.toggle("corp",p==="corp");document.body.classList.toggle("pdp",p==="pdp")}
-var CPT={hakkimizda:"Hakkımızda",iletisim:"İletişim ve mağaza",siparis:"Sipariş ve teslimat",gizlilik:"Gizlilik ve kişisel veriler"},TTL0=document.title;
+function setPage(p){page=p;document.body.classList.toggle("shop",p==="shop");document.body.classList.toggle("corp",p==="corp");document.body.classList.toggle("pdp",p==="pdp");document.body.classList.toggle("co",p==="co")}
+var CPT={hakkimizda:"Hakkımızda",iletisim:"İletişim ve mağaza",siparis:"Sipariş ve teslimat",gizlilik:"Gizlilik ve kişisel veriler","on-bilgilendirme":"Ön bilgilendirme formu",mesafeli:"Mesafeli satış sözleşmesi",iade:"İade ve cayma hakkı"},TTL0=document.title;
 function showCorp(k){if(!CPT[k])k="hakkimizda";setPage("corp");drawCorp();
   document.querySelectorAll(".cpg").forEach(function(a){a.classList.toggle("on",a.id==="cp-"+k)});
   document.querySelectorAll(".cnv a").forEach(function(a){var o=a.dataset.cp===k;a.classList.toggle("on",o);if(o)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -870,7 +1015,7 @@ function showProduct(id,keep){
    +(rel.length?'<section class="crow prel" aria-labelledby="relh"><div class="vh"><h2 id="relh"><button data-c="'+p[5]+'">Benzer ürünler</button></h2><div class="rr"><button class="more" data-c="'+p[5]+'">Tümünü gör</button><div class="vnav"><button data-rs="-1" aria-label="Önceki benzer ürünler"><svg class="ico"><use href="#i-l"/></svg></button><button data-rs="1" aria-label="Sonraki benzer ürünler"><svg class="ico"><use href="#i-r"/></svg></button></div></div></div><div class="vtrack">'+rel.map(vcard).join("")+'</div></section>':'');
   document.title=p[1]+" | Uygun Mutfak Ekipmanları";if(!keep)window.scrollTo(0,0);
 }
-function applyHash(){var h=location.hash;if(h.indexOf("#kurumsal")===0){showCorp(h.split("/")[1]);return}if(h.indexOf("#urun/")===0){showProduct(decodeURIComponent(h.slice(6)));return}document.title=TTL0;if(h.indexOf("#urunler")!==0){goHome(false);return}
+function applyHash(){var h=location.hash;if(h==="#odeme"){showCheckout();return}if(h.indexOf("#siparis/")===0){var sp=h.slice(9).split("/");showResult(decodeURIComponent(sp[0]),sp[1]==="ok");return}if(h.indexOf("#kurumsal")===0){showCorp(h.split("/")[1]);return}if(h.indexOf("#urun/")===0){showProduct(decodeURIComponent(h.slice(6)));return}document.title=TTL0;if(h.indexOf("#urunler")!==0){goHome(false);return}
   var u=new URLSearchParams(h.split("?")[1]||""),k=u.get("k");state.cat=-1;if(k)cats.forEach(function(c,i){if(c[0]===k)state.cat=i});
   state.brand=u.get("m")||"";state.q=u.get("q")||"";$("q").value=state.q;setPage("shop");filter()}
 window.addEventListener("popstate",applyHash);window.addEventListener("hashchange",applyHash);
@@ -892,6 +1037,64 @@ $("vnext").onclick=function(){vpause=Date.now()+8000;vstep(1)};
 ["mouseenter","focusin","touchstart"].forEach(function(ev){vt.addEventListener(ev,function(){vpause=Date.now()+(ev==="mouseenter"?1e9:8000)},{passive:true})});
 vt.addEventListener("mouseleave",function(){vpause=0});
 if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))setInterval(function(){if(document.hidden||Date.now()<vpause)return;vstep(1)},3500);
+// ===== Online mağaza (iyzico) =====
+var SHOP_LIVE=false,KDV=0.20;
+var SELLER={unvan:"",eposta:"",vergi:"",mersis:""};
+var SHOP=SHOP_LIVE;try{var qm=/[?&]magaza=([01])/.exec(location.search);if(qm)localStorage.setItem("shop",qm[1]);if(localStorage.getItem("shop")==="1")SHOP=true;if(localStorage.getItem("shop")==="0")SHOP=SHOP_LIVE}catch(e){}
+document.body.classList.toggle("shopon",SHOP);
+document.querySelectorAll("[data-s]").forEach(function(x){var v=SELLER[x.dataset.s];if(v)x.textContent=v;else{x.textContent="[eklenecek]";x.className="ph"}});
+function r2(x){return Math.round(x*100)/100}
+function lineGross(p,q){return r2(r2(p[6]*q)*(1+KDV))}
+function totals(it){var sub=0,gr=0;it.forEach(function(x){if(x.p[6]>0){sub+=r2(x.p[6]*x.q);gr+=lineGross(x.p,x.q)}});sub=r2(sub);gr=r2(gr);return{sub:sub,kdv:r2(gr-sub),gr:gr}}
+function fld2(s){return String(s||"").replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase().replace(/ı/g,"i")}
+function shipText(il){return fld2(il).trim()==="istanbul"?"İstanbul içi: siparişinizi adresinize kendimiz teslim ediyoruz, teslimat ücretsiz.":"İstanbul dışı: kargo ile gönderilir, kargo ücreti teslimatta alıcı tarafından ödenir."}
+function coSummary(it){var t=totals(it),h='<h2>Sipariş özeti</h2>';
+  it.forEach(function(x){h+='<div class="sl"><span>'+x.q+' × '+esc(x.p[1])+'</span><b>'+money(lineGross(x.p,x.q))+'</b></div>'});
+  h+='<div class="st3"><span>Ara toplam (KDV hariç)</span><span>'+money(t.sub)+'</span></div><div class="st3"><span>KDV (%20)</span><span>'+money(t.kdv)+'</span></div><div class="st3"><span>Teslimat</span><span id="coship">'+"Ücretsiz"+'</span></div><div class="st3 g"><span>Ödenecek tutar</span><b>'+money(t.gr)+'</b></div>';
+  return h}
+function showCheckout(){setPage("co");openCart(false);document.title="Siparişi tamamla | "+TTL0;window.scrollTo(0,0);
+  var it=items(),np=it.filter(function(x){return!(x.p[6]>0)}).length,el=$("co");
+  if(!SHOP){el.innerHTML='<div class="cores"><h1>Online ödeme yakında</h1><p>Şimdilik siparişlerinizi WhatsApp\'tan alıyoruz.</p><button class="pay" data-home="1">Ürünlere dön</button></div>';return}
+  if(!it.length){el.innerHTML='<div class="cores"><div class="ic">🛒</div><h1>Sepetiniz boş</h1><p>Ürün kartlarındaki “Sepete ekle” ile ürün ekleyin.</p><button class="pay" data-home="1">Ürünlere göz atın</button></div>';return}
+  if(np){el.innerHTML='<div class="cores"><div class="ic">💬</div><h1>Sepette fiyatı sorulacak ürün var</h1><p>Sepetinizdeki '+np+' ürünün fiyatı katalogda yazmıyor. Bu ürünleri sepetten çıkarıp online ödeyebilir ya da siparişin tamamını WhatsApp\'tan gönderebilirsiniz.</p><button class="pay" id="coback">Sepete dön</button></div>';return}
+  var c={};try{c=JSON.parse(localStorage.getItem("cust")||"{}")}catch(e){}
+  function v(k,d){return esc(c[k]||d||"")}
+  el.innerHTML='<form class="cof" id="cof" novalidate><h1>Siparişi tamamla</h1><p class="lead">Bilgilerinizi yazın, ardından güvenli ödeme sayfasında kartla ödeyin.</p>'+
+   '<h2>İletişim</h2><div class="fg"><label>Ad soyad<input name="ad" autocomplete="name" required value="'+v("ad")+'"></label><label>Cep telefonu<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required value="'+v("tel")+'"></label><label class="w">E-posta<input name="mail" type="email" autocomplete="email" required value="'+v("mail")+'"></label></div>'+
+   '<h2>Teslimat adresi</h2><div class="fg"><label>İl<input name="il" autocomplete="address-level1" required value="'+v("il","İstanbul")+'"></label><label>İlçe<input name="ilce" autocomplete="address-level2" required value="'+v("ilce")+'"></label><label class="w">Açık adres<textarea name="adres" autocomplete="street-address" required>'+v("adres")+'</textarea></label></div><div class="tinfo" id="cotes"></div>'+
+   '<h2>Fatura</h2><div class="seg"><label><input type="radio" name="ft" value="bireysel" '+(c.ft!=="kurumsal"?"checked":"")+'>Bireysel</label><label><input type="radio" name="ft" value="kurumsal" '+(c.ft==="kurumsal"?"checked":"")+'>Kurumsal (şirket)</label></div>'+
+   '<div class="fg kurum'+(c.ft==="kurumsal"?" on":"")+'" id="kurum" style="margin-top:12px"><label class="w">Firma unvanı<input name="firma" autocomplete="organization" value="'+v("firma")+'"></label><label>Vergi dairesi<input name="vd" value="'+v("vd")+'"></label><label>Vergi no / T.C. kimlik no<input name="vkn" inputmode="numeric" value="'+v("vkn")+'"></label></div>'+
+   '<h2>Sipariş notu <span class="opt">(isteğe bağlı)</span></h2><label><textarea name="note" aria-label="Sipariş notu" placeholder="Teslimat saati, kat bilgisi vb."></textarea></label>'+
+   '<input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">'+
+   '<label class="agr"><input type="checkbox" name="ok"><span><a href="#kurumsal/on-bilgilendirme" target="_blank">Ön bilgilendirme formunu</a> ve <a href="#kurumsal/mesafeli" target="_blank">mesafeli satış sözleşmesini</a> okudum, onaylıyorum. Kişisel verilerim <a href="#kurumsal/gizlilik" target="_blank">aydınlatma metni</a> kapsamında işlenir.</span></label>'+
+   '</form><aside class="cos">'+coSummary(it)+'<button class="pay" id="copay" type="button">Ödemeye geç</button><div class="cerr" id="coerr" role="alert"></div><p class="secure">🔒 Ödeme iyzico güvenli ödeme sayfasında yapılır. Kart bilgileriniz bize ulaşmaz.</p></aside>';
+  var f=$("cof");function upd(){$("cotes").textContent=shipText(f.il.value);$("coship").textContent=fld2(f.il.value).trim()==="istanbul"?"Ücretsiz":"Alıcı ödemeli kargo";$("kurum").classList.toggle("on",f.ft.value==="kurumsal")}
+  f.addEventListener("input",upd);f.addEventListener("change",upd);upd();
+}
+function coSubmit(){var f=$("cof"),er=$("coerr"),b=$("copay");if(!f)return;er.textContent="";
+  var c={};["ad","tel","mail","il","ilce","adres","firma","vd","vkn","note"].forEach(function(k){c[k]=f[k].value.trim()});c.ft=f.ft.value;
+  var bad=null;
+  if(c.ad.split(/\s+/).length<2)bad=["ad","Ad ve soyadınızı yazın."];
+  else if(c.tel.replace(/\D/g,"").length<10)bad=["tel","Telefon numaranızı kontrol edin."];
+  else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.mail))bad=["mail","E-posta adresinizi kontrol edin."];
+  else if(!c.il||!c.ilce||c.adres.length<10)bad=[!c.il?"il":!c.ilce?"ilce":"adres","Teslimat adresini eksiksiz yazın."];
+  else if(c.ft==="kurumsal"&&(!c.firma||!c.vd||!/^\d{10,11}$/.test(c.vkn)))bad=[!c.firma?"firma":!c.vd?"vd":"vkn","Kurumsal fatura için unvan, vergi dairesi ve 10–11 haneli vergi no gerekli."];
+  else if(!f.ok.checked)bad=["ok","Devam etmek için sözleşmeleri onaylayın."];
+  if(bad){er.textContent=bad[1];f[bad[0]].focus();return}
+  try{var keep={};["ad","tel","mail","il","ilce","adres","ft","firma","vd","vkn"].forEach(function(k){keep[k]=c[k]});localStorage.setItem("cust",JSON.stringify(keep))}catch(e){}
+  b.disabled=true;b.textContent="Hazırlanıyor…";
+  fetch(LIVE_URL,{method:"POST",body:JSON.stringify({action:"webOrder",hp:f.hp.value,ok:true,c:c,items:items().map(function(x){return{id:x.p[0],q:x.q}})})})
+  .then(function(r){return r.json()}).then(function(j){
+    if(!j.ok)throw new Error(j.error||"Sipariş gönderilemedi");
+    var d=j.data;try{localStorage.setItem("lastOrder",d.no)}catch(e){}
+    if(d.payUrl){location.href=d.payUrl;return}
+    cart={};saveCart();drawCart();
+    $("co").innerHTML='<div class="cores"><div class="ic">📦</div><h1>Siparişiniz alındı</h1><p>Sipariş numaranız <b>'+esc(d.no)+'</b>. Toplam '+money(d.total)+' (KDV dahil). '+(d.payError?'Ödeme sayfası şu an açılamadı; ödeme ve teslimat için sizi hemen arayacağız.':'Ödeme ve teslimat için sizi kısa süre içinde arayacağız.')+'</p><button class="pay" data-home="1">Alışverişe devam et</button></div>';window.scrollTo(0,0)
+  }).catch(function(e){er.textContent=e.message==="Failed to fetch"?"Bağlantı kurulamadı, lütfen tekrar deneyin.":e.message;b.disabled=false;b.textContent="Ödemeye geç"})}
+function showResult(no,ok){setPage("co");openCart(false);window.scrollTo(0,0);document.title=(ok?"Ödeme alındı":"Ödeme tamamlanamadı")+" | "+TTL0;
+  if(ok){cart={};saveCart();drawCart()}
+  $("co").innerHTML=ok?'<div class="cores"><div class="ic">✅</div><h1>Ödemeniz alındı</h1><p>Sipariş numaranız <b>'+esc(no)+'</b>. Siparişinizi hazırlayıp teslimat için sizi arayacağız. Teşekkür ederiz.</p><button class="pay" data-home="1">Alışverişe devam et</button></div>'
+   :'<div class="cores"><div class="ic">⚠️</div><h1>Ödeme tamamlanamadı</h1><p>Sipariş numaranız <b>'+esc(no)+'</b>. Kartınızdan para çekilmediyse sepetiniz duruyor; tekrar deneyebilir ya da 0532 603 80 25 numarasından bize ulaşabilirsiniz.</p><a class="pay" href="#odeme">Tekrar dene</a></div>'}
 var cart={};try{cart=JSON.parse(localStorage.getItem("cart")||"{}")}catch(e){}
 function saveCart(){try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}}
 function items(){return Object.keys(cart).filter(function(k){return PM[k]&&cart[k]>0}).map(function(k){return{p:PM[k],q:cart[k]}})}
@@ -907,6 +1110,7 @@ function drawCart(){
   $("mcn").textContent="Sepeti gör ("+n+" ürün)";$("mct").textContent=sum>0?money(sum):"";
   $("cn2").textContent=(np?np+" üründe fiyat yazmıyor, WhatsApp'ta size bildirilecek. ":"")+"Tutarlar bilgi amaçlıdır; kesin fiyat ve stok durumu WhatsApp'ta teyit edilir.";
   $("csend").disabled=!it.length;
+  var tk=totals(it);$("ctk").textContent=money(tk.gr);$("cgo").disabled=!it.length||np>0;if(SHOP&&np)$("cn2").textContent=np+" üründe fiyat yazmıyor; bu ürünler online ödenemez, WhatsApp'tan sorun.";else if(SHOP)$("cn2").textContent="Online ödemede tutarlar KDV dahil hesaplanır.";
 }
 function setQ(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];saveCart();drawCart()}
 var lastFocus=null;
@@ -938,6 +1142,9 @@ document.addEventListener("click",function(e){
   else if(b.id==="cartbtn"||b.id==="mcart"||b.id==="topen")openCart(true);
   else if(b.id==="cclose")openCart(false);
   else if(b.id==="csend")sendOrder();
+  else if(b.id==="cgo"){openCart(false);if(location.hash==="#odeme")showCheckout();else location.hash="#odeme"}
+  else if(b.id==="copay")coSubmit();
+  else if(b.id==="coback"){openCart(true)}
   else if(b.id==="cclear"){cart={};saveCart();drawCart()}
   else if(b.id==="home2")goHome(true);
   else if(b.id==="eclr"){state.q="";$("q").value="";state.cat=-1;state.brand="";filter()}
