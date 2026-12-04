@@ -994,7 +994,7 @@ function drawCorp(){if(!P.length)return;var bc={};P.forEach(function(p){if(p[2])
   $("cs-brands").innerHTML=nb.sort(function(a,b){return bc[b]-bc[a]}).slice(0,30).map(function(n){return '<button data-br="'+esc(n)+'">'+esc(n)+'</button>'}).join("")}
 function openShop(){var f=page!=="shop";setPage("shop");pushNext=true;document.body.classList.remove("fopen");filter();if(f||scrollY>200)window.scrollTo(0,0)}
 function goHome(push){setPage("home");document.title=TTL0;state.cat=-1;state.brand="";state.q="";$("q").value="";filter();if(push)history.pushState(null,"",location.pathname+location.search);window.scrollTo(0,0)}
-var curPid=null;
+var curPid=null,BILGI={};
 var CD={
 "Tepsi, Tabak & Servis":["servis ve sunumda kullanılan tepsi, tabak ve kase grubundandır.","Restoran, kafe, otel ve yemekhanelerde günlük servis için uygundur."],
 "Sofra Aksesuarları":["masada ve tezgâhta kullanılan sofra aksesuarlarındandır.","Restoran, kafe ve otel masalarını düzenli ve kullanışlı tutmaya yardımcı olur."],
@@ -1055,14 +1055,16 @@ function showProduct(id,keep){
   if(!p){$("pdp").innerHTML='<div class="pdesc"><h2>Ürün bulunamadı</h2><p>Bu ürün artık katalogda yok ya da stokta kalmadı. Benzerini <a href="https://wa.me/'+WA+'" target="_blank" rel="noopener">WhatsApp\'tan sorabilirsiniz</a>.</p><p><button class="more" data-home="1">Ana sayfaya dön</button></p></div>';document.title="Ürün bulunamadı | Uygun Mutfak Ekipmanları";return}
   var sp=specs(p),fam=family(p),st=p[7]===1?'<span class="sb ok pstk">Stokta</span>':p[7]===2?'<span class="sb lo pstk">Az kaldı</span>':p[7]===3?'<span class="sb no pstk">Tükendi</span>':'';
   var facts='';if(p[2])facts+='<dt>Marka</dt><dd><button data-br="'+esc(p[2])+'">'+esc(p[2])+'</button></dd>';if(p[3])facts+='<dt>Ürün kodu</dt><dd>'+esc(p[3])+'</dd>';
-  facts+='<dt>Kategori</dt><dd><button data-c="'+p[5]+'">'+esc(catName(p[5]))+'</button></dd>';sp.forEach(function(x){facts+='<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'});if(p[4])facts+='<dt>Not</dt><dd>'+esc(p[4])+'</dd>';
+  facts+='<dt>Kategori</dt><dd><button data-c="'+p[5]+'">'+esc(catName(p[5]))+'</button></dd>';sp.forEach(function(x){facts+='<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'});
+  var bi=BILGI[id];if(bi){if(bi[0]&&fld2(bi[0]).replace(/\W/g,"")!==fld2(p[3]||"").replace(/\W/g,""))facts+='<dt>Üretici kodu</dt><dd>'+esc(bi[0])+'</dd>';if(bi[2])facts+='<dt>Ölçüler</dt><dd>'+esc(bi[2])+'</dd>'}
+  if(p[4])facts+='<dt>Not</dt><dd>'+esc(p[4])+'</dd>';
   var vr=fam.length>1?'<div class="pvar"><h2>Diğer ölçü ve seçenekler ('+fam.length+')</h2><div>'+fam.slice(0,30).map(function(x){return '<a href="#urun/'+x[0]+'" class="'+(x[0]===id?'on':'')+'">'+esc(x[1])+(x[6]>0?' · '+money(x[6]):'')+'</a>'}).join("")+'</div></div>':'';
   var famIds={};fam.forEach(function(x){famIds[x[0]]=1});
   var rel=pickVaried(P.filter(function(x){return x[5]===p[5]&&!famIds[x[0]]}).sort(function(a,b){return((a[8]>0?a[8]:99)-(b[8]>0?b[8]:99))||((IMAGES[a[0]]?0:1)-(IMAGES[b[0]]?0:1))||(a.o-b.o)}),12);
   $("pdp").innerHTML='<p class="crumb"><button data-home="1">Ana sayfa</button> › <button data-c="'+p[5]+'">'+esc(catName(p[5]))+'</button> › '+esc(p[1])+'</p>'
    +'<div class="pd"><div class="pdi"><img src="'+esc(IMAGES[p[0]]||DEFAULT_IMG)+'" alt="'+esc(p[1])+'"></div><div class="pdb">'+(p[2]?'<div class="brand">'+esc(p[2])+'</div>':'')+'<h1>'+esc(p[1])+'</h1>'+st
    +(p[6]>0?'<div class="price">'+money(p[6])+'<small>+ KDV</small></div>':'<div class="price na">Fiyat için sorun</div>')+actsHtml(p)+'<dl class="pfacts">'+facts+'</dl>'+vr+'</div></div>'
-   +'<section class="pdesc">'+descHtml(p,sp,fam)+'</section>'
+   +'<section class="pdesc">'+descHtml(p,sp,fam)+(bi&&bi[1]?'<h2>Üretici kataloğundaki bilgi</h2><p>'+esc(bi[1])+(p[2]?' ('+esc(p[2])+')':'')+'</p>':'')+'</section>'
    +(rel.length?'<section class="crow prel" aria-labelledby="relh"><div class="vh"><h2 id="relh"><button data-c="'+p[5]+'">Benzer ürünler</button></h2><div class="rr"><button class="more" data-c="'+p[5]+'">Tümünü gör</button><div class="vnav"><button data-rs="-1" aria-label="Önceki benzer ürünler"><svg class="ico"><use href="#i-l"/></svg></button><button data-rs="1" aria-label="Sonraki benzer ürünler"><svg class="ico"><use href="#i-r"/></svg></button></div></div></div><div class="vtrack">'+rel.map(vcard).join("")+'</div></section>':'');
   document.title=p[1]+" | Uygun Mutfak Ekipmanları";if(!keep)window.scrollTo(0,0);
 }
@@ -1284,6 +1286,8 @@ function setView(v){view=v;try{localStorage.setItem("view",v)}catch(e){}state.sh
 $("vg").onclick=function(){setView("grid")};
 $("vl").onclick=function(){setView("list")};
 setup();drawCart();loadMe();
+// Üretici kataloglarından eşleşen ürün bilgileri (üretici kodu, katalogdaki ad, ölçü); fiyat içermez.
+fetch("bilgi.json").then(function(r){return r.json()}).then(function(j){BILGI=j;if(page==="pdp"&&curPid)showProduct(curPid,true)}).catch(function(){});
 // Canlı fiyat/stok: Google tablosundaki Ürünler sayfasından gelir. Alınamazsa yukarıdaki gömülü liste kullanılır.
 function applyLive(rows,sorted){
   var cnt={},idx={},np=[],seen=[];
