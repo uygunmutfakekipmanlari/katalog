@@ -243,7 +243,7 @@ body.co .hero,body.co .hcats,body.co .hbr,body.co .how{display:none}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .cof .seg label{flex-direction:row;align-items:center;gap:8px;border:1px solid var(--line);padding:10px 14px;border-radius:6px;cursor:pointer;font-size:14.5px}
 .cof .seg label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.kurum{display:none}.kurum.on{display:grid}
+.kurum,.bire{display:none}.kurum.on,.bire.on{display:grid}
 .tinfo{background:var(--steel);border-radius:6px;padding:11px 14px;font-size:14px;margin-top:12px}
 .cof .agr{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:14px;line-height:1.5;margin-top:16px}
 .cof .agr input{margin-top:3px;width:18px;height:18px;flex:none}
@@ -521,6 +521,25 @@ body.fopen:not(.shop) .main{display:block}
 body.fopen:not(.shop) .main section{display:none}
 body.fopen:not(.shop) .main .in{padding:0}
 body.fopen .ov{display:block}
+
+/* account */
+.hbtn.acc{display:none}body.shopon .hbtn.acc{display:inline-flex}
+.hbtn.acc .ico{width:20px;height:20px}
+@media (max-width:900px){.hbtn.acc span{display:none}}
+.acc-tabs{display:flex;gap:6px;margin:4px 0 18px;border-bottom:1px solid var(--line)}
+.acc-tabs button{border:0;background:none;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.acc-tabs button.on{color:var(--ink,#1d1d1b);border-bottom-color:var(--red)}
+.acc-ben{margin:0;padding-left:18px;display:grid;gap:8px;line-height:1.45}
+.ord{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.ord .oh{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ord .os{font-size:13px;color:var(--mut);margin-top:2px}
+.ord .oi{font-size:13px;white-space:pre-line;margin-top:6px;line-height:1.45}
+.acc-out{margin-top:14px;width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:600;cursor:pointer}
+.cof .ok{color:#1f7a3a;font-weight:600;min-height:20px;margin-top:8px}
+.cof details.pw{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.cof details.pw summary{cursor:pointer;font-weight:700}
+.comem .lnk{border:0;background:none;padding:0;color:var(--red);font-weight:700;text-decoration:underline;cursor:pointer;font:inherit}
+.comem{background:#eef6ff;border:1px solid #cfe2f7;border-radius:6px;padding:10px 12px;margin:0 0 16px;font-size:14px}
 </style>
 </head>
 <body>
@@ -532,6 +551,7 @@ body.fopen .ov{display:block}
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="18" r=".6"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
 <symbol id="i-l" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
@@ -551,6 +571,7 @@ body.fopen .ov{display:block}
 <label class="srch"><span class="sr">Ürün ara</span><svg class="ico"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Ürün adı, marka veya ürün kodu ara" autocomplete="off" enterkeyhint="search"></label>
 <div class="hact">
 <a class="hbtn wa" href="https://wa.me/905326038025" target="_blank" rel="noopener"><svg class="ico f"><use href="#i-wa"/></svg><span>WhatsApp'tan yazın</span></a>
+<a class="hbtn acc" id="accbtn" href="#hesap"><svg class="ico"><use href="#i-user"/></svg><span id="accn">Giriş yap</span></a>
 <button class="hbtn cart" id="cartbtn" aria-label="Sepeti aç"><svg class="ico"><use href="#i-cart"/></svg><span class="n" id="cc">0</span><span class="t" id="ctop">Sepet</span></button>
 </div>
 </div></header>
@@ -777,7 +798,7 @@ body.fopen .ov{display:block}
 <h2>WhatsApp siparişleri</h2>
 <p>“WhatsApp'tan gönder” dediğinizde sipariş mesajı sizin WhatsApp uygulamanızda açılır; mesajı siz gönderirsiniz. Bu mesajla bize ulaşan adınız, telefon numaranız ve sipariş bilgileriniz yalnızca siparişinizi yanıtlamak, teklif vermek ve teslimatı planlamak için kullanılır, üçüncü kişilerle paylaşılmaz.</p>
 <div class="son"><h2>Online siparişler</h2>
-<p>Online sipariş verdiğinizde adınız, telefonunuz, e-posta adresiniz, teslimat adresiniz ve kurumsal faturada vergi bilgileriniz siparişinizi teslim etmek, fatura kesmek ve yasal kayıt yükümlülüklerimizi yerine getirmek amacıyla, sözleşmenin kurulması ve ifası ile hukuki yükümlülük hukuki sebeplerine dayanarak işlenir. Bu bilgiler sipariş kayıtlarımızda saklanır; yalnızca teslimatı yapan kargo şirketiyle, ödeme kuruluşu iyzico ile ve yasal zorunluluk olduğunda yetkili kurumlarla paylaşılır. Kart bilgileriniz bize ulaşmaz; ödeme iyzico tarafından işlenir.</p></div>
+<p>Online sipariş verdiğinizde adınız, telefonunuz, e-posta adresiniz, teslimat adresiniz ve kurumsal faturada vergi bilgileriniz siparişinizi teslim etmek, fatura kesmek ve yasal kayıt yükümlülüklerimizi yerine getirmek amacıyla, sözleşmenin kurulması ve ifası ile hukuki yükümlülük hukuki sebeplerine dayanarak işlenir. Bu bilgiler sipariş kayıtlarımızda saklanır; yalnızca teslimatı yapan kargo şirketiyle, ödeme kuruluşu iyzico ile ve yasal zorunluluk olduğunda yetkili kurumlarla paylaşılır. Kart bilgileriniz bize ulaşmaz; ödeme iyzico tarafından işlenir.</p><h2>Üyelik</h2><p>Üye olduğunuzda adınız, soyadınız, e-posta adresiniz, telefonunuz, adresiniz ve fatura bilgileriniz (kurumsal faturada unvan, vergi dairesi, vergi numarası; isterseniz T.C. kimlik numarası) bir sonraki siparişinizde yeniden yazmamanız ve sipariş geçmişinizi görebilmeniz için, açık rızanıza ve sözleşmenin ifasına dayanarak saklanır. Şifreniz bizde açık hâliyle durmaz, yalnızca geri çevrilemeyen bir özeti saklanır. Kartınızı kaydetmek isterseniz kart bilgisi yalnızca iyzico'da saklanır; bizde kart numarası değil, iyzico'nun verdiği bir eşleştirme anahtarı durur. Üyeliğinizi ve bilgilerinizi silmemizi WhatsApp ya da telefonla istediğinizde kayıtlarınızı sileriz (yasal saklama süresi olan fatura ve sipariş kayıtları hariç).</p></div>
 <h2>Üçüncü taraf hizmetler</h2>
 <p>Sayfadaki harita Google Haritalar'dan, yazı tipleri Google Fonts'tan yüklenir. Bu hizmetlerin kendi gizlilik koşulları geçerlidir.</p>
 <h2>Haklarınız</h2>
@@ -1045,7 +1066,7 @@ function showProduct(id,keep){
    +(rel.length?'<section class="crow prel" aria-labelledby="relh"><div class="vh"><h2 id="relh"><button data-c="'+p[5]+'">Benzer ürünler</button></h2><div class="rr"><button class="more" data-c="'+p[5]+'">Tümünü gör</button><div class="vnav"><button data-rs="-1" aria-label="Önceki benzer ürünler"><svg class="ico"><use href="#i-l"/></svg></button><button data-rs="1" aria-label="Sonraki benzer ürünler"><svg class="ico"><use href="#i-r"/></svg></button></div></div></div><div class="vtrack">'+rel.map(vcard).join("")+'</div></section>':'');
   document.title=p[1]+" | Uygun Mutfak Ekipmanları";if(!keep)window.scrollTo(0,0);
 }
-function applyHash(){var h=location.hash;if(h==="#odeme"){showCheckout();return}if(h.indexOf("#siparis/")===0){var sp=h.slice(9).split("/");showResult(decodeURIComponent(sp[0]),sp[1]==="ok");return}if(h.indexOf("#kurumsal")===0){showCorp(h.split("/")[1]);return}if(h.indexOf("#urun/")===0){showProduct(decodeURIComponent(h.slice(6)));return}document.title=TTL0;if(h.indexOf("#urunler")!==0){goHome(false);return}
+function applyHash(){var h=location.hash;if(h==="#odeme"){showCheckout();return}if(h==="#hesap"){showAccount();return}if(h.indexOf("#siparis/")===0){var sp=h.slice(9).split("/");showResult(decodeURIComponent(sp[0]),sp[1]==="ok");return}if(h.indexOf("#kurumsal")===0){showCorp(h.split("/")[1]);return}if(h.indexOf("#urun/")===0){showProduct(decodeURIComponent(h.slice(6)));return}document.title=TTL0;if(h.indexOf("#urunler")!==0){goHome(false);return}
   var u=new URLSearchParams(h.split("?")[1]||""),k=u.get("k");state.cat=-1;if(k)cats.forEach(function(c,i){if(c[0]===k)state.cat=i});
   state.brand=u.get("m")||"";state.q=u.get("q")||"";$("q").value=state.q;setPage("shop");filter()}
 window.addEventListener("popstate",applyHash);window.addEventListener("hashchange",applyHash);
@@ -1088,8 +1109,9 @@ function showCheckout(){setPage("co");openCart(false);document.title="Siparişi 
   if(!it.length){el.innerHTML='<div class="cores"><div class="ic">🛒</div><h1>Sepetiniz boş</h1><p>Ürün kartlarındaki “Sepete ekle” ile ürün ekleyin.</p><button class="pay" data-home="1">Ürünlere göz atın</button></div>';return}
   if(np){el.innerHTML='<div class="cores"><div class="ic">💬</div><h1>Sepette fiyatı sorulacak ürün var</h1><p>Sepetinizdeki '+np+' ürünün fiyatı katalogda yazmıyor. Bu ürünleri sepetten çıkarıp online ödeyebilir ya da siparişin tamamını WhatsApp\'tan gönderebilirsiniz.</p><button class="pay" id="coback">Sepete dön</button></div>';return}
   var c={};try{c=JSON.parse(localStorage.getItem("cust")||"{}")}catch(e){}
+  if(ME)c={ad:ME.ad+" "+ME.soyad,tel:ME.tel,mail:ME.mail,il:ME.il||c.il,ilce:ME.ilce||c.ilce,adres:ME.adres||c.adres,ft:ME.ft,firma:ME.firma,vd:ME.vd,vkn:ME.vkn};
   function v(k,d){return esc(c[k]||d||"")}
-  el.innerHTML='<form class="cof" id="cof" novalidate><h1>Siparişi tamamla</h1><p class="lead">Bilgilerinizi yazın, ardından güvenli ödeme sayfasında kartla ödeyin.</p>'+
+  el.innerHTML='<form class="cof" id="cof" novalidate><h1>Siparişi tamamla</h1><p class="lead">Bilgilerinizi yazın, ardından güvenli ödeme sayfasında kartla ödeyin.</p>'+(ME?'<p class="comem">👤 '+esc(ME.ad+" "+ME.soyad)+' olarak sipariş veriyorsunuz. Bilgileriniz hesabınızdan geldi.</p>':'<p class="comem">Üye misiniz? <button type="button" class="lnk" id="cologin">Giriş yapın</button>, bilgileriniz kendiliğinden gelsin. Üye olmadan da devam edebilirsiniz.</p>')+
    '<h2>İletişim</h2><div class="fg"><label>Ad soyad<input name="ad" autocomplete="name" required value="'+v("ad")+'"></label><label>Cep telefonu<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required value="'+v("tel")+'"></label><label class="w">E-posta<input name="mail" type="email" autocomplete="email" required value="'+v("mail")+'"></label></div>'+
    '<h2>Teslimat adresi</h2><div class="fg"><label>İl<input name="il" autocomplete="address-level1" required value="'+v("il","İstanbul")+'"></label><label>İlçe<input name="ilce" autocomplete="address-level2" required value="'+v("ilce")+'"></label><label class="w">Açık adres<textarea name="adres" autocomplete="street-address" required>'+v("adres")+'</textarea></label></div><div class="tinfo" id="cotes"></div>'+
    '<h2>Fatura</h2><div class="seg"><label><input type="radio" name="ft" value="bireysel" '+(c.ft!=="kurumsal"?"checked":"")+'>Bireysel</label><label><input type="radio" name="ft" value="kurumsal" '+(c.ft==="kurumsal"?"checked":"")+'>Kurumsal (şirket)</label></div>'+
@@ -1113,7 +1135,7 @@ function coSubmit(){var f=$("cof"),er=$("coerr"),b=$("copay");if(!f)return;er.te
   if(bad){er.textContent=bad[1];f[bad[0]].focus();return}
   try{var keep={};["ad","tel","mail","il","ilce","adres","ft","firma","vd","vkn"].forEach(function(k){keep[k]=c[k]});localStorage.setItem("cust",JSON.stringify(keep))}catch(e){}
   b.disabled=true;b.textContent="Hazırlanıyor…";
-  fetch(LIVE_URL,{method:"POST",body:JSON.stringify({action:"webOrder",hp:f.hp.value,ok:true,c:c,items:items().map(function(x){return{id:x.p[0],q:x.q}})})})
+  fetch(LIVE_URL,{method:"POST",body:JSON.stringify({action:"webOrder",token:tok(),hp:f.hp.value,ok:true,c:c,items:items().map(function(x){return{id:x.p[0],q:x.q}})})})
   .then(function(r){return r.json()}).then(function(j){
     if(!j.ok)throw new Error(j.error||"Sipariş gönderilemedi");
     var d=j.data;try{localStorage.setItem("lastOrder",d.no)}catch(e){}
@@ -1121,6 +1143,71 @@ function coSubmit(){var f=$("cof"),er=$("coerr"),b=$("copay");if(!f)return;er.te
     cart={};saveCart();drawCart();
     $("co").innerHTML='<div class="cores"><div class="ic">📦</div><h1>Siparişiniz alındı</h1><p>Sipariş numaranız <b>'+esc(d.no)+'</b>. Toplam '+money(d.total)+' (KDV dahil). '+(d.payError?'Ödeme sayfası şu an açılamadı; ödeme ve teslimat için sizi hemen arayacağız.':'Ödeme ve teslimat için sizi kısa süre içinde arayacağız.')+'</p><button class="pay" data-home="1">Alışverişe devam et</button></div>';window.scrollTo(0,0)
   }).catch(function(e){er.textContent=e.message==="Failed to fetch"?"Bağlantı kurulamadı, lütfen tekrar deneyin.":e.message;b.disabled=false;b.textContent="Ödemeye geç"})}
+
+// ---- Üyelik (Hesabım). Oturum anahtarı tarayıcıda saklanır; şifre ve kart bilgisi sitede tutulmaz. ----
+var ME=null,ACCTAB="giris";
+function tok(){try{return localStorage.getItem("utok")||""}catch(e){return""}}
+function setTok(t){try{if(t)localStorage.setItem("utok",t);else localStorage.removeItem("utok")}catch(e){}}
+function api(body){return fetch(LIVE_URL,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||"İşlem yapılamadı");return j.data})}
+function errMsg(e){return e.message==="Failed to fetch"?"Bağlantı kurulamadı, lütfen tekrar deneyin.":e.message}
+function setMe(m){ME=m;$("accn").textContent=m?m.ad:"Giriş yap";$("accbtn").setAttribute("aria-label",m?"Hesabım: "+m.ad+" "+m.soyad:"Giriş yap veya üye ol")}
+function loadMe(){if(!SHOP||!tok())return Promise.resolve(null);return api({action:"uMe",token:tok()}).then(function(d){if(d.expired){setTok("");setMe(null);return null}setMe(d.me);return d}).catch(function(){return null})}
+function memFields(m,reg){m=m||{};function v(k){return esc(m[k]||"")}
+  return '<h2>Kişisel bilgiler</h2><div class="fg"><label>Ad<input name="ad" autocomplete="given-name" required value="'+v("ad")+'"></label><label>Soyad<input name="soyad" autocomplete="family-name" required value="'+v("soyad")+'"></label>'+
+   '<label>E-posta<input name="mail" type="email" autocomplete="email" required value="'+v("mail")+'"></label><label>Cep telefonu<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required value="'+v("tel")+'"></label>'+
+   (reg?'<label class="w">Şifre (en az 8 karakter)<input name="sifre" type="password" autocomplete="new-password" required minlength="8"></label>':'')+'</div>'+
+   '<h2>Adres</h2><div class="fg"><label>İl<input name="il" autocomplete="address-level1" value="'+esc(m.il||"İstanbul")+'"></label><label>İlçe<input name="ilce" autocomplete="address-level2" value="'+v("ilce")+'"></label><label class="w">Açık adres<textarea name="adres" autocomplete="street-address">'+v("adres")+'</textarea></label></div>'+
+   '<h2>Fatura bilgileri</h2><div class="seg"><label><input type="radio" name="ft" value="bireysel" '+(m.ft!=="kurumsal"?"checked":"")+'>Bireysel</label><label><input type="radio" name="ft" value="kurumsal" '+(m.ft==="kurumsal"?"checked":"")+'>Kurumsal (şirket)</label></div>'+
+   '<div class="fg kurum'+(m.ft==="kurumsal"?" on":"")+'" style="margin-top:12px"><label class="w">Firma unvanı<input name="firma" autocomplete="organization" value="'+v("firma")+'"></label><label>Vergi dairesi<input name="vd" value="'+v("vd")+'"></label><label>Vergi no<input name="vkn" inputmode="numeric" value="'+v("vkn")+'"></label></div>'+
+   '<div class="fg bire'+(m.ft!=="kurumsal"?" on":"")+'" style="margin-top:12px"><label>T.C. kimlik no <span class="opt">(isteğe bağlı)</span><input name="tck" inputmode="numeric" value="'+(m.ft!=="kurumsal"?v("vkn"):"")+'"></label></div>'}
+function memRead(f){var c={};["ad","soyad","mail","tel","il","ilce","adres","firma","vd"].forEach(function(k){c[k]=f[k].value.trim()});c.ft=f.ft.value;c.vkn=(c.ft==="kurumsal"?f.vkn.value:f.tck.value).replace(/\D/g,"");return c}
+function memCheck(c){if(c.ad.length<2)return["ad","Adınızı yazın."];if(c.soyad.length<2)return["soyad","Soyadınızı yazın."];
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.mail))return["mail","E-posta adresinizi kontrol edin."];if(c.tel.replace(/\D/g,"").length<10)return["tel","Telefon numaranızı kontrol edin."];
+  if(c.adres&&c.adres.length<10)return["adres","Adresi eksiksiz yazın."];
+  if(c.ft==="kurumsal"&&(!c.firma||!c.vd||!/^\d{10,11}$/.test(c.vkn)))return[!c.firma?"firma":!c.vd?"vd":"vkn","Kurumsal fatura için unvan, vergi dairesi ve 10 haneli vergi no gerekli."];
+  if(c.ft==="bireysel"&&c.vkn&&c.vkn.length!==11)return["tck","T.C. kimlik no 11 haneli olmalı."];return null}
+function memToggle(f){function u(){var k=f.ft.value==="kurumsal";f.querySelector(".kurum").classList.toggle("on",k);f.querySelector(".bire").classList.toggle("on",!k)}f.addEventListener("change",u);u()}
+function showAccount(){setPage("co");openCart(false);window.scrollTo(0,0);document.title="Hesabım | "+TTL0;var el=$("co");
+  if(!SHOP){el.innerHTML='<div class="cores"><h1>Üyelik yakında</h1><p>Online sipariş açıldığında üye olabileceksiniz.</p><button class="pay" data-home="1">Ürünlere dön</button></div>';return}
+  if(ME)return drawProfile();
+  if(tok()){el.innerHTML='<div class="cores"><p>Hesabınız yükleniyor…</p></div>';loadMe().then(function(){ME?drawProfile():drawLogin()});return}
+  drawLogin()}
+function drawLogin(){var el=$("co"),reg=ACCTAB==="uye";
+  el.innerHTML='<form class="cof" id="accf" novalidate><h1>'+(reg?'Üye ol':'Giriş yap')+'</h1>'+
+   '<div class="acc-tabs" role="tablist"><button type="button" role="tab" aria-selected="'+!reg+'" class="'+(reg?'':'on')+'" data-acct="giris">Giriş yap</button><button type="button" role="tab" aria-selected="'+reg+'" class="'+(reg?'on':'')+'" data-acct="uye">Üye ol</button></div>'+
+   (reg?memFields({},true)+'<input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">'+
+     '<label class="agr"><input type="checkbox" name="ok"><span>Bilgilerimin <a href="#kurumsal/gizlilik" target="_blank">aydınlatma metni</a> kapsamında üyelik için saklanmasını onaylıyorum.</span></label>'
+    :'<div class="fg"><label class="w">E-posta<input name="mail" type="email" autocomplete="email" required></label><label class="w">Şifre<input name="sifre" type="password" autocomplete="current-password" required></label></div>'+
+     '<p class="lead" style="margin-top:12px;font-size:14px">Şifrenizi unuttuysanız <a href="https://wa.me/'+WA+'?text='+encodeURIComponent("Merhaba, site üyeliğimin şifresini sıfırlamak istiyorum.")+'" target="_blank" rel="noopener">WhatsApp\'tan yazın</a>, sıfırlayalım.</p>')+
+   '<button class="pay" id="accgo" type="submit" style="margin-top:18px">'+(reg?'Üye ol':'Giriş yap')+'</button><div class="cerr" id="accerr" role="alert"></div></form>'+
+   '<aside class="cos"><h2>Üyeliğin faydaları</h2><ul class="acc-ben"><li>Adres ve fatura bilgileriniz kayıtlı kalır, her siparişte yeniden yazmazsınız.</li><li>Siparişlerinizi ve durumlarını tek yerden görürsünüz.</li><li>İsterseniz kartınızı iyzico\'da saklarsınız; kart bilgisi bize hiç ulaşmaz.</li></ul><p class="secure">Üye olmadan da sipariş verebilirsiniz.</p></aside>';
+  var f=$("accf");if(reg)memToggle(f);
+  f.addEventListener("submit",function(e){e.preventDefault();accSubmit(f,reg)});
+  setTimeout(function(){(f.ad||f.mail).focus()},50)}
+function accSubmit(f,reg){var er=$("accerr"),b=$("accgo");er.textContent="";var body,bad=null;
+  if(reg){var c=memRead(f);bad=memCheck(c);if(!bad&&f.sifre.value.length<8)bad=["sifre","Şifre en az 8 karakter olmalı."];if(!bad&&!f.ok.checked)bad=["ok","Devam etmek için onay kutusunu işaretleyin."];
+    body={action:"uReg",c:c,sifre:f.sifre.value,ok:true,hp:f.hp.value}}
+  else{if(!f.mail.value.trim()||!f.sifre.value)bad=[!f.mail.value.trim()?"mail":"sifre","E-posta ve şifrenizi yazın."];body={action:"uLogin",mail:f.mail.value.trim(),sifre:f.sifre.value}}
+  if(bad){er.textContent=bad[1];f[bad[0]].focus();return}
+  b.disabled=true;b.textContent=reg?"Kaydediliyor…":"Giriş yapılıyor…";
+  api(body).then(function(d){setTok(d.token);setMe(d.me);var back=null;try{back=sessionStorage.getItem("after")}catch(e){}
+    if(back){try{sessionStorage.removeItem("after")}catch(e){}location.hash=back}else drawProfile(reg?"Üyeliğiniz oluşturuldu. Hoş geldiniz!":"")})
+  .catch(function(e){er.textContent=errMsg(e);b.disabled=false;b.textContent=reg?"Üye ol":"Giriş yap"})}
+function drawProfile(msg){var el=$("co"),m=ME;
+  el.innerHTML='<form class="cof" id="accf" novalidate><h1>Hesabım</h1><p class="lead">Üye no '+esc(m.no)+'. Buradaki bilgiler sipariş formuna kendiliğinden gelir.</p>'+memFields(m,false)+
+   '<details class="pw"><summary>Şifremi değiştir</summary><div class="fg" style="margin-top:12px"><label>Mevcut şifre<input name="eski" type="password" autocomplete="current-password"></label><label>Yeni şifre (en az 8 karakter)<input name="yeni" type="password" autocomplete="new-password"></label></div></details>'+
+   '<button class="pay" id="accgo" type="submit" style="margin-top:18px">Bilgilerimi kaydet</button><div class="ok" id="accok" role="status">'+esc(msg||"")+'</div><div class="cerr" id="accerr" role="alert"></div></form>'+
+   '<aside class="cos"><h2>Siparişlerim</h2><div id="ords"><p class="secure">Yükleniyor…</p></div>'+(m.kart?'<p class="secure">💳 Kayıtlı kartınız iyzico\'da saklanıyor; ödeme sayfasında seçebilirsiniz.</p>':'')+'<button class="acc-out" type="button" id="accout">Çıkış yap</button></aside>';
+  var f=$("accf");memToggle(f);
+  f.addEventListener("submit",function(e){e.preventDefault();var er=$("accerr"),ok=$("accok"),b=$("accgo");er.textContent="";ok.textContent="";
+    var c=memRead(f),bad=memCheck(c);if(!bad&&f.yeni.value&&f.yeni.value.length<8)bad=["yeni","Yeni şifre en az 8 karakter olmalı."];if(!bad&&f.yeni.value&&!f.eski.value)bad=["eski","Mevcut şifrenizi yazın."];
+    if(bad){er.textContent=bad[1];f[bad[0]].focus();return}
+    b.disabled=true;b.textContent="Kaydediliyor…";
+    api({action:"uSave",token:tok(),c:c,eski:f.eski.value,yeni:f.yeni.value}).then(function(d){if(d.expired){setTok("");setMe(null);drawLogin();return}setTok(d.token);setMe(d.me);drawProfile("Bilgileriniz kaydedildi.")})
+    .catch(function(e){er.textContent=errMsg(e);b.disabled=false;b.textContent="Bilgilerimi kaydet"})});
+  api({action:"uMe",token:tok()}).then(function(d){var o=$("ords");if(!o)return;if(d.expired){setTok("");setMe(null);drawLogin();return}
+    o.innerHTML=d.orders.length?d.orders.map(function(x){return '<div class="ord"><div class="oh"><span>'+esc(x.no)+'</span><span>'+money(x.total)+'</span></div><div class="os">'+esc(x.t)+' · '+esc(x.st)+'</div><div class="oi">'+esc(x.items)+'</div></div>'}).join(""):'<p class="secure">Henüz siparişiniz yok.</p>'})
+  .catch(function(){var o=$("ords");if(o)o.innerHTML='<p class="secure">Siparişler şu an yüklenemedi.</p>'})}
 function showResult(no,ok){setPage("co");openCart(false);window.scrollTo(0,0);document.title=(ok?"Ödeme alındı":"Ödeme tamamlanamadı")+" | "+TTL0;
   if(ok){cart={};saveCart();drawCart()}
   $("co").innerHTML=ok?'<div class="cores"><div class="ic">✅</div><h1>Ödemeniz alındı</h1><p>Sipariş numaranız <b>'+esc(no)+'</b>. Siparişinizi hazırlayıp teslimat için sizi arayacağız. Teşekkür ederiz.</p><button class="pay" data-home="1">Alışverişe devam et</button></div>'
@@ -1174,6 +1261,9 @@ document.addEventListener("click",function(e){
   else if(b.id==="csend")sendOrder();
   else if(b.id==="cgo"){openCart(false);if(location.hash==="#odeme")showCheckout();else location.hash="#odeme"}
   else if(b.id==="copay")coSubmit();
+  else if(d.acct){ACCTAB=d.acct;drawLogin()}
+  else if(b.id==="accout"){setTok("");setMe(null);ACCTAB="giris";drawLogin()}
+  else if(b.id==="cologin"){try{sessionStorage.setItem("after","#odeme")}catch(e){}location.hash="#hesap"}
   else if(b.id==="coback"){openCart(true)}
   else if(b.id==="cclear"){cart={};saveCart();drawCart()}
   else if(b.id==="home2")goHome(true);
@@ -1193,7 +1283,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("drawe
 function setView(v){view=v;try{localStorage.setItem("view",v)}catch(e){}state.shown=STEP();render()}
 $("vg").onclick=function(){setView("grid")};
 $("vl").onclick=function(){setView("list")};
-setup();drawCart();
+setup();drawCart();loadMe();
 // Canlı fiyat/stok: Google tablosundaki Ürünler sayfasından gelir. Alınamazsa yukarıdaki gömülü liste kullanılır.
 function applyLive(rows,sorted){
   var cnt={},idx={},np=[],seen=[];
