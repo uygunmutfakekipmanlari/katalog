@@ -224,6 +224,41 @@ body.shop .hero,body.shop .hcats,body.shop .hbr{display:none}
 main.corp{display:none;background:var(--steel-2)}
 body.corp main.corp{display:block}
 body.corp .hero,body.corp .hcats,body.corp .hbr,body.corp .how{display:none}
+main.pdpw{display:none;background:var(--steel-2)}
+body.pdp main.pdpw{display:block}
+body.pdp .hero,body.pdp .hcats,body.pdp .hbr,body.pdp .how{display:none}
+.pdpw>.in{padding-top:18px;padding-bottom:40px}
+.pl{color:inherit;text-decoration:none}
+.name .pl:hover,.vn .pl:hover{color:var(--red);text-decoration:underline}
+a.pic,a.vpic{display:block}
+.pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:24px}
+.pdi{position:relative;aspect-ratio:1/1;border:1px solid var(--steel);border-radius:6px;padding:24px;background:#fff}
+.pdi img{width:100%;height:100%;object-fit:contain}
+.pdb{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pdb .brand{font-size:14px}
+.pdb h1{font-family:var(--cond);font-size:34px;line-height:1.1;margin:0 0 4px}
+.pdb .price{font-size:38px;margin:10px 0 6px}
+.pdb .acts{margin-top:8px;max-width:420px}
+.pdb .acts .add{min-height:48px;font-size:16px}
+.pdb .q button{height:46px;width:36px}
+.pdb .ask{font-size:15px}
+.pfacts{margin:14px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:0 18px;font-size:14.5px}
+.pfacts dt,.pfacts dd{margin:0;padding:8px 0;border-bottom:1px solid var(--steel)}
+.pfacts dt{color:var(--mut)}
+.pfacts dd button{border:0;background:none;padding:0;color:var(--red);text-decoration:underline;cursor:pointer;font:inherit}
+.pstk{position:static;align-self:flex-start}
+.pvar{margin-top:14px}
+.pvar h2{font-size:14px;margin:0 0 8px;color:var(--mut);font-weight:600}
+.pvar div{display:flex;flex-wrap:wrap;gap:6px}
+.pvar a{border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13.5px;text-decoration:none;color:var(--ink);background:#fff}
+.pvar a:hover{border-color:var(--ink)}
+.pvar a.on{border-color:var(--red);color:var(--red);font-weight:700}
+.pdesc{background:#fff;border:1px solid var(--line);border-radius:6px;padding:24px 28px;margin-top:16px;font-size:15.5px;line-height:1.65}
+.pdesc h2{font-family:var(--cond);font-size:24px;margin:0 0 10px}
+.pdesc h3{font-size:16px;margin:18px 0 6px}
+.pdesc p{margin:0 0 10px;max-width:75ch}
+.pdesc ul{margin:0 0 10px;padding-left:20px;max-width:75ch}
+.prel{margin-top:22px}
 main.corp>.in{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;padding-top:26px;padding-bottom:44px;align-items:start}
 .cnv{position:sticky;top:150px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px}
 .cnv h2{font-family:var(--cond);font-size:18px;margin:6px 10px 8px}
@@ -341,6 +376,11 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
   .hbtn{height:40px;padding:0 12px}
   .hbtn.cart .t{display:none}
   .hero .in{padding-top:14px;padding-bottom:16px}
+  .pd{grid-template-columns:1fr;padding:14px;gap:16px}
+  .pdi{padding:14px;aspect-ratio:auto;height:300px}
+  .pdb h1{font-size:26px}
+  .pdb .price{font-size:32px}
+  .pdesc{padding:18px 16px}
   main.corp>.in{grid-template-columns:1fr;gap:14px;padding-top:14px}
   .cnv{position:static;display:flex;overflow-x:auto;gap:4px;padding:6px}
   .cnv h2{display:none}
@@ -485,6 +525,7 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <button class="more" id="more" hidden>Daha fazla göster</button>
 </section>
 </div></main>
+<main class="pdpw" id="urun"><div class="in" id="pdp"></div></main>
 <main class="corp" id="kurumsal"><div class="in">
 <nav class="cnv" aria-label="Kurumsal sayfalar"><h2>Kurumsal</h2>
 <a href="#kurumsal/hakkimizda" data-cp="hakkimizda">Hakkımızda</a>
@@ -649,7 +690,7 @@ function setup(){
   P.forEach(function(p,i){p.k=fold(p[1]+" "+p[2]+" "+p[3]);p.o=i;PM[p[0]]=p;counts[p[5]]++;if(!catImg[p[5]]&&IMAGES[p[0]])catImg[p[5]]=IMAGES[p[0]]});
   if(state.brand&&!P.some(function(p){return p[2]===state.brand}))state.brand="";
   $("hcount").textContent=(Math.floor(P.length/100)*100).toLocaleString("tr-TR");
-  drawRows();drawFooterCats();drawVitrin();drawBrands();if(page==="corp")drawCorp();
+  drawRows();drawFooterCats();drawVitrin();drawBrands();if(page==="corp")drawCorp();if(page==="pdp"&&curPid)showProduct(curPid,1);
 }
 function drawVitrin(){
   var by=cats.map(function(){return[]}),ranked=P.some(function(p){return p[8]>0});
@@ -660,7 +701,7 @@ function drawVitrin(){
 }
 function catName(i){return cats[i]?cats[i][0]:""}
 function vcard(p){
-  return '<article class="vc"><div class="vpic"><img loading="lazy" src="'+esc(IMAGES[p[0]]||DEFAULT_IMG)+'" alt="'+esc(p[1])+'"></div><div class="vb"><button class="vk" data-c="'+p[5]+'">'+esc(catName(p[5]))+'</button><h3 class="vn" title="'+esc(p[1])+'">'+esc(p[1])+'</h3>'+(p[6]>0?'<div class="vp">'+money(p[6])+'<small>+ KDV</small></div>':'<div class="vp na">Fiyat için sorun</div>')+'<button class="vadd" data-v="'+p[0]+'">Sepete ekle</button></div></article>';
+  return '<article class="vc"><a class="vpic" href="#urun/'+p[0]+'" tabindex="-1"><img loading="lazy" src="'+esc(IMAGES[p[0]]||DEFAULT_IMG)+'" alt="'+esc(p[1])+'"></a><div class="vb"><button class="vk" data-c="'+p[5]+'">'+esc(catName(p[5]))+'</button><h3 class="vn" title="'+esc(p[1])+'"><a class="pl" href="#urun/'+p[0]+'">'+esc(p[1])+'</a></h3>'+(p[6]>0?'<div class="vp">'+money(p[6])+'<small>+ KDV</small></div>':'<div class="vp na">Fiyat için sorun</div>')+'<button class="vadd" data-v="'+p[0]+'">Sepete ekle</button></div></article>';
 }
 var ROWN=12;
 function famKey(n){return fold(n).replace(/[0-9]+([.,/\x*×-][0-9]+)*/g," ").replace(/\b(cm|mm|lt|l|kg|gr|g|ml|no|nolu|adet|li|lu|lı|lü|lik|lık|luk|lük|byk|kck|buyuk|kucuk|orta|tekli|ikili|uclu|dortlu)\b/g," ").replace(/[^a-z ]/g," ").replace(/\b(kalayli|paslanmaz|celik|aluminyum|sik|seyrek|beyaz|renkli|siyah|krom|lpg|dg|kapakli|kapaksiz|eco|eko|lux|luks)\b/g," ").trim().split(/\s+/).slice(0,2).join(" ")}
@@ -720,7 +761,7 @@ function card(p){
   var acts=p[7]===3
     ?'<div class="acts"><a class="ask big" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+msg3+'">'+WAI+'Stok sor</a></div>'
     :'<div class="acts"><div class="q"><button data-cdec="1" aria-label="Adedi azalt">−</button><input class="qi" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="Adet"><button data-cinc="1" aria-label="Adedi artır">+</button></div><button class="add" data-add="'+p[0]+'">Sepete ekle</button></div><a class="ask" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+msg+'">'+WAI+(p[6]>0?"WhatsApp'tan sor":"Fiyatı WhatsApp'tan sor")+'</a>';
-  return '<article class="card"><div class="pic">'+st+'<img loading="lazy" src="'+esc(img)+'" alt="'+esc(p[1])+'"></div><div class="body">'+(p[2]?'<div class="brand">'+esc(p[2])+'</div>':'')+'<h3 class="name" title="'+esc(p[1])+'">'+esc(p[1])+'</h3>'+(meta.length?'<div class="meta">'+meta.join("<br>")+'</div>':'')+(p[6]>0?'<div class="price">'+money(p[6])+'<small>+ KDV</small></div>':'<div class="price na">Fiyat için sorun</div>')+acts+'</div></article>';
+  return '<article class="card"><a class="pic" href="#urun/'+p[0]+'" tabindex="-1">'+st+'<img loading="lazy" src="'+esc(img)+'" alt="'+esc(p[1])+'"></a><div class="body">'+(p[2]?'<div class="brand">'+esc(p[2])+'</div>':'')+'<h3 class="name" title="'+esc(p[1])+'"><a class="pl" href="#urun/'+p[0]+'">'+esc(p[1])+'</a></h3>'+(meta.length?'<div class="meta">'+meta.join("<br>")+'</div>':'')+(p[6]>0?'<div class="price">'+money(p[6])+'<small>+ KDV</small></div>':'<div class="price na">Fiyat için sorun</div>')+acts+'</div></article>';
 }
 function render(){
   drawRail();drawSide();
@@ -744,7 +785,7 @@ function render(){
 function hashStr(){var u=new URLSearchParams();if(state.cat>=0)u.set("k",catName(state.cat));if(state.brand)u.set("m",state.brand);if(state.q)u.set("q",state.q);var x=u.toString();return "#urunler"+(x?"?"+x:"")}
 var pushNext=false;
 function syncHash(){if(page!=="shop")return;var h=hashStr();if(location.hash!==h){if(pushNext)history.pushState(null,"",h);else history.replaceState(null,"",h)}pushNext=false}
-function setPage(p){page=p;document.body.classList.toggle("shop",p==="shop");document.body.classList.toggle("corp",p==="corp")}
+function setPage(p){page=p;document.body.classList.toggle("shop",p==="shop");document.body.classList.toggle("corp",p==="corp");document.body.classList.toggle("pdp",p==="pdp")}
 var CPT={hakkimizda:"Hakkımızda",iletisim:"İletişim ve mağaza",siparis:"Sipariş ve teslimat",gizlilik:"Gizlilik ve kişisel veriler"},TTL0=document.title;
 function showCorp(k){if(!CPT[k])k="hakkimizda";setPage("corp");drawCorp();
   document.querySelectorAll(".cpg").forEach(function(a){a.classList.toggle("on",a.id==="cp-"+k)});
@@ -757,7 +798,79 @@ function drawCorp(){if(!P.length)return;var bc={};P.forEach(function(p){if(p[2])
   $("cs-brands").innerHTML=nb.sort(function(a,b){return bc[b]-bc[a]}).slice(0,30).map(function(n){return '<button data-br="'+esc(n)+'">'+esc(n)+'</button>'}).join("")}
 function openShop(){var f=page!=="shop";setPage("shop");pushNext=true;document.body.classList.remove("fopen");filter();if(f||scrollY>200)window.scrollTo(0,0)}
 function goHome(push){setPage("home");document.title=TTL0;state.cat=-1;state.brand="";state.q="";$("q").value="";filter();if(push)history.pushState(null,"",location.pathname+location.search);window.scrollTo(0,0)}
-function applyHash(){var h=location.hash;if(h.indexOf("#kurumsal")===0){showCorp(h.split("/")[1]);return}document.title=TTL0;if(h.indexOf("#urunler")!==0){goHome(false);return}
+var curPid=null;
+var CD={
+"Tepsi, Tabak & Servis":["servis ve sunumda kullanılan tepsi, tabak ve kase grubundandır.","Restoran, kafe, otel ve yemekhanelerde günlük servis için uygundur."],
+"Sofra Aksesuarları":["masada ve tezgâhta kullanılan sofra aksesuarlarındandır.","Restoran, kafe ve otel masalarını düzenli ve kullanışlı tutmaya yardımcı olur."],
+"Isıtma ve Pişirme Ekipmanları":["endüstriyel mutfaklar için ısıtma ve pişirme ekipmanıdır.","Yoğun kullanılan restoran, lokanta, dönerci ve fast food mutfakları için uygundur. Kurulum ve gaz bağlantısının yetkili kişilerce yapılması önerilir."],
+"Gastronom Küvetler":["standart gastronom (GN) ölçülerinde üretilmiş bir küvet ya da küvet aksesuarıdır.","Benmari, salata bankosu, buzdolabı ve fırınlarda aynı GN ölçüsündeki ekipmanlarla birlikte kullanılabilir."],
+"Bıçaklar & Masatlar":["profesyonel mutfak ve kasap kullanımı için kesici alet grubundandır.","Et, sebze, ekmek ve hamur işlerinde günlük yoğun kullanım için uygundur. Bıçakların keskinliğini korumak için masat ile düzenli bileylenmesi önerilir."],
+"Tencere, Tava & Kazan":["profesyonel mutfaklarda pişirme için kullanılan tencere, tava ve kazan grubundandır.","Lokanta, restoran, yemekhane ve otel mutfaklarında yüksek hacimli pişirme için uygundur."],
+"Çatal, Kaşık & Sofra Bıçağı":["sofra ve servis için çatal, kaşık ve sofra bıçağı grubundandır.","Restoran, kafe, otel ve yemekhanelerde günlük kullanım için uygundur."],
+"Çay Ocağı, Semaver & Demlik":["çay ve sıcak içecek hazırlığında kullanılan ekipman grubundandır.","Çay ocakları, kafeler, kıraathaneler, ofisler ve otellerde gün boyu çay servisi için uygundur."],
+"Bardak, Fincan & Sürahi":["içecek servisinde kullanılan bardak, fincan ve sürahi grubundandır.","Kafe, restoran ve otellerde günlük servis için uygundur."],
+"Kepçe, Kevgir & Servis Aletleri":["mutfakta pişirme ve servis sırasında kullanılan kepçe, kevgir ve servis aleti grubundandır.","Yemekhane, lokanta ve otel mutfaklarında porsiyonlama ve servis için uygundur."],
+"Saklama, Taşıma & Hijyen":["yiyecek saklama, taşıma ve mutfak hijyeni için kullanılan ürün grubundandır.","Yemek taşıma, depolama ve mutfak düzeni için restoran, catering ve yemekhanelerde kullanılır."],
+"Mangal & Ocakbaşı":["mangal, ocakbaşı ve ızgara pişirme ekipmanı grubundandır.","Kebapçı, ocakbaşı ve et restoranlarında ızgara pişirme için uygundur."],
+"Fırın, Baklava & Künefe Tepsileri":["fırın, pasta, baklava ve künefe pişirmede kullanılan tepsi grubundandır.","Pastane, fırın, tatlıcı, pideci ve lokanta mutfakları için uygundur."],
+"Terazi & Tartı":["tartım için kullanılan terazi ve tartı grubundandır.","Kasap, manav, şarküteri ve mutfaklarda ürün tartımı için uygundur."],
+"Mutfak El Aletleri":["hazırlık ve pişirme sırasında kullanılan mutfak el aletlerindendir.","Profesyonel mutfaklarda günlük hazırlık işlerini kolaylaştırır."],
+"Mutfak Makineleri":["mutfakta hazırlık işlerini hızlandıran bir mutfak makinesidir.","Restoran, lokanta, pastane ve fast food işletmelerinde zaman ve iş gücü tasarrufu sağlar. Kullanım ve temizlik için üretici talimatlarına uyulması önerilir."],
+"Süzgeç, Elek & Tel Kevgir":["süzme, eleme ve kızartma işlerinde kullanılan süzgeç, elek ve tel kevgir grubundandır.","Lokanta, pastane ve fırın mutfaklarında günlük kullanım için uygundur."],
+"Ocak & Çay Kazanı Yedek Parçaları":["ocak, brülör ve çay kazanları için yedek parça grubundandır.","Sipariş vermeden önce cihazınızın türünü, gaz tipini (LPG ya da doğalgaz) ve ölçüyü yazmanız doğru parçayı seçmemizi kolaylaştırır. Gaz bağlantılı parçaların montajının yetkili kişilerce yapılması önerilir."],
+"Kesme & Servis Tahtaları":["hazırlık ve sunumda kullanılan kesme ve servis tahtası grubundandır.","Restoran, kasap, pideci ve pizzacılarda günlük kullanım için uygundur."],
+"Rezistans & Elektrik Parçaları":["elektrikli mutfak cihazları için rezistans ve elektrik parçası grubundandır.","Sipariş vermeden önce cihazınızın marka, model ve güç bilgisini yazmanız doğru parçayı seçmemizi kolaylaştırır. Elektrik bağlantısının yetkili kişilerce yapılması önerilir."],
+"Güveç & Toprak Ürünler":["fırında pişirme ve sunumda kullanılan güveç ve toprak ürün grubundandır.","Lokanta, kebapçı ve restoranlarda fırında pişirip aynı kapta servis için uygundur."],
+"Makine Yedek Parçaları":["mutfak makineleri için yedek parça grubundandır.","Sipariş vermeden önce makinenizin marka, model ve ölçü bilgisini yazmanız doğru parçayı seçmemizi kolaylaştırır."]
+};
+var MAT=[[/kalayli/,"Kalaylı tel",""],[/paslanmaz|inox|\b304\b|\b430\b|celik/,"Paslanmaz çelik","Paslanmaz çelik paslanmaya ve koku tutmaya karşı dayanıklıdır, kolay temizlenir."],[/aluminyum|aliminyum/,"Alüminyum","Alüminyum hafiftir ve ısıyı hızlı ve dengeli iletir."],[/bakir/,"Bakır","Bakır ısıyı çok iyi iletir ve sunumda geleneksel bir görünüm sağlar."],[/melamin/,"Melamin","Melamin hafiftir ve kırılmaya karşı dayanıklıdır."],[/polikarbon|policarbon/,"Polikarbon","Polikarbon darbeye dayanıklı ve hafiftir."],[/polietilen/,"Polietilen","Polietilen kesme yüzeyi bıçağı körletmez ve kolay temizlenir."],[/silikon/,"Silikon","Silikon ısıya dayanıklıdır ve yüzeyleri çizmez."],[/dokum/,"Döküm","Döküm ısıyı uzun süre tutar."],[/ahsap|ahsep/,"Ahşap",""],[/rattan/,"Rattan",""],[/porselen/,"Porselen",""],[/pasabahce|\bcam\b/,"Cam",""],[/guvec|sirli/,"Toprak (güveç)","Toprak güveç ısıyı yavaş ve dengeli dağıtır, yemeği uzun süre sıcak tutar."],[/\babs\b|plastik/,"Plastik",""]];
+function specs(p){
+  var n=p[1],f=fold(n+" "+p[2]),o=[],m;
+  for(var i=0;i<MAT.length;i++)if(MAT[i][0].test(f)){o.push(["Malzeme",MAT[i][1],MAT[i][2]]);break}
+  if(/\blpg\b/.test(f))o.push(["Gaz tipi","LPG (tüp gaz)"]);else if(/\bdg\b|d\.g|dogalgaz/.test(f))o.push(["Gaz tipi","Doğalgaz"]);
+  if(catName(p[5])==="Gastronom Küvetler"&&(m=n.match(/(\d)\s*[\\\/]\s*(\d)(?:\s*-?\s*(\d{2,3})(?:\s*mm)?)?/))){o.push(["GN ölçüsü","GN "+m[1]+"/"+m[2]]);if(m[3])o.push(["Derinlik",m[3]+" mm"])}
+  else if((m=n.match(/(\d+(?:[.,]\d+)?)\s*[x*×X]\s*(\d+(?:[.,]\d+)?)(?:\s*[x*×X]\s*(\d+(?:[.,]\d+)?))?/)))o.push(["Ölçü",m[1]+" x "+m[2]+(m[3]?" x "+m[3]:"")+(/cm/i.test(n)?" cm":"")]);
+  else if((m=n.match(/(\d+(?:[.,]\d+)?)\s*cm/i)))o.push(["Ölçü",m[1]+" cm"]);
+  if((m=n.match(/(\d+(?:[.,]\d+)?)\s*mm\b/i))&&catName(p[5])!=="Gastronom Küvetler")o.push(["Ölçü (mm)",m[1]+" mm"]);
+  if((m=n.match(/(\d+(?:[.,]\d+)?)\s*(lt|litre|l)\b/i)))o.push(["Hacim",m[1]+" lt"]);else if((m=n.match(/(\d+)\s*ml\b/i)))o.push(["Hacim",m[1]+" ml"]);
+  if((m=n.match(/(\d+(?:[.,]\d+)?)\s*(kg)\b/i)))o.push(["Kapasite / ağırlık",m[1]+" kg"]);else if((m=n.match(/(\d+(?:[.,]\d+)?)\s*(gr|g)\b/i)))o.push(["Ağırlık",m[1]+" g"]);
+  if((m=n.match(/\b(\d+)\s*no\b/i)||n.match(/\bno\s*:?\s*(\d+)/i)))o.push(["Numara",m[1]+" no"]);
+  return o;
+}
+function family(p){var k=famKey(p[1]);return P.filter(function(x){return x[5]===p[5]&&famKey(x[1])===k}).sort(function(a,b){return a[1].localeCompare(b[1],"tr",{numeric:true})})}
+function descHtml(p,sp,fam){
+  var c=catName(p[5]),cd=CD[c]||["mutfak ekipmanları arasında yer alır.","Profesyonel mutfaklarda kullanım için uygundur."],mat=sp.filter(function(x){return x[0]==="Malzeme"})[0];
+  var h='<h2>Ürün açıklaması</h2><p><b>'+esc(p[1])+'</b>, '+cd[0]+(p[2]?' Ürün '+esc(p[2])+' markalıdır.':'')+(mat&&mat[2]?' '+mat[2]:'')+'</p><p>'+cd[1]+'</p>';
+  var li=[];if(p[2])li.push("Marka: "+esc(p[2]));if(p[3])li.push("Ürün kodu: "+esc(p[3]));
+  sp.forEach(function(x){li.push(x[0]+": "+esc(x[1]))});if(p[4])li.push(esc(p[4]));
+  if(li.length)h+='<h3>Öne çıkan bilgiler</h3><ul><li>'+li.join("</li><li>")+'</li></ul>';
+  if(fam.length>1)h+='<p>Bu ürünün katalogda '+fam.length+' farklı ölçü ya da seçeneği var; sayfanın üstündeki seçeneklerden karşılaştırabilirsiniz.</p>';
+  h+='<h3>Fiyat, sipariş ve teslimat</h3><p>'+(p[6]>0?'Fiyat KDV hariçtir. ':'Bu ürünün fiyatını WhatsApp\'tan sorabilirsiniz. ')+'Ürünü sepete ekleyip siparişinizi WhatsApp\'tan gönderdiğinizde kesin fiyatı ve stok durumunu teyit ederiz. Ürünü Ümraniye mağazamızdan teslim alabilir ya da adresinize gönderilmesini isteyebilirsiniz.</p>';
+  return h;
+}
+function actsHtml(p){
+  var ref=p[1]+(p[2]?" ("+p[2]+")":"")+(p[3]?" - Kod: "+p[3]:"");
+  var msg=encodeURIComponent((p[6]>0?"Merhaba, şu ürün hakkında bilgi almak istiyorum: ":"Merhaba, şu ürünün fiyatını öğrenmek istiyorum: ")+ref);
+  if(p[7]===3)return '<div class="acts"><a class="ask big" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent("Merhaba, şu ürünün stok durumunu öğrenmek istiyorum: "+ref)+'">'+WAI+'Stok sor</a></div>';
+  return '<div class="acts"><div class="q"><button data-cdec="1" aria-label="Adedi azalt">−</button><input class="qi" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="Adet"><button data-cinc="1" aria-label="Adedi artır">+</button></div><button class="add" data-add="'+p[0]+'">Sepete ekle</button></div><a class="ask" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+msg+'">'+WAI+(p[6]>0?"WhatsApp'tan sor":"Fiyatı WhatsApp'tan sor")+'</a>';
+}
+function showProduct(id,keep){
+  var p=PM[id];curPid=id;setPage("pdp");
+  if(!p){$("pdp").innerHTML='<div class="pdesc"><h2>Ürün bulunamadı</h2><p>Bu ürün artık katalogda yok ya da stokta kalmadı. Benzerini <a href="https://wa.me/'+WA+'" target="_blank" rel="noopener">WhatsApp\'tan sorabilirsiniz</a>.</p><p><button class="more" data-home="1">Ana sayfaya dön</button></p></div>';document.title="Ürün bulunamadı | Uygun Mutfak Ekipmanları";return}
+  var sp=specs(p),fam=family(p),st=p[7]===1?'<span class="sb ok pstk">Stokta</span>':p[7]===2?'<span class="sb lo pstk">Az kaldı</span>':p[7]===3?'<span class="sb no pstk">Tükendi</span>':'';
+  var facts='';if(p[2])facts+='<dt>Marka</dt><dd><button data-br="'+esc(p[2])+'">'+esc(p[2])+'</button></dd>';if(p[3])facts+='<dt>Ürün kodu</dt><dd>'+esc(p[3])+'</dd>';
+  facts+='<dt>Kategori</dt><dd><button data-c="'+p[5]+'">'+esc(catName(p[5]))+'</button></dd>';sp.forEach(function(x){facts+='<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'});if(p[4])facts+='<dt>Not</dt><dd>'+esc(p[4])+'</dd>';
+  var vr=fam.length>1?'<div class="pvar"><h2>Diğer ölçü ve seçenekler ('+fam.length+')</h2><div>'+fam.slice(0,30).map(function(x){return '<a href="#urun/'+x[0]+'" class="'+(x[0]===id?'on':'')+'">'+esc(x[1])+(x[6]>0?' · '+money(x[6]):'')+'</a>'}).join("")+'</div></div>':'';
+  var famIds={};fam.forEach(function(x){famIds[x[0]]=1});
+  var rel=pickVaried(P.filter(function(x){return x[5]===p[5]&&!famIds[x[0]]}).sort(function(a,b){return((a[8]>0?a[8]:99)-(b[8]>0?b[8]:99))||((IMAGES[a[0]]?0:1)-(IMAGES[b[0]]?0:1))||(a.o-b.o)}),12);
+  $("pdp").innerHTML='<p class="crumb"><button data-home="1">Ana sayfa</button> › <button data-c="'+p[5]+'">'+esc(catName(p[5]))+'</button> › '+esc(p[1])+'</p>'
+   +'<div class="pd"><div class="pdi"><img src="'+esc(IMAGES[p[0]]||DEFAULT_IMG)+'" alt="'+esc(p[1])+'"></div><div class="pdb">'+(p[2]?'<div class="brand">'+esc(p[2])+'</div>':'')+'<h1>'+esc(p[1])+'</h1>'+st
+   +(p[6]>0?'<div class="price">'+money(p[6])+'<small>+ KDV</small></div>':'<div class="price na">Fiyat için sorun</div>')+actsHtml(p)+'<dl class="pfacts">'+facts+'</dl>'+vr+'</div></div>'
+   +'<section class="pdesc">'+descHtml(p,sp,fam)+'</section>'
+   +(rel.length?'<section class="crow prel" aria-labelledby="relh"><div class="vh"><h2 id="relh"><button data-c="'+p[5]+'">Benzer ürünler</button></h2><div class="rr"><button class="more" data-c="'+p[5]+'">Tümünü gör</button><div class="vnav"><button data-rs="-1" aria-label="Önceki benzer ürünler"><svg class="ico"><use href="#i-l"/></svg></button><button data-rs="1" aria-label="Sonraki benzer ürünler"><svg class="ico"><use href="#i-r"/></svg></button></div></div></div><div class="vtrack">'+rel.map(vcard).join("")+'</div></section>':'');
+  document.title=p[1]+" | Uygun Mutfak Ekipmanları";if(!keep)window.scrollTo(0,0);
+}
+function applyHash(){var h=location.hash;if(h.indexOf("#kurumsal")===0){showCorp(h.split("/")[1]);return}if(h.indexOf("#urun/")===0){showProduct(decodeURIComponent(h.slice(6)));return}document.title=TTL0;if(h.indexOf("#urunler")!==0){goHome(false);return}
   var u=new URLSearchParams(h.split("?")[1]||""),k=u.get("k");state.cat=-1;if(k)cats.forEach(function(c,i){if(c[0]===k)state.cat=i});
   state.brand=u.get("m")||"";state.q=u.get("q")||"";$("q").value=state.q;setPage("shop");filter()}
 window.addEventListener("popstate",applyHash);window.addEventListener("hashchange",applyHash);
@@ -815,6 +928,7 @@ document.addEventListener("click",function(e){
   else if(d.add){var qa=b.closest(".acts").querySelector(".qi"),n=Math.min(999,Math.max(1,parseInt(qa.value)||1));setQ(d.add,n);qa.value=1;b.textContent="Eklendi";b.classList.add("done");setTimeout(function(){b.textContent="Sepete ekle";b.classList.remove("done")},1100);toast(n+" adet "+PM[d.add][1]+" sepete eklendi")}
   else if(d.v){setQ(d.v,1);b.textContent="Eklendi";b.classList.add("done");setTimeout(function(){b.textContent="Sepete ekle";b.classList.remove("done")},1100);toast("1 adet "+PM[d.v][1]+" sepete eklendi")}
   else if(d.rs){var tr=b.closest(".crow").querySelector(".vtrack"),c0=tr.querySelector(".vc"),w=c0?c0.offsetWidth+12:200,k=Math.max(1,Math.floor(tr.clientWidth/w));tr.scrollBy({left:w*k*(+d.rs),behavior:"smooth"})}
+  else if(d.home)goHome(true);
   else if(d.c!==undefined)setCat(+d.c);
   else if(d.br!==undefined){if(page!=="shop"){state.cat=-1;state.q="";$("q").value=""}state.brand=d.br;openShop()}
   else if(d.fx){if(d.fx==="q"){state.q="";$("q").value=""}else if(d.fx==="c")state.cat=-1;else state.brand="";filter()}
