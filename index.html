@@ -257,6 +257,14 @@ main.corp>.in{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;pa
 .csteps{list-style:none;padding:0!important;counter-reset:c}
 .csteps li{counter-increment:c;position:relative;padding-left:44px;margin-bottom:14px}
 .csteps li::before{content:counter(c);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.chrs{border-collapse:collapse;margin:0 0 6px;min-width:300px}
+.chrs th,.chrs td{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.chrs th{font-weight:600}
+.grate{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:var(--ink);font-size:14px}
+.grate b{font-family:var(--cond);font-size:22px;line-height:1}
+.grate .st{color:#E8A200;letter-spacing:1px}
+.grate:hover{border-color:var(--ink)}
+.store .hrs{font-size:13px;color:var(--mut);margin:-6px 0 12px}
 .cnote{border-left:3px solid var(--red);background:var(--steel-2);padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0}
 .how{background:#fff;border-top:1px solid var(--line)}
 .how .in{padding-top:32px;padding-bottom:32px}
@@ -433,6 +441,7 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <div class="smap"><iframe title="Mağazanın haritadaki konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Uygun%20Mutfak%20Ekipmanlar%C4%B1%2C%20Alemda%C4%9F%20Cd.%20No%3A868%2FA%2C%20%C3%9Cmraniye%2C%20%C4%B0stanbul&z=15&output=embed"></iframe></div>
 <h2>Ümraniye mağazamız</h2>
 <p>Necip Fazıl Mah., Alemdağ Cd. No: 868/A, 34773 Ümraniye/İstanbul</p>
+<p class="hrs">Pzt–Cum 09:00–18:30 · Cmt 09:30–18:00 · Pazar kapalı</p>
 <div class="row">
 <a class="wa" href="https://wa.me/905326038025" target="_blank" rel="noopener"><svg class="ico f"><use href="#i-wa"/></svg>WhatsApp</a>
 <a href="tel:02165900560"><svg class="ico"><use href="#i-phone"/></svg>Ara</a>
@@ -487,9 +496,17 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <article class="cpg" id="cp-hakkimizda">
 <h1>Hakkımızda</h1>
 <p class="lead">Uygun Mutfak Ekipmanları, İstanbul Ümraniye'de Alemdağ Caddesi üzerindeki mağazasında endüstriyel mutfak malzemesi satar.</p>
+<a class="grate" href="https://maps.app.goo.gl/PDfty8vGmhS6p3137" target="_blank" rel="noopener"><b>4,9</b><span class="st" aria-hidden="true">★★★★★</span><span>Google'da 7 müşteri yorumu</span></a>
 <div class="cst"><div><b id="cs-p">1.300+</b><span>ürün</span></div><div><b id="cs-c">20+</b><span>kategori</span></div><div><b id="cs-b">50+</b><span>marka</span></div></div>
 <h2>Kimler için çalışıyoruz</h2>
 <p>Restoran, lokanta, kafe, pastane, otel, kasap, döner ve kebap salonu gibi işletmelerin mutfaklarına ekipman sağlıyoruz. Yeni açılan bir işletmenin tüm mutfağını da, eksik kalan tek bir kepçeyi de aynı ilgiyle hazırlıyoruz.</p>
+<h2>Hizmetlerimiz</h2>
+<ul>
+<li>Mağaza içinde alışveriş ve mağazadan teslim alma</li>
+<li>Adrese teslimat, aynı gün teslimat seçeneğiyle</li>
+<li>Montaj hizmeti</li>
+<li>Onarım hizmeti</li>
+</ul>
 <h2>Neler bulursunuz</h2>
 <p>Tencere ve tavadan bıçağa, çay ocağından döner ocağına, GN küvetten tepsi ve tabağa, kıyma ve soğan makinesinden yedek parçaya kadar geniş bir ürün yelpazesi:</p>
 <div class="cchips" id="cs-cats"></div>
@@ -506,8 +523,10 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <a class="ccard" href="tel:02165900560"><svg class="ico"><use href="#i-phone"/></svg><b>Telefon</b><span>0216 590 0560</span></a>
 <a class="ccard" href="https://maps.app.goo.gl/PDfty8vGmhS6p3137" target="_blank" rel="noopener"><svg class="ico"><use href="#i-pin"/></svg><b>Yol tarifi</b><span>Google Haritalar'da aç</span></a>
 </div>
+<h2>Çalışma saatleri</h2>
+<table class="chrs"><tr><th>Pazartesi – Cuma</th><td>09:00 – 18:30</td></tr><tr><th>Cumartesi</th><td>09:30 – 18:00</td></tr><tr><th>Pazar</th><td>Kapalı</td></tr></table>
 <h2>Mağaza adresi</h2>
-<p>Necip Fazıl Mah., Alemdağ Cd. No: 868/A, 34773 Ümraniye/İstanbul</p>
+<p>Necip Fazıl Mah., Alemdağ Cd. No: 868/A, 34773 Ümraniye/İstanbul<br>Mağazanın girişi tekerlekli sandalyeye uygundur.</p>
 <div class="cmap"><iframe title="Uygun Mutfak Ekipmanları mağazasının haritadaki konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Uygun%20Mutfak%20Ekipmanlar%C4%B1%2C%20Alemda%C4%9F%20Cd.%20No%3A868%2FA%2C%20%C3%9Cmraniye%2C%20%C4%B0stanbul&z=15&output=embed"></iframe></div>
 <div class="cnote">Mağazaya gelmeden önce aradığınız ürünün stoğunu WhatsApp'tan sorabilirsiniz; ürünü sizin için ayırırız.</div>
 </article>
@@ -519,8 +538,16 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <li><b>Ürünleri sepete ekleyin.</b> Adedi seçip ürünü sepete atın. Fiyatı yazmayan ürünleri de ekleyebilirsiniz.</li>
 <li><b>Siparişi WhatsApp'tan gönderin.</b> Sepetteki liste adetler ve tutarla birlikte tek mesaj olarak hazırlanır; isterseniz adınızı ve sipariş notunuzu ekleyin.</li>
 <li><b>Fiyatı ve stoğu teyit ediyoruz.</b> Mesajınıza dönüp kesin fiyatı ve stok durumunu bildiriyoruz.</li>
-<li><b>Ödeme ve teslimatı birlikte planlıyoruz.</b> Ödeme şekli ile mağazadan teslim ya da gönderim seçenekleri sipariş teyidinde konuşulur.</li>
+<li><b>Ödeme ve teslimatı birlikte planlıyoruz.</b> Ürünleri mağazadan teslim alabilir ya da adresinize gönderilmesini isteyebilirsiniz; ayrıntılar sipariş teyidinde konuşulur.</li>
 </ol>
+<h2>Teslimat</h2>
+<ul>
+<li>Mağazadan teslim alma: çalışma saatlerinde (Pzt–Cum 09:00–18:30, Cmt 09:30–18:00).</li>
+<li>Adrese teslimat: aynı gün teslimat seçeneği vardır; uygunluğu sipariş teyidinde bildirilir.</li>
+<li>İsterseniz montaj hizmeti de veriyoruz.</li>
+</ul>
+<h2>Ödeme</h2>
+<p>Mağazada banka kartı ve kredi kartı kabul edilir. Sitede ödeme alınmaz.</p>
 <h2>Fiyatlar</h2>
 <ul>
 <li>Katalogdaki tüm fiyatlar KDV hariçtir.</li>
@@ -565,6 +592,7 @@ footer .bt{border-top:1px solid #2E3B46;padding:14px 20px;text-align:center;font
 <h2>İletişim</h2>
 <p>WhatsApp: <a href="https://wa.me/905326038025" target="_blank" rel="noopener">0532 603 8025</a></p>
 <p>Telefon: <a href="tel:02165900560">0216 590 0560</a></p>
+<p>Pzt–Cum 09:00–18:30, Cmt 09:30–18:00, Pazar kapalı</p>
 <p>Fiyatlar KDV hariçtir. Kesin fiyat ve stok WhatsApp'ta teyit edilir.</p>
 </div>
 <div>
