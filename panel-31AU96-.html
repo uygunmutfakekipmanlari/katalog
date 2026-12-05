@@ -59,6 +59,7 @@ body:has(#login:not([hidden])){background:var(--ink)}
 @media(max-width:560px){.g2,.g3{grid-template-columns:1fr}.row{flex-wrap:wrap}}
 .tot{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin:18px -18px -16px;padding:16px 18px;background:var(--ink);color:#fff;border-radius:0 0 12px 12px}.tot .ts span,.tot .gt span{display:block;font-size:13px;color:#A9B4BD}.tot .ts b{font-size:17px;font-variant-numeric:tabular-nums}.tot .gt{margin-left:auto;text-align:right}.tot .gt b{font-family:var(--cond);font-size:38px;line-height:1;font-variant-numeric:tabular-nums}.tot #save{min-height:54px;padding:0 26px;font-size:17px}@media(max-width:560px){.tot .gt{margin-left:0;text-align:left;flex:1}.tot #save{width:100%}}
 .fyl{font-variant-numeric:tabular-nums}.fyl i{color:#B26A00;font-style:normal}.mj{display:inline-block;font-size:14px;font-weight:600;color:var(--ok);background:#E3F2EA;border-radius:6px;padding:4px 9px}.mj.neg{color:#A80B14;background:#FCE3E4}.edb label.mut{display:block}.edb label.mut input{margin-top:4px}
+.kasa{border:1px solid var(--line);border-radius:10px;overflow:hidden}.kl{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.kl .ks{width:18px;flex:none;font-weight:700;font-size:18px;line-height:1.2;color:var(--ok);text-align:center}.kl.out .ks{color:#A80B14}.kl.info .ks{color:var(--mut)}.kl .kn{flex:1;min-width:0;font-weight:600}.kl .kn small{font-weight:400;color:var(--mut)}.kd{font-weight:400;font-size:13px;color:var(--mut);margin-top:2px}.kl b{white-space:nowrap;font-size:17px}.kl.info{background:#F6F8F9}.kl.info b{color:var(--mut);font-weight:600}.kl.out b{color:#A80B14}.kl.tot2{background:var(--ink);color:#fff;border-bottom:0;align-items:center}.kl.tot2 .ks{color:#fff}.kl.tot2 small{color:#A9B4BD}.kl.tot2 b{font-family:var(--cond);font-size:30px;color:#7EE2A8}.kl.tot2.neg b{color:#FF9A9F}
 </style></head><body>
 <div id="login" class="box"><img class="lgo" src="logo.jpg" alt="Uygun Mutfak Ekipmanları"><h3>Satış paneli</h3><p class="mut" id="lgt">PIN şifrenizi yazın, ardından Google hesabınızla giriş yapın.</p>
 <input id="pin" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="PIN"><br><br>
@@ -329,12 +330,18 @@ function ledList(){
 }
 function vLed(){
   var L=S.L;if(!L)return'<div class="box"><span class="mut">Yükleniyor...</span></div>';
-  var cd=function(a,b,c){return'<div><span class="mut">'+a+'</span><div class="big" style="font-size:19px;'+(c?"color:"+c:"")+'">'+m(b)+'</div></div>'};
-  return'<div class="box"><h3 id="lgh" style="cursor:pointer;margin:0">'+(S.lgO?"▾":"▸")+' Gelir – Gider</h3>'+(!S.lgO?"":'<div style="margin-top:8px"><input id="lm" type="month" value="'+esc(L.ym)+'" style="margin-bottom:8px">'+
-   '<div class="cards">'+cd("Gelir (satışlar)",L.gelir,"#1b5e20")+cd("Gider (alışlar + masraflar)",L.gider,"#a00")+cd("Net",L.net,L.net<0?"#a00":"#1b5e20")+'</div>'+
-   '<p class="mut" style="margin:0 0 4px">Alışlar '+m(L.alis)+' · Masraflar '+m(L.masraf)+' (satışlar ve alışlar fatura tutarı, açık hesap dahil)</p>'+
-   '<h3 style="margin:12px 0 6px">Kasa / banka hareketi</h3><div class="cards">'+cd("Giriş (satış ödemeleri + tahsilat)",L.giris,"#1b5e20")+cd("Çıkış (tedarikçi ödemeleri + masraf)",L.cikis,"#a00")+cd("Net nakit",L.akis,L.akis<0?"#a00":"#1b5e20")+'</div>'+
-   '<p class="mut" style="margin:0">Sadece ödemesi yapılan/alınan tutarlar. Açık hesap satışlar tahsil edilince girişe, borçla alışlar ödenince çıkışa yazılır.</p></div>')+'</div>'+
+  var K=L.kasa||{},det=function(a){return a&&a.length?'<div class="kd">'+a.map(function(x){return esc(x.k==="Veresiye"?"Açık hesap":x.k)+" "+m(x.v)}).join(" · ")+"</div>":""};
+  var ln=function(sg,lab,v,sub,cls){return'<div class="kl'+(cls?" "+cls:"")+'"><span class="ks">'+sg+'</span><div class="kn">'+lab+(sub||"")+'</div><b>'+m(v)+"</b></div>"};
+  var ay=new Date(L.ym+"-01T12:00:00").toLocaleDateString("tr-TR",{month:"long",year:"numeric"});
+  return'<div class="box"><h3 id="lgh" style="cursor:pointer;margin:0">'+(S.lgO?"▾":"▸")+' Gelir – Gider</h3>'+(!S.lgO?"":'<div style="margin-top:10px"><input id="lm" type="month" value="'+esc(L.ym)+'" style="margin-bottom:12px;max-width:220px">'+
+   '<div class="kasa">'+
+   ln("+","Peşin satış",K.pesin,det(K.pesinY))+
+   ln("·","Veresiye satış <small>(açık hesap, cari)</small>",K.veresiye,'<div class="kd">Kasaya girmedi; tahsil edilince Tahsilat\'a yazılır.</div>',"info")+
+   ln("+","Tahsilat",K.tahsilat,det(K.tahsilatY))+
+   ln("−","Ödemeler",K.odeme,(K.odeme?'<div class="kd">Peşin alışlar '+m(K.odemePesin)+" · Tedarikçi ödemeleri "+m(K.odemeTed)+"</div>":""),"out")+
+   ln("−","Masraflar",K.masraf,"","out")+
+   '<div class="kl tot2'+(K.kalan<0?" neg":"")+'"><span class="ks">=</span><div class="kn">Kalan <small>'+esc(ay)+'</small></div><b>'+m(K.kalan)+"</b></div></div>"+
+   '<p class="mut" style="margin:10px 0 0">Kalan: bu ay kasaya ve bankaya giren para eksi çıkan para (KDV dahil). Veresiye satış kalana eklenmez.</p></div>')+'</div>'+
    '<div class="box"><h3 id="lhh" style="cursor:pointer;margin:0">'+(S.lhO?"▾":"▸")+' Tüm hareketler</h3>'+(!S.lhO?"":'<div style="margin-top:8px"><select id="lf" style="margin-bottom:6px">'+[["","Tümü"],["Satış","Satışlar"],["Tahsilat","Tahsilatlar"],["Alış","Alışlar"],["Ted. ödemesi","Tedarikçi ödemeleri"],["Masraf","Masraflar"]].map(function(o){return'<option value="'+o[0]+'"'+(S.lf===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select><div id="llist">'+ledList()+'</div></div>')+'</div>';
 }
 $("view").addEventListener("click",function(e){var h=e.target.closest("#lgh,#lhh");if(!h)return;if(h.id==="lgh")S.lgO=!S.lgO;else S.lhO=!S.lhO;render()});
