@@ -525,11 +525,11 @@ body.fopen:not(.shop) .main .in{padding:0}
 body.fopen .ov{display:block}
 
 /* account */
-.hbtn.acc{display:none}body.shopon .hbtn.acc{display:inline-flex}
+.hbtn.acc{display:none}body.memon .hbtn.acc{display:inline-flex}
 .hbtn.acc .ico{width:20px;height:20px}
 @media (max-width:900px){.hbtn.acc{flex-direction:column;justify-content:center;gap:2px;height:46px;padding:0 8px;min-width:58px}.hbtn.acc .ico{width:19px;height:19px}.hbtn.acc span{display:block;font-size:11px;line-height:1.1;max-width:66px;overflow:hidden;text-overflow:ellipsis}}
-.sacc{display:none}body.shopon .sacc{display:flex;align-items:center;gap:10px;margin:10px 12px 4px;padding:12px 14px;border-radius:8px;background:var(--red);color:#fff;font-weight:700;text-decoration:none}.sacc .ico{width:20px;height:20px}
-@media (min-width:861px){body.shopon .sacc{display:none}}
+.sacc{display:none}body.memon .sacc{display:flex;align-items:center;gap:10px;margin:10px 12px 4px;padding:12px 14px;border-radius:8px;background:var(--red);color:#fff;font-weight:700;text-decoration:none}.sacc .ico{width:20px;height:20px}
+@media (min-width:861px){body.memon .sacc{display:none}}
 .acc-tabs{display:flex;gap:6px;margin:4px 0 18px;border-bottom:1px solid var(--line)}
 .acc-tabs button{border:0;background:none;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
 .acc-tabs button.on{color:var(--ink,#1d1d1b);border-bottom-color:var(--red)}
@@ -1147,6 +1147,8 @@ var SHOP_LIVE=false,KDV=0.20;
 var SELLER={unvan:"",eposta:"",vergi:"",mersis:""};
 var SHOP=SHOP_LIVE;try{var qm=/[?&]magaza=([01])/.exec(location.search);if(qm)localStorage.setItem("shop",qm[1]);if(localStorage.getItem("shop")==="1")SHOP=true;if(localStorage.getItem("shop")==="0")SHOP=SHOP_LIVE}catch(e){}
 document.body.classList.toggle("shopon",SHOP);
+// Üyelik ödemeden bağımsız açık; kayıtlı kart yalnız online ödeme açıkken
+var MEMB=true;document.body.classList.toggle("memon",MEMB||SHOP);
 document.querySelectorAll("[data-s]").forEach(function(x){var v=SELLER[x.dataset.s];if(v)x.textContent=v;else{x.textContent="[eklenecek]";x.className="ph"}});
 function r2(x){return Math.round(x*100)/100}
 function lineGross(p,q){return r2(r2(pr(p)*q)*(1+KDV))}
@@ -1239,7 +1241,7 @@ function setTok(t){try{if(t)localStorage.setItem("utok",t);else localStorage.rem
 function api(body){return fetch(LIVE_URL,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||"İşlem yapılamadı");return j.data})}
 function errMsg(e){return e.message==="Failed to fetch"?"Bağlantı kurulamadı, lütfen tekrar deneyin.":e.message}
 function setMe(m){var ch=!!ME!==!!m;ME=m;try{drawCart();if(ch&&P.some(function(x){return x[11]>0}))render()}catch(e){}$("accn").textContent=m?m.ad:"Giriş yap";$("saccn").textContent=m?"Hesabım · "+m.ad:"Giriş yap / Üye ol";$("accbtn").setAttribute("aria-label",m?"Hesabım: "+m.ad+" "+m.soyad:"Giriş yap veya üye ol")}
-function loadMe(){if(!SHOP||!tok())return Promise.resolve(null);return api({action:"uMe",token:tok()}).then(function(d){if(d.expired){setTok("");setMe(null);return null}setMe(d.me);return d}).catch(function(){return null})}
+function loadMe(){if(!(MEMB||SHOP)||!tok())return Promise.resolve(null);return api({action:"uMe",token:tok()}).then(function(d){if(d.expired){setTok("");setMe(null);return null}setMe(d.me);return d}).catch(function(){return null})}
 function memFields(m,reg){m=m||{};function v(k){return esc(m[k]||"")}
   return '<h2>Kişisel bilgiler</h2><div class="fg"><label>Ad<input name="ad" autocomplete="given-name" required value="'+v("ad")+'"></label><label>Soyad<input name="soyad" autocomplete="family-name" required value="'+v("soyad")+'"></label>'+
    '<label>E-posta<input name="mail" type="email" autocomplete="email" required value="'+v("mail")+'"></label><label>Cep telefonu<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required value="'+v("tel")+'"></label>'+
@@ -1256,7 +1258,7 @@ function memCheck(c){if(c.ad.length<2)return["ad","Adınızı yazın."];if(c.soy
   if(c.ft==="bireysel"&&c.vkn&&c.vkn.length!==11)return["tck","T.C. kimlik no 11 haneli olmalı."];return null}
 function memToggle(f){ilBind(f);function u(){var k=f.ft.value==="kurumsal";f.querySelector(".kurum").classList.toggle("on",k);f.querySelector(".bire").classList.toggle("on",!k)}f.addEventListener("change",u);u()}
 function showAccount(sub){sub=sub||"";setPage("co");openCart(false);window.scrollTo(0,0);document.title="Hesabım | "+TTL0;var el=$("co");
-  if(!SHOP){el.innerHTML='<div class="cores"><h1>Üyelik yakında</h1><p>Online sipariş açıldığında üye olabileceksiniz.</p><button class="pay" data-home="1">Ürünlere dön</button></div>';return}
+  if(!(MEMB||SHOP)){el.innerHTML='<div class="cores"><h1>Üyelik yakında</h1><p>Online sipariş açıldığında üye olabileceksiniz.</p><button class="pay" data-home="1">Ürünlere dön</button></div>';return}
   if(ME)return drawAcc(sub);
   if(tok()){el.innerHTML='<div class="cores"><p>Hesabınız yükleniyor…</p></div>';loadMe().then(function(){ME?drawAcc(sub):drawLogin()});return}
   drawLogin()}
@@ -1285,7 +1287,7 @@ function drawLogin(){if(ACCTAB==="unut")return drawForgot();var el=$("co"),reg=A
      '<p class="lead" style="margin-top:12px;font-size:14px"><button type="button" class="lnkb" data-acct="unut">Şifremi unuttum</button></p>')+
    '<button class="pay" id="accgo" type="submit" style="margin-top:18px">'+(reg?'Üye ol':'Giriş yap')+'</button>'+
    (GCLIENT?'<div class="gor"><span>ya da</span></div><div id="gbtn" class="gbtn" hidden></div>':'')+'<div class="cerr" id="accerr" role="alert"></div></form>'+
-   '<aside class="cos"><h2>Üyeliğin faydaları</h2><ul class="acc-ben"><li>Adres ve fatura bilgileriniz kayıtlı kalır, her siparişte yeniden yazmazsınız.</li><li>Siparişlerinizi ve durumlarını tek yerden görürsünüz.</li><li>İsterseniz kartınızı iyzico\'da saklarsınız; kart bilgisi bize hiç ulaşmaz.</li></ul><p class="secure">Üye olmadan da sipariş verebilirsiniz.</p></aside>';
+   '<aside class="cos"><h2>Üyeliğin faydaları</h2><ul class="acc-ben"><li>Adres ve fatura bilgileriniz kayıtlı kalır, her siparişte yeniden yazmazsınız.</li><li>Siparişlerinizi ve durumlarını tek yerden görürsünüz.</li>'+(SHOP?'<li>İsterseniz kartınızı iyzico\'da saklarsınız; kart bilgisi bize hiç ulaşmaz.</li>':'<li>Online ödeme açıldığında siteden sipariş verirsiniz; şimdilik siparişleri WhatsApp\'tan alıyoruz.</li>')+'</ul><p class="secure">Üye olmadan da sipariş verebilirsiniz.</p></aside>';
   var f=$("accf");if(reg)memToggle(f);gButton();
   f.addEventListener("submit",function(e){e.preventDefault();accSubmit(f,reg)});
   setTimeout(function(){(f.ad||f.mail).focus()},50)}
@@ -1311,7 +1313,7 @@ var ACC_IC={
   ozet:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   cik:'<path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/>'};
 function accIc(k){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ACC_IC[k]+'</svg>'}
-var ACC_SEC={siparisler:["sip","Siparişlerim"],bilgiler:["kis","Kişisel bilgilerim"],adres:["adr","Adreslerim"],fatura:["fat","Fatura bilgilerim"],sifre:["sif","Şifre ve güvenlik"],kart:["kart","Kayıtlı kartım"]};
+var ACC_SEC={siparisler:["sip","Siparişlerim"],bilgiler:["kis","Kişisel bilgilerim"],adres:["adr","Adreslerim"],fatura:["fat","Fatura bilgilerim"],sifre:["sif","Şifre ve güvenlik"],kart:["kart","Kayıtlı kartım"]};if(!SHOP)delete ACC_SEC.kart;
 var ACC_ORD=null;
 function accEks(m){return{bilgiler:!m.tel,adres:!m.adres||!m.il||!m.ilce,fatura:m.ft==="kurumsal"&&(!m.firma||!m.vd||!m.vkn)}}
 function accBase(m){return{ad:m.ad||"",soyad:m.soyad||"",mail:m.mail||"",tel:m.tel||"",il:m.il||"",ilce:m.ilce||"",adres:m.adres||"",ft:m.ft==="kurumsal"?"kurumsal":"bireysel",firma:m.firma||"",vd:m.vd||"",vkn:m.vkn||""}}
@@ -1340,8 +1342,8 @@ function accDash(m,eks){var any=eks.bilgiler||eks.adres||eks.fatura;
     ["adres","adr","Adreslerim",eks.adres?"Adres eksik":((m.adrs||[]).length?(1+m.adrs.length)+" kayıtlı adres":[m.ilce,m.il].filter(Boolean).join(", "))],
     ["fatura","fat","Fatura bilgilerim",eks.fatura?"Bilgi eksik":((m.fats||[]).length?(1+m.fats.length)+" fatura bilgisi":(m.ft==="kurumsal"?"Kurumsal":"Bireysel"))],
     ["sifre","sif","Şifre ve güvenlik",m.sifre?"Şifreyi değiştir":"Google ile giriş"],
-    ["kart","kart","Kayıtlı kartım",m.kart?"iyzico'da kayıtlı":"Kayıtlı kart yok"]];
-  return'<h1 class="accsr">Hesabım</h1>'+(any?'<p class="pvw">Sipariş verebilmek için turuncu işaretli bölümlerdeki bilgileri tamamlayın.</p>':'')+
+    ["kart","kart","Kayıtlı kartım",m.kart?"iyzico'da kayıtlı":"Kayıtlı kart yok"]].filter(function(x){return ACC_SEC[x[0]]});
+  return'<h1 class="accsr">Hesabım</h1>'+(any&&SHOP?'<p class="pvw">Sipariş verebilmek için turuncu işaretli bölümlerdeki bilgileri tamamlayın.</p>':'')+
    '<div class="acctiles">'+t.map(function(x){return'<a class="acct'+(eks[x[0]]?" eks":"")+'" href="#hesap/'+x[0]+'"><span class="accti">'+accIc(x[1])+'</span><b>'+x[2]+'</b><small id="accs-'+x[0]+'">'+esc(x[3])+'</small></a>'}).join("")+
    '<a class="acct" href="#urunler"><span class="accti">'+accIc("urun")+'</span><b>Ürünlere göz at</b><small>Alışverişe devam</small></a>'+
    '<a class="acct" href="https://wa.me/'+WA+'?text='+encodeURIComponent("Merhaba, siparişimle ilgili yardım istiyorum. Üye no "+m.no)+'" target="_blank" rel="noopener"><span class="accti">'+accIc("des")+'</span><b>Destek</b><small>WhatsApp\'tan yazın</small></a></div>'}
