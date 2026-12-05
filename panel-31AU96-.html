@@ -43,11 +43,30 @@ var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fold(s){return String(s||"").replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase().replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c")}
 function m(n){return (Number(n)||0).toLocaleString("tr-TR",{maximumFractionDigits:2})+" ₺"}
+document.body.insertAdjacentHTML("beforeend",'<div id="pqb" hidden style="position:fixed;left:12px;bottom:12px;z-index:60;background:#18232C;color:#fff;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)"></div>');
 function toast(t,e){var x=$("toast");x.textContent=t;x.className=e?"err":"";x.style.display="block";clearTimeout(x.t);x.t=setTimeout(function(){x.style.display="none"},e?4500:2200)}
 function api(action,d){
   var b=Object.assign({pin:S.pin,action:action},d||{});
   return fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||"Hata");S._u=!!j.u;if(j.u)applyU(j.u);return j.data})
 }
+// ---- Satış kuyruğu: satış ekranda hemen biter, sunucuya arka planda gider ----
+// Kuyruk tarayıcıda saklanır (sayfa kapansa da kaybolmaz); internet yoksa bekler, gelince kendisi gönderir.
+// Her satışın tekil kimliği (cid) var: yanıt kaybolup tekrar gönderilse bile sunucu aynı satışı ikinci kez yazmaz.
+var PQ=[],PQ_RUN=false,PQ_T=null;
+try{PQ=JSON.parse(localStorage.getItem("pq")||"[]")}catch(e){PQ=[]}
+function pqSave(){try{localStorage.setItem("pq",JSON.stringify(PQ))}catch(e){}pqBadge()}
+function pqBadge(){var b=$("pqb");if(!b)return;var n=PQ.length;b.hidden=!n;if(n)b.textContent=(PQ_T&&!PQ_RUN?"⏸ ":"⏳ ")+n+" satış gönderiliyor"+(PQ_T&&!PQ_RUN?" (bağlantı bekleniyor)":"…")}
+function pqAdd(payload,cart){var it={cid:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),p:payload,cart:cart,t:Date.now()};
+  payload.cid=it.cid;PQ.push(it);pqSave();pqRun()}
+function pqRun(){if(PQ_RUN||!PQ.length||!S.pin)return;clearTimeout(PQ_T);PQ_T=null;PQ_RUN=true;pqBadge();var it=PQ[0];
+  api("sale",it.p).then(function(r){PQ.shift();pqSave();PQ_RUN=false;if(r&&r.no)toast(r.no+" kaydedildi");if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||""))render();pqRun()})
+  .catch(function(e){PQ_RUN=false;var net=e.message==="Failed to fetch"||/NetworkError|Load failed|network/i.test(e.message);
+    if(net){PQ_T=setTimeout(pqRun,8000);pqBadge();return}
+    PQ.shift();pqSave();
+    if(confirm("Satış kaydedilemedi: "+e.message+"\n\nSepet geri yüklensin mi? (İptal derseniz bu satış silinir.)")){S.cart=(it.cart||[]).concat(S.cart);S.tab="sale";render()}
+    load().catch(function(){});pqRun()})}
+window.addEventListener("online",function(){if(PQ.length){clearTimeout(PQ_T);PQ_T=null;pqRun()}});
+window.addEventListener("beforeunload",function(e){if(PQ.length){e.preventDefault();e.returnValue="Gönderilmeyi bekleyen satış var."}});
 // Sunucu kayıttan sonra yalnız değişen veriyi gönderir; panel her şeyi yeniden yüklemez
 function applyU(u){if(u.products)S.P=u.products;if(u.customers)S.C=u.customers;if(u.suppliers)S.T=u.suppliers;if(u.summary)S.sum=u.summary;if(u.statement)S.st=u.statement;if(u.supStatement)S.ss=u.supStatement}
 function act(fn,okmsg){if(S.busy)return;S.busy=true;return fn().then(function(r){if(okmsg)toast(okmsg);return r}).catch(function(e){toast(e.message==="Failed to fetch"?"Bağlantı hatası, internetinizi ve adresi kontrol edin":e.message,1)}).then(function(r){S.busy=false;return r})}
@@ -123,7 +142,7 @@ $("view").addEventListener("click",function(e){var b=e.target.closest("[data-fx]
 $("view").addEventListener("click",function(e){var r=e.target.closest("[data-sd]");if(r&&!e.target.closest("button"))r.classList.toggle("open")});
 function load(){return api("init").then(function(d){S.P=d.products;S.C=d.customers;S.T=d.suppliers||[];S.O=d.orders||[];S.R=d.reminders||[];if(d.exp)S.E=d.exp;S.tg=d.tg||{};S.sum=d.summary;render()})}
 $("go").onclick=function(){S.pin=$("pin").value;if(SCRIPT_URL.indexOf("http")!==0)return toast("panel.html içine Apps Script adresi yazılmamış",1);
-  var lp=act(function(){return load()});if(lp)lp.then(function(){if(S.P.length){$("login").hidden=true;$("app").hidden=false;try{sessionStorage.setItem("pin",S.pin)}catch(e){}}})};
+  var lp=act(function(){return load()});if(lp)lp.then(function(){if(S.P.length){$("login").hidden=true;$("app").hidden=false;try{sessionStorage.setItem("pin",S.pin)}catch(e){}pqRun()}})};
 $("pin").onkeydown=function(e){if(e.key==="Enter")$("go").click()};
 $("rf").onclick=function(){act(function(){return load()},"Yenilendi")};
 var TABS=[["sale","Satış"],["cust","Cari"],["sup","Tedarikçi"],["stock","Stok"],["ord","Sipariş"],["exp","Masraf"],["rec","Kayıtlar"]];
@@ -437,7 +456,11 @@ $("view").addEventListener("click",function(e){
     pl.forEach(function(q){sm+=q.amount});
     if(!pl.length||Math.abs(sm-c1.a)>0.01)return toast("Ödeme payları ara toplama (KDV hariç) eşit olmalı. Kalan: "+m(c1.a-sm),1);
     if(pl.some(function(q){return q.method==="Veresiye"})&&!S.sc)return toast("Açık hesap için cari seçin",1);
-    act(function(){return api("sale",{customerNo:S.sc,payment:pl[0].method,payments:pl,source:$("src").value,note:$("nt").value,date:S.sd||today(),items:S.cart.map(function(l){return{id:l.id,qty:l.qty,price:l.price}})})},"Satış kaydedildi").then(function(r){if(r){S.cart=[];S.q="";S.sc="";S.csq="";S.nt="";S.sd="";S.pays=[{m:S.pays[0].m,a:"",k:S.pays[0].k}];return fresh()}})}
+    var cartCopy=S.cart.map(function(l){return Object.assign({},l)});
+    pqAdd({customerNo:S.sc,payment:pl[0].method,payments:pl,source:$("src").value,note:$("nt").value,date:S.sd||today(),items:S.cart.map(function(l){return{id:l.id,qty:l.qty,price:l.price}})},cartCopy);
+    // Ekranda stok hemen düşer; sunucunun yanıtı gelince gerçek değerlerle yenilenir
+    cartCopy.forEach(function(l){var p=S.P.filter(function(x){return x.id===l.id})[0];if(p&&p.stok!==null)p.stok=Math.round((p.stok-Number(l.qty))*1000)/1000});
+    S.cart=[];S.q="";S.sc="";S.csq="";S.nt="";S.sd="";S.pays=[{m:S.pays[0].m,a:"",k:S.pays[0].k}];render();toast("Satış alındı, kaydediliyor")}
   else if(el.id==="qcb"){if(S.qcO)S.qcO=false;else{S.qcO=true;S.qf={n:S.csq||""}}render();if(S.qcO){var n=$("q_n");n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
   else if(el.id==="qcx"){S.qcO=false;S.qf={};render()}
   else if(el.id==="qcs"){var f=S.qf||{};if(!String(f.n||"").trim()){toast("Ünvan gerekli",1);return}
@@ -449,5 +472,6 @@ $("view").addEventListener("click",function(e){
   else if(d.sin||d.sset){var id=d.sin||d.sset,v=$("sa"+id).value;if(v==="")return toast("Adet yazın",1);
     act(function(){return d.sin?api("stockIn",{id:id,qty:v}):api("setStock",{id:id,stock:v})},"Stok güncellendi").then(function(r){if(r)return fresh()})}
 });
-try{var sp=sessionStorage.getItem("pin");if(sp&&SCRIPT_URL.indexOf("http")===0){S.pin=sp;load().then(function(){$("login").hidden=true;$("app").hidden=false}).catch(function(){})}}catch(e){}
+try{var sp=sessionStorage.getItem("pin");if(sp&&SCRIPT_URL.indexOf("http")===0){S.pin=sp;load().then(function(){$("login").hidden=true;$("app").hidden=false;pqRun()}).catch(function(){})}}catch(e){}
+pqBadge();
 </script></body></html>
