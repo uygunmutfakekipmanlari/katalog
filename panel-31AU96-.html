@@ -208,7 +208,7 @@ function vCust(){
   var c=S.cust&&S.C.filter(function(x){return x.no===S.cust})[0],h="";
   h+='<div class="box"><h3 class="tg" data-tg="c">'+(S.cOpen?"▾":"▸")+' Yeni cari ekle</h3>'+(S.cOpen?'<div class="g2" style="margin-top:10px"><input id="nn" placeholder="Ünvan *"><input id="nc" placeholder="Yetkili"><input id="np" placeholder="Telefon"><input id="nv" placeholder="Vergi no"></div><br><input id="nx" placeholder="Vergi dairesi"><br><br><button id="addc">Cariyi Kaydet</button>':"")+"</div>";
   if(c){h+='<div class="box"><h3>'+esc(c.ad)+'</h3><div class="mut">'+esc(c.tel||"")+" "+esc(c.yetkili||"")+'</div><div class="big" style="color:'+(c.bakiye>0?"#b00020":"inherit")+'">Bakiye: '+m(c.bakiye)+'</div><div class="mut">Bakiye = açık hesap satışlar − tahsilatlar</div><br>'+
-   '<div class="g3"><input id="pa" type="number" min="0" step="any" placeholder="Tahsilat tutarı"><select id="pm"><option>Nakit</option><option>Kart</option><option>Havale</option><option>Çek</option></select><input id="pn" placeholder="Not"></div><br><button id="paybtn">Tahsilat Kaydet</button> <button class="g" data-ce="1">✎ Düzenle</button> <button class="k" id="exs" title="WhatsApp sohbetini hazır mesajla açar, ekstre görselini kopyalar">📤 Ekstre gönder</button> <button class="g" id="exi" title="Ekstre görselini paylaş / indir">🖼</button>'+(S.edK==="c"&&S.edNo===c.no?edForm("c"):"")+'</div>';
+   '<div class="g3"><input id="pa" type="number" min="0" step="any" placeholder="Tahsilat tutarı"><select id="pm"><option>Nakit</option><option>Kart</option><option>Havale</option><option>Çek</option></select><input id="pn" placeholder="Not"></div><br><button id="paybtn">Tahsilat Kaydet</button> <button class="g" data-ce="1">✎ Düzenle</button> <button class="k" id="exs" title="WhatsApp sohbetini hazır ekstre mesajıyla açar">📤 Ekstre gönder</button>'+(S.edK==="c"&&S.edNo===c.no?edForm("c"):"")+'</div>';
    if(S.st)h+='<div class="box"><h3>Bakiye listesi</h3>'+balList(c)+"</div>"}
   h+='<div class="box"><h3>Cari hesaplar</h3><input id="cq" placeholder="Cari ara..." value="'+esc(S.cq||"")+'"><div id="clist">'+custList()+"</div></div>";
   return h;
@@ -324,51 +324,23 @@ function balList(c){var B=balRows(c),R=B.R,bal=B.open;
     if(r.k==="s")h+='<tr class="sx" data-sx="'+esc(r.s.no)+'" title="Satış detayı için dokunun"><td>'+fd(r.d)+'</td><td>Satış<small>'+esc(r.s.no)+'</small></td><td>'+m(r.a)+'</td><td>'+m(r.v)+'</td><td>'+m(r.b)+'</td></tr>'+(S.sxo===r.s.no?'<tr class="dt"><td colspan="5">'+saleRow(r.s)+'</td></tr>':"");
     else h+='<tr class="py"><td>'+fd(r.d)+'</td><td>Tahsilat<button class="g xs" data-cp="'+esc(r.p.no)+'" title="Tahsilatı iptal et">×</button><small>'+esc(r.p.method)+(r.p.note?" · "+esc(r.p.note):"")+'</small></td><td>−'+m(-r.a)+'</td><td>–</td><td>'+m(r.b)+'</td></tr>'});
   return h+'</tbody><tfoot><tr><td colspan="4">Toplam bakiye</td><td style="color:'+(c.bakiye>0?"#b00020":"inherit")+'">'+m(c.bakiye)+'</td></tr></tfoot></table><p class="mut">Tutarlar KDV dahil. Satış satırına dokununca kalemler açılır.</p>'}
-// ---- Cari ekstre gönderimi: WhatsApp mesajı + ekstre görseli (tarayıcıda çizilir, sunucuya gitmez) ----
-function exMsg(c){var B=balRows(c),R=B.R,ls=null,lp=null;R.forEach(function(r){if(r.k==="s")ls=r;else lp=r});
-  var L=["Merhaba "+(c.yetkili||c.ad)+",","Uygun Mutfak Ekipmanları cari hesap özetiniz ("+fd(today())+"):",
-    "• Son alışveriş: "+(ls?fd(ls.d)+" – "+m(ls.a):"kayıt yok"),
-    "• Son ödeme: "+(lp?fd(lp.d)+" – "+m(-lp.a):"kayıt yok"),
-    "• Güncel bakiye: "+m(c.bakiye),""];
-  if(c.bakiye>0.004)L.push("Bakiyenizin ödemesini en kısa sürede yapmanızı rica ederiz. Hesap ekstreniz ekteki görseldedir.");
-  else L.push("Ödenmemiş bakiyeniz bulunmuyor. Hesap ekstreniz ekteki görseldedir.");
-  L.push("","Teşekkür ederiz.","Uygun Mutfak Ekipmanları · 0216 590 05 60");return L.join("\n")}
-function exCanvas(c){var B=balRows(c),R=B.R,open=B.open,MAX=40,K=2,W=900,P=40,F="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif";
-  if(R.length>MAX){var cut=R.length-MAX;open=Math.round((R[cut].b-R[cut].a)*100)/100;R=R.slice(cut)}
-  var H=P+50+36+36+36+20+48+(Math.abs(open)>=0.005?40:0)+R.length*40+20+60+40+P;
-  var cv=document.createElement("canvas"),g=cv.getContext("2d");cv.width=W*K;cv.height=H*K;g.scale(K,K);g.fillStyle="#fff";g.fillRect(0,0,W,H);
-  function f(w,sz){g.font=w+" "+sz+"px "+F}
-  function n2(v){return (Number(v)||0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺"}
-  function cut2(t,w){f("400",20);t=String(t);while(t.length>3&&g.measureText(t).width>w)t=t.slice(0,-2);return t}
-  var X={d:P,i:170,a:575,v:700,b:W-P},y=P;
-  g.fillStyle="#111";f("700",32);g.fillText("Uygun Mutfak Ekipmanları",P,y+32);y+=50;
-  f("600",24);g.fillStyle="#333";g.fillText("Cari hesap ekstresi",P,y+26);g.textAlign="right";f("400",20);g.fillText(fd(today()),W-P,y+26);g.textAlign="left";y+=36;
-  f("400",22);g.fillText("Müşteri: "+cut2(c.ad,W-2*P-100),P,y+24);y+=36;
-  f("400",18);g.fillStyle="#666";g.fillText("0216 590 05 60 · WhatsApp 0532 603 80 25",P,y+20);y+=36+20;
-  g.fillStyle="#f1f3f5";g.fillRect(P-10,y,W-2*P+20,40);g.fillStyle="#333";f("700",18);
-  g.fillText("Tarih",X.d,y+26);g.fillText("İşlem",X.i,y+26);g.textAlign="right";g.fillText("Tutar",X.a,y+26);g.fillText("KDV",X.v,y+26);g.fillText("Bakiye",X.b,y+26);g.textAlign="left";y+=48;
-  function row(d,lab,a,v,b,col){f("400",20);g.fillStyle="#111";g.fillText(d,X.d,y+26);g.fillText(cut2(lab,X.a-X.i-150),X.i,y+26);g.textAlign="right";
-    g.fillStyle=col||"#111";g.fillText(a,X.a,y+26);g.fillStyle="#111";g.fillText(v,X.v,y+26);g.fillText(b,X.b,y+26);g.textAlign="left";y+=40;
-    g.strokeStyle="#e6e6e6";g.lineWidth=1;g.beginPath();g.moveTo(P-10,y-6);g.lineTo(W-P+10,y-6);g.stroke()}
-  if(Math.abs(open)>=0.005)row("","Devreden bakiye","","",n2(open));
-  R.forEach(function(r){if(r.k==="s")row(fd(r.d),"Satış "+r.s.no,n2(r.a),n2(r.v),n2(r.b));else row(fd(r.d),"Ödeme · "+r.p.method,"−"+n2(-r.a),"–",n2(r.b),"#1b5e20")});
-  y+=20;f("700",26);g.fillStyle="#111";g.fillText("Güncel bakiye",P,y+30);g.textAlign="right";g.fillStyle=c.bakiye>0.004?"#b00020":"#111";g.fillText(n2(c.bakiye),W-P,y+30);g.textAlign="left";y+=60;
-  f("400",16);g.fillStyle="#777";g.fillText("Tutarlar KDV dahildir. Bakiye = açık hesap satışlar − ödemeler.",P,y+18);
-  return cv}
-function exName(c){return"Ekstre-"+String(c.ad).replace(/[^\wçğıöşüÇĞİÖŞÜ]+/g,"-").slice(0,40)+"-"+today()+".png"}
-function exShare(c){var cv=exCanvas(c),name=exName(c),msg=exMsg(c);
-  cv.toBlob(function(b){if(!b)return toast("Görsel oluşturulamadı",1);var file=null;try{file=new File([b],name,{type:"image/png"})}catch(e){}
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:msg}).catch(function(e){if(e&&e.name!=="AbortError")exDl(b,name)})}else exDl(b,name)},"image/png")}
-function exDl(b,name){var u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast("Ekstre görseli indirildi")}
-// Ana buton: numara kayıtlıysa görseli panoya kopyalar ve WhatsApp sohbetini hazır mesajla açar; göndermeyi kullanıcı yapar
+// ---- Cari ekstre gönderimi: WhatsApp'a hazır yazı mesajı (Patron gönderir) ----
+function exTL(v){return (Number(v)||0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" TL"}
+function exMsg(c){var B=balRows(c),R=B.R,open=B.open,MAX=40;
+  if(R.length>MAX){var k=R.length-MAX;open=Math.round((R[k].b-R[k].a)*100)/100;R=R.slice(k)}
+  function dm(d){d=String(d||"");return d.length>=10?d.slice(8,10)+"."+d.slice(5,7):d}
+  var L=["Merhaba "+(c.yetkili||c.ad)+",","Uygun Mutfak Ekipmanları cari hesap özetiniz ("+fd(today())+"):",""];
+  if(Math.abs(open)>=0.005)L.push("Devir    "+exTL(open));
+  R.forEach(function(r){L.push(dm(r.d)+"    "+(r.k==="s"?r.s.no:r.p.no)+"    "+exTL(Math.abs(r.a)))});
+  if(!R.length&&Math.abs(open)<0.005)L.push("Hareket yok.");
+  L.push("Toplam:                 "+exTL(c.bakiye),"");
+  L.push((c.bakiye>0.004?"Bakiyenizin ödemesini en kısa sürede yapmanızı rica ederiz. ":"Ödenmemiş bakiyeniz bulunmuyor. ")+"Hesap ekstreniz yukarıdaki gibidir ek bilgi için lütfen bizimle iletişime geçiniz.");
+  L.push("","Teşekkür ederiz.","Uygun Mutfak Ekipmanları · 0532 603 80 25");return L.join("\n")}
+// Numara kayıtlıysa WhatsApp sohbeti mesaj yazılı açılır; göndermeyi kullanıcı yapar. Numara yoksa mesaj panoya kopyalanır.
 function exSend(c){var t=tel10(c.tel),msg=exMsg(c);
-  if(!/^5\d{9}$/.test(t)){toast("Bu carinin cep telefonu kayıtlı değil (✎ Düzenle ile ekleyin). Görseli paylaşma ekranı açılıyor.",1);exShare(c);return}
-  var cv=exCanvas(c),bp=new Promise(function(ok,no){cv.toBlob(function(b){b?ok(b):no(new Error("görsel"))},"image/png")});
-  var cp=false;try{if(navigator.clipboard&&window.ClipboardItem){navigator.clipboard.write([new ClipboardItem({"image/png":bp})]).then(function(){toast("Ekstre görseli kopyalandı: WhatsApp'ta mesaj kutusuna yapıştırın, sonra gönderin")},function(){toast("Görsel panoya kopyalanamadı; 🖼 ile paylaşın",1)});cp=true}}catch(e){}
-  if(!cp)toast("Bu tarayıcı görseli kopyalayamıyor; 🖼 ile paylaşın",1);
+  if(!/^5\d{9}$/.test(t)){try{navigator.clipboard.writeText(msg).then(function(){toast("Cep telefonu kayıtlı değil (✎ Düzenle ile ekleyin). Mesaj kopyalandı, istediğiniz yere yapıştırabilirsiniz.",1)},function(){toast("Cep telefonu kayıtlı değil; ✎ Düzenle ile ekleyin",1)})}catch(e){toast("Cep telefonu kayıtlı değil; ✎ Düzenle ile ekleyin",1)}return}
   window.open("https://wa.me/90"+t+"?text="+encodeURIComponent(msg),"_blank","noopener")}
-$("view").addEventListener("click",function(e){var b=e.target.closest("#exs,#exi");if(!b)return;var c=S.cust&&S.C.filter(function(x){return x.no===S.cust})[0];if(!c||!S.st)return toast("Ekstre yükleniyor, bir saniye sonra tekrar deneyin",1);
-  if(b.id==="exs")exSend(c);else exShare(c)});
+$("view").addEventListener("click",function(e){var b=e.target.closest("#exs");if(!b)return;var c=S.cust&&S.C.filter(function(x){return x.no===S.cust})[0];if(!c||!S.st)return toast("Ekstre yükleniyor, bir saniye sonra tekrar deneyin",1);exSend(c)});
 // ---- Site siparişleri (Sipariş sekmesi) ----
 function loadWO(){S.woL=1;return api("webOrders").then(function(r){S.WO=r.orders||[];S.WD=r.durum||[];S.woL=0;if(S.tab==="ord")render()}).catch(function(e){S.woL=0;S.WO=[];S.WD=[];toast(e.message,1);if(S.tab==="ord")render()})}
 function woSt(st){var c=/İptal|başarısız|başlatılamadı/.test(st)?"z":/Teslim|Ödendi/.test(st)?"":/Hazır|Kargo/.test(st)?"n":"l";return'<span class="badge '+c+'">'+esc(st)+"</span>"}
