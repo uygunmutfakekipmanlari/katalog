@@ -540,6 +540,7 @@ body.fopen .ov{display:block}
 .cof details.pw summary{cursor:pointer;font-weight:700}
 .comem .lnk{border:0;background:none;padding:0;color:var(--red);font-weight:700;text-decoration:underline;cursor:pointer;font:inherit}
 .comem{background:#eef6ff;border:1px solid #cfe2f7;border-radius:6px;padding:10px 12px;margin:0 0 16px;font-size:14px}
+.lnkb{background:none;border:0;padding:0;color:#b3261e;text-decoration:underline;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1174,13 +1175,29 @@ function showAccount(){setPage("co");openCart(false);window.scrollTo(0,0);docume
   if(ME)return drawProfile();
   if(tok()){el.innerHTML='<div class="cores"><p>Hesabınız yükleniyor…</p></div>';loadMe().then(function(){ME?drawProfile():drawLogin()});return}
   drawLogin()}
-function drawLogin(){var el=$("co"),reg=ACCTAB==="uye";
+function drawForgot(mail){var el=$("co"),st2=!!mail;
+  el.innerHTML='<form class="cof" id="accf" novalidate><h1>Şifremi unuttum</h1>'+
+   (st2?'<p class="lead">'+esc(mail)+' adresi kayıtlıysa 6 haneli bir kod gönderdik (gelen kutusunu ve gereksiz klasörünü kontrol edin). Kod 15 dakika geçerli.</p>'+
+     '<div class="fg"><label class="w">E-postadaki kod<input name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label><label class="w">Yeni şifre (en az 8 karakter)<input name="yeni" type="password" autocomplete="new-password" required></label></div>'
+    :'<p class="lead">Üyelikte kullandığınız e-posta adresini yazın; şifrenizi yenilemeniz için kod gönderelim.</p><div class="fg"><label class="w">E-posta<input name="mail" type="email" autocomplete="email" required></label></div>')+
+   '<button class="pay" id="accgo" type="submit" style="margin-top:18px">'+(st2?'Şifremi değiştir':'Kod gönder')+'</button><div class="cerr" id="accerr" role="alert"></div>'+
+   '<p class="lead" style="margin-top:12px;font-size:14px">'+(st2?'<button type="button" class="lnkb" data-acct="unut">Kod gelmedi, tekrar gönder</button> · ':'')+'<button type="button" class="lnkb" data-acct="giris">Girişe dön</button></p></form>';
+  var f=$("accf");
+  f.addEventListener("submit",function(e){e.preventDefault();var er=$("accerr"),b=$("accgo");er.textContent="";var body;
+    if(st2){var k=f.kod.value.replace(/\D/g,"");if(k.length!==6){er.textContent="E-postadaki 6 haneli kodu yazın.";f.kod.focus();return}
+      if(f.yeni.value.length<8){er.textContent="Yeni şifre en az 8 karakter olmalı.";f.yeni.focus();return}body={action:"uReset",mail:mail,kod:k,yeni:f.yeni.value}}
+    else{var m=f.mail.value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){er.textContent="E-posta adresini kontrol edin.";f.mail.focus();return}body={action:"uForgot",mail:m}}
+    b.disabled=true;b.textContent="Gönderiliyor…";
+    api(body).then(function(d){if(st2){setTok(d.token);setMe(d.me);ACCTAB="giris";drawProfile("Şifreniz değiştirildi.")}else drawForgot(body.mail)})
+    .catch(function(e){er.textContent=errMsg(e);b.disabled=false;b.textContent=st2?"Şifremi değiştir":"Kod gönder"})});
+  setTimeout(function(){(f.kod||f.mail).focus()},50)}
+function drawLogin(){if(ACCTAB==="unut")return drawForgot();var el=$("co"),reg=ACCTAB==="uye";
   el.innerHTML='<form class="cof" id="accf" novalidate><h1>'+(reg?'Üye ol':'Giriş yap')+'</h1>'+
    '<div class="acc-tabs" role="tablist"><button type="button" role="tab" aria-selected="'+!reg+'" class="'+(reg?'':'on')+'" data-acct="giris">Giriş yap</button><button type="button" role="tab" aria-selected="'+reg+'" class="'+(reg?'on':'')+'" data-acct="uye">Üye ol</button></div>'+
    (reg?memFields({},true)+'<input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">'+
      '<label class="agr"><input type="checkbox" name="ok"><span>Bilgilerimin <a href="#kurumsal/gizlilik" target="_blank">aydınlatma metni</a> kapsamında üyelik için saklanmasını onaylıyorum.</span></label>'
     :'<div class="fg"><label class="w">E-posta<input name="mail" type="email" autocomplete="email" required></label><label class="w">Şifre<input name="sifre" type="password" autocomplete="current-password" required></label></div>'+
-     '<p class="lead" style="margin-top:12px;font-size:14px">Şifrenizi unuttuysanız <a href="https://wa.me/'+WA+'?text='+encodeURIComponent("Merhaba, site üyeliğimin şifresini sıfırlamak istiyorum.")+'" target="_blank" rel="noopener">WhatsApp\'tan yazın</a>, sıfırlayalım.</p>')+
+     '<p class="lead" style="margin-top:12px;font-size:14px"><button type="button" class="lnkb" data-acct="unut">Şifremi unuttum</button></p>')+
    '<button class="pay" id="accgo" type="submit" style="margin-top:18px">'+(reg?'Üye ol':'Giriş yap')+'</button><div class="cerr" id="accerr" role="alert"></div></form>'+
    '<aside class="cos"><h2>Üyeliğin faydaları</h2><ul class="acc-ben"><li>Adres ve fatura bilgileriniz kayıtlı kalır, her siparişte yeniden yazmazsınız.</li><li>Siparişlerinizi ve durumlarını tek yerden görürsünüz.</li><li>İsterseniz kartınızı iyzico\'da saklarsınız; kart bilgisi bize hiç ulaşmaz.</li></ul><p class="secure">Üye olmadan da sipariş verebilirsiniz.</p></aside>';
   var f=$("accf");if(reg)memToggle(f);
