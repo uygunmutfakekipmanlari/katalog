@@ -580,6 +580,7 @@ body.fopen .ov{display:block}
  .accav{width:56px;height:56px;font-size:22px;margin:0;grid-row:span 4;border-width:2px}.accnm{font-size:18px}
  .accnav a{display:none}.accx{justify-content:center;padding:10px}
  .acctiles{grid-template-columns:repeat(2,1fr);gap:12px}.acct{min-height:140px;padding:16px 10px}.accti{width:50px;height:50px}.acct b{font-size:15px}}
+.disc s{color:#8a8a8a;font-weight:400;font-size:.78em;margin-right:6px}.dlab{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;margin:2px 0 6px;letter-spacing:.01em}.dlab.m{background:#18232C}
 </style>
 </head>
 <body>
@@ -915,6 +916,12 @@ var LIVE_URL="https://script.google.com/macros/s/AKfycbwkaPmYF1YxZakpwqge-chPUP_
 function tr(s){return String(s).replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase()}
 function fold(s){return tr(s).replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c")}
 function money(n){return n.toLocaleString("tr-TR",{maximumFractionDigits:2})+" ₺"}
+// Kampanya: p[9] herkese indirimli fiyat, p[10] etiket, p[11] üyelere özel fiyat, p[12] üye etiketi (katalog canlı veriden gelir)
+function pr(p){var x=p[6];if(p[9]>0&&p[9]<x)x=p[9];if(ME&&p[11]>0&&p[11]<x)x=p[11];return x}
+function priceHtml(p,c){var x=pr(p),dis=x<p[6]-0.004,lab=ME&&p[11]>0&&x===p[11]?p[12]:p[10];
+  var h='<div class="'+c+(dis?" disc":"")+'">'+(dis?"<s>"+money(p[6])+"</s>":"")+money(x)+'<small>+ KDV</small></div>';
+  if(dis&&lab)h+='<span class="dlab">'+esc(lab)+"</span>";else if(!ME&&p[11]>0&&p[11]<x-0.004)h+='<span class="dlab m">Üyelere '+money(p[11])+" + KDV</span>";
+  return h}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function $(id){return document.getElementById(id)}
 var WAI='<svg class="ico f"><use href="#i-wa"/></svg>';
@@ -938,7 +945,7 @@ function drawVitrin(){
 }
 function catName(i){return cats[i]?cats[i][0]:""}
 function vcard(p){
-  return '<article class="vc"><a class="vpic" href="#urun/'+p[0]+'" tabindex="-1"><img loading="lazy" src="'+esc(IMAGES[p[0]]||DEFAULT_IMG)+'" alt="'+esc(p[1])+'"></a><div class="vb"><button class="vk" data-c="'+p[5]+'">'+esc(catName(p[5]))+'</button><h3 class="vn" title="'+esc(p[1])+'"><a class="pl" href="#urun/'+p[0]+'">'+esc(p[1])+'</a></h3>'+(p[6]>0?'<div class="vp">'+money(p[6])+'<small>+ KDV</small></div>':'<div class="vp na">Fiyat için sorun</div>')+'<button class="vadd" data-v="'+p[0]+'">Sepete ekle</button></div></article>';
+  return '<article class="vc"><a class="vpic" href="#urun/'+p[0]+'" tabindex="-1"><img loading="lazy" src="'+esc(IMAGES[p[0]]||DEFAULT_IMG)+'" alt="'+esc(p[1])+'"></a><div class="vb"><button class="vk" data-c="'+p[5]+'">'+esc(catName(p[5]))+'</button><h3 class="vn" title="'+esc(p[1])+'"><a class="pl" href="#urun/'+p[0]+'">'+esc(p[1])+'</a></h3>'+(p[6]>0?priceHtml(p,"vp"):'<div class="vp na">Fiyat için sorun</div>')+'<button class="vadd" data-v="'+p[0]+'">Sepete ekle</button></div></article>';
 }
 var ROWN=12;
 function famKey(n){return fold(n).replace(/[0-9]+([.,/\x*×-][0-9]+)*/g," ").replace(/\b(cm|mm|lt|l|kg|gr|g|ml|no|nolu|adet|li|lu|lı|lü|lik|lık|luk|lük|byk|kck|buyuk|kucuk|orta|tekli|ikili|uclu|dortlu)\b/g," ").replace(/[^a-z ]/g," ").replace(/\b(kalayli|paslanmaz|celik|aluminyum|sik|seyrek|beyaz|renkli|siyah|krom|lpg|dg|kapakli|kapaksiz|eco|eko|lux|luks)\b/g," ").trim().split(/\s+/).slice(0,2).join(" ")}
@@ -998,7 +1005,7 @@ function card(p){
   var acts=p[7]===3
     ?'<div class="acts"><a class="ask big" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+msg3+'">'+WAI+'Stok sor</a></div>'
     :'<div class="acts"><div class="q"><button data-cdec="1" aria-label="Adedi azalt">−</button><input class="qi" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="Adet"><button data-cinc="1" aria-label="Adedi artır">+</button></div><button class="add" data-add="'+p[0]+'">Sepete ekle</button></div><a class="ask" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+msg+'">'+WAI+(p[6]>0?"WhatsApp'tan sor":"Fiyatı WhatsApp'tan sor")+'</a>';
-  return '<article class="card"><a class="pic" href="#urun/'+p[0]+'" tabindex="-1">'+st+'<img loading="lazy" src="'+esc(img)+'" alt="'+esc(p[1])+'"></a><div class="body">'+(p[2]?'<div class="brand">'+esc(p[2])+'</div>':'')+'<h3 class="name" title="'+esc(p[1])+'"><a class="pl" href="#urun/'+p[0]+'">'+esc(p[1])+'</a></h3>'+(meta.length?'<div class="meta">'+meta.join("<br>")+'</div>':'')+(p[6]>0?'<div class="price">'+money(p[6])+'<small>+ KDV</small></div>':'<div class="price na">Fiyat için sorun</div>')+acts+'</div></article>';
+  return '<article class="card"><a class="pic" href="#urun/'+p[0]+'" tabindex="-1">'+st+'<img loading="lazy" src="'+esc(img)+'" alt="'+esc(p[1])+'"></a><div class="body">'+(p[2]?'<div class="brand">'+esc(p[2])+'</div>':'')+'<h3 class="name" title="'+esc(p[1])+'"><a class="pl" href="#urun/'+p[0]+'">'+esc(p[1])+'</a></h3>'+(meta.length?'<div class="meta">'+meta.join("<br>")+'</div>':'')+(p[6]>0?priceHtml(p,"price"):'<div class="price na">Fiyat için sorun</div>')+acts+'</div></article>';
 }
 function render(){
   drawRail();drawSide();
@@ -1104,7 +1111,7 @@ function showProduct(id,keep){
   var rel=pickVaried(P.filter(function(x){return x[5]===p[5]&&!famIds[x[0]]}).sort(function(a,b){return((a[8]>0?a[8]:99)-(b[8]>0?b[8]:99))||((IMAGES[a[0]]?0:1)-(IMAGES[b[0]]?0:1))||(a.o-b.o)}),12);
   $("pdp").innerHTML='<p class="crumb"><button data-home="1">Ana sayfa</button> › <button data-c="'+p[5]+'">'+esc(catName(p[5]))+'</button> › '+esc(p[1])+'</p>'
    +'<div class="pd"><div class="pdi"><img src="'+esc(IMAGES[p[0]]||DEFAULT_IMG)+'" alt="'+esc(p[1])+'"></div><div class="pdb">'+(p[2]?'<div class="brand">'+esc(p[2])+'</div>':'')+'<h1>'+esc(p[1])+'</h1>'+st
-   +(p[6]>0?'<div class="price">'+money(p[6])+'<small>+ KDV</small></div>':'<div class="price na">Fiyat için sorun</div>')+actsHtml(p)+'<dl class="pfacts">'+facts+'</dl>'+vr+'</div></div>'
+   +(p[6]>0?priceHtml(p,"price"):'<div class="price na">Fiyat için sorun</div>')+actsHtml(p)+'<dl class="pfacts">'+facts+'</dl>'+vr+'</div></div>'
    +'<section class="pdesc">'+descHtml(p,sp,fam)+(bi&&bi[1]?'<h2>Üretici kataloğundaki bilgi</h2><p>'+esc(bi[1])+(p[2]?' ('+esc(p[2])+')':'')+'</p>':'')+'</section>'
    +(rel.length?'<section class="crow prel" aria-labelledby="relh"><div class="vh"><h2 id="relh"><button data-c="'+p[5]+'">Benzer ürünler</button></h2><div class="rr"><button class="more" data-c="'+p[5]+'">Tümünü gör</button><div class="vnav"><button data-rs="-1" aria-label="Önceki benzer ürünler"><svg class="ico"><use href="#i-l"/></svg></button><button data-rs="1" aria-label="Sonraki benzer ürünler"><svg class="ico"><use href="#i-r"/></svg></button></div></div></div><div class="vtrack">'+rel.map(vcard).join("")+'</div></section>':'');
   document.title=p[1]+" | Uygun Mutfak Ekipmanları";if(!keep)window.scrollTo(0,0);
@@ -1138,8 +1145,8 @@ var SHOP=SHOP_LIVE;try{var qm=/[?&]magaza=([01])/.exec(location.search);if(qm)lo
 document.body.classList.toggle("shopon",SHOP);
 document.querySelectorAll("[data-s]").forEach(function(x){var v=SELLER[x.dataset.s];if(v)x.textContent=v;else{x.textContent="[eklenecek]";x.className="ph"}});
 function r2(x){return Math.round(x*100)/100}
-function lineGross(p,q){return r2(r2(p[6]*q)*(1+KDV))}
-function totals(it){var sub=0,gr=0;it.forEach(function(x){if(x.p[6]>0){sub+=r2(x.p[6]*x.q);gr+=lineGross(x.p,x.q)}});sub=r2(sub);gr=r2(gr);return{sub:sub,kdv:r2(gr-sub),gr:gr}}
+function lineGross(p,q){return r2(r2(pr(p)*q)*(1+KDV))}
+function totals(it){var sub=0,gr=0;it.forEach(function(x){if(x.p[6]>0){sub+=r2(pr(x.p)*x.q);gr+=lineGross(x.p,x.q)}});sub=r2(sub);gr=r2(gr);return{sub:sub,kdv:r2(gr-sub),gr:gr}}
 function fld2(s){return String(s||"").replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase().replace(/ı/g,"i")}
 function shipText(il){return fld2(il).trim()==="istanbul"?"İstanbul içi: siparişinizi adresinize kendimiz teslim ediyoruz, teslimat ücretsiz.":"İstanbul dışı: kargo ile gönderilir, kargo ücreti teslimatta alıcı tarafından ödenir."}
 function coSummary(it){var t=totals(it),h='<h2>Sipariş özeti</h2>';
@@ -1216,7 +1223,7 @@ function tok(){try{return localStorage.getItem("utok")||""}catch(e){return""}}
 function setTok(t){try{if(t)localStorage.setItem("utok",t);else localStorage.removeItem("utok")}catch(e){}}
 function api(body){return fetch(LIVE_URL,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||"İşlem yapılamadı");return j.data})}
 function errMsg(e){return e.message==="Failed to fetch"?"Bağlantı kurulamadı, lütfen tekrar deneyin.":e.message}
-function setMe(m){ME=m;try{drawCart()}catch(e){}$("accn").textContent=m?m.ad:"Giriş yap";$("accbtn").setAttribute("aria-label",m?"Hesabım: "+m.ad+" "+m.soyad:"Giriş yap veya üye ol")}
+function setMe(m){var ch=!!ME!==!!m;ME=m;try{drawCart();if(ch&&P.some(function(x){return x[11]>0}))render()}catch(e){}$("accn").textContent=m?m.ad:"Giriş yap";$("accbtn").setAttribute("aria-label",m?"Hesabım: "+m.ad+" "+m.soyad:"Giriş yap veya üye ol")}
 function loadMe(){if(!SHOP||!tok())return Promise.resolve(null);return api({action:"uMe",token:tok()}).then(function(d){if(d.expired){setTok("");setMe(null);return null}setMe(d.me);return d}).catch(function(){return null})}
 function memFields(m,reg){m=m||{};function v(k){return esc(m[k]||"")}
   return '<h2>Kişisel bilgiler</h2><div class="fg"><label>Ad<input name="ad" autocomplete="given-name" required value="'+v("ad")+'"></label><label>Soyad<input name="soyad" autocomplete="family-name" required value="'+v("soyad")+'"></label>'+
@@ -1393,8 +1400,8 @@ function saveCart(){try{localStorage.setItem("cart",JSON.stringify(cart))}catch(
 function items(){return Object.keys(cart).filter(function(k){return PM[k]&&cart[k]>0}).map(function(k){return{p:PM[k],q:cart[k]}})}
 function drawCart(){
   var it=items(),n=0,sum=0,np=0,h="";
-  it.forEach(function(x){var p=x.p;n+=x.q;if(p[6]>0)sum+=p[6]*x.q;else np++;
-    h+='<div class="ci"><img class="ct" loading="lazy" src="'+esc(IMAGES[p[0]]||DEFAULT_IMG)+'" alt=""><div class="cb"><div class="t">'+esc(p[1])+'</div><div class="m">'+esc((p[2]||"")+(p[2]&&p[3]?", ":"")+(p[3]?"Kod: "+p[3]:""))+'</div><div class="r"><div class="q"><button data-dec="'+p[0]+'" aria-label="Azalt">−</button><span>'+x.q+'</span><button data-inc="'+p[0]+'" aria-label="Artır">+</button></div><button class="x" data-del="'+p[0]+'">Kaldır</button><span class="lp'+(p[6]>0?'':' na')+'">'+(p[6]>0?money(p[6]*x.q):"Fiyat sorulacak")+'</span></div></div></div>'});
+  it.forEach(function(x){var p=x.p;n+=x.q;if(p[6]>0)sum+=pr(p)*x.q;else np++;
+    h+='<div class="ci"><img class="ct" loading="lazy" src="'+esc(IMAGES[p[0]]||DEFAULT_IMG)+'" alt=""><div class="cb"><div class="t">'+esc(p[1])+'</div><div class="m">'+esc((p[2]||"")+(p[2]&&p[3]?", ":"")+(p[3]?"Kod: "+p[3]:""))+'</div><div class="r"><div class="q"><button data-dec="'+p[0]+'" aria-label="Azalt">−</button><span>'+x.q+'</span><button data-inc="'+p[0]+'" aria-label="Artır">+</button></div><button class="x" data-del="'+p[0]+'">Kaldır</button><span class="lp'+(p[6]>0?'':' na')+'">'+(p[6]>0?money(r2(pr(p)*x.q)):"Fiyat sorulacak")+'</span></div></div></div>'});
   $("cl").innerHTML=h||'<div class="cempty">Sepetiniz boş. Ürün kartlarındaki “Sepete ekle” ile ürün ekleyin.</div>';
   $("cc").textContent=n;
   $("ctop").textContent=sum>0?money(sum):"Sepet";
@@ -1423,7 +1430,7 @@ function hideToast(){$("toast").classList.remove("on")}
 function sendOrder(){
   var it=items();if(!it.length)return;var sum=0,L=["Merhaba, sipariş vermek istiyorum:",""];
   it.forEach(function(x,i){var p=x.p;L.push((i+1)+") "+p[1]+(p[2]?" ("+p[2]+")":"")+(p[3]?" - Kod: "+p[3]:""));
-    if(p[6]>0){sum+=p[6]*x.q;L.push("   "+x.q+" adet x "+money(p[6])+" = "+money(p[6]*x.q))}else L.push("   "+x.q+" adet - fiyat sorulacak")});
+    if(p[6]>0){var u=pr(p);sum+=u*x.q;L.push("   "+x.q+" adet x "+money(u)+(u<p[6]?" (indirimli)":"")+" = "+money(r2(u*x.q)))}else L.push("   "+x.q+" adet - fiyat sorulacak")});
   L.push("");if(sum>0)L.push("Toplam (KDV hariç, fiyatı belirtilen ürünler): "+money(sum));
   var nm=$("cname").value.trim(),nt=$("cnote").value.trim();if(SHOP){nt="";nm=ME?(((ME.ad||"")+" "+(ME.soyad||"")).trim()+(ME.firma?" / "+ME.firma:"")):""}
   if(nm)L.push("Ad/Firma: "+nm);if(nt)L.push("Not: "+nt);
@@ -1478,7 +1485,7 @@ function applyLive(rows,sorted){
   rows.forEach(function(r){if(r[4]){var c=r[3]||"Diğer";if(!cnt[c])seen.push(c);cnt[c]=(cnt[c]||0)+1}});
   var names=sorted?seen:Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]||a.localeCompare(b,"tr")});
   names.forEach(function(n,i){idx[n]=i});
-  rows.forEach(function(r){if(!r[4])return;np.push([r[0],r[4],r[2]||"",r[1]||"",EK[r[0]]||"",idx[r[3]||"Diğer"],Number(r[5])||0,Number(r[6])||0,Number(r[8])||0]);if(r[7])IMAGES[r[0]]=r[7]});
+  rows.forEach(function(r){if(!r[4])return;np.push([r[0],r[4],r[2]||"",r[1]||"",EK[r[0]]||"",idx[r[3]||"Diğer"],Number(r[5])||0,Number(r[6])||0,Number(r[8])||0,Number(r[9])||0,r[10]||"",Number(r[11])||0,r[12]||""]);if(r[7])IMAGES[r[0]]=r[7]});
   if(!np.length)return;
   var cur=state.cat>=0&&cats[state.cat]?cats[state.cat][0]:null,sh=state.shown;
   cats=names.map(function(n){return[n,ICONS[n]||"📦"]});P=np;setup();
