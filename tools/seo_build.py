@@ -1,0 +1,259 @@
+# -*- coding: utf-8 -*-
+"""Arama motorları için statik sayfalar üretir.
+
+Canlı katalogdan (Apps Script ?a=catalog) her ürüne /urun/<slug>/ ve her kategoriye
+/kategori/<slug>/ sayfası, sitemap.xml ve robots.txt yazar; index.html'deki
+"Tüm ürün listesi" bölümünü bu sayfalara bağlantılı hâle getirir.
+
+Kullanım (depo kökünde):  python tools/seo_build.py [canli.json]
+Dosya verilmezse canlı katalog indirilir. GitHub Actions her gün çalıştırır.
+"""
+import html, json, os, re, shutil, sys, urllib.request
+
+SITE = "https://uygunmutfakekipmanlari.com"
+NAME = "Uygun Mutfak Ekipmanları"
+WA = "905326038025"
+TEL1, TEL2 = "0532 603 80 25", "0216 590 05 60"
+ADDR = "Necip Fazıl Mah. Alemdağ Cd. No: 868/A, Ümraniye / İstanbul"
+KDV = 0.20
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+E = html.escape
+
+
+def esc(s):
+    return E(str(s or ""), quote=True)
+
+
+def slug(s):
+    s = str(s)
+    for a, b in (("İ", "i"), ("I", "ı")):
+        s = s.replace(a, b)
+    s = s.lower()
+    for a, b in zip("çğıöşüâîû", "cgiosuaiu"):
+        s = s.replace(a, b)
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    return s[:80].rstrip("-") or "urun"
+
+
+def tl(n):
+    n = round(float(n), 2)
+    if n == int(n):
+        t = f"{int(n):,}".replace(",", ".")
+    else:
+        t = f"{n:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return t + " ₺"
+
+
+def read(p):
+    return open(os.path.join(ROOT, p), encoding="utf-8", newline="").read()
+
+
+def write(p, s):
+    full = os.path.join(ROOT, p)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    open(full, "w", encoding="utf-8", newline="\n").write(s)
+
+
+# ---------- veri ----------
+INDEX = read("index.html")
+live_url = re.search(r'var LIVE_URL="([^"]+)"', INDEX).group(1)
+if len(sys.argv) > 1:
+    live = json.load(open(sys.argv[1], encoding="utf-8"))
+else:
+    with urllib.request.urlopen(live_url + "?a=catalog", timeout=120) as r:
+        live = json.loads(r.read().decode("utf-8"))
+assert live.get("ok") and len(live.get("p", [])) > 500, "canlı katalog alınamadı"
+
+
+def jsvar(name):
+    line = [l for l in INDEX.split("\n") if l.startswith("var " + name + "=")][0]
+    return json.loads(line[len(name) + 5:].rstrip().rstrip(";"))
+
+
+IMAGES = jsvar("IMAGES")
+EK = {p[0]: p[4] for p in jsvar("DATA")["p"]}
+try:
+    BILGI = json.load(open(os.path.join(ROOT, "bilgi.json"), encoding="utf-8"))
+except Exception:
+    BILGI = {}
+
+cats, P = [], []
+for r in live["p"]:
+    if not r[4]:
+        continue
+    c = r[3] or "Diğer"
+    if c not in cats:
+        cats.append(c)
+    img = r[7] if len(r) > 7 and r[7] else IMAGES.get(r[0], "")
+    P.append(dict(id=r[0], kod=r[1] or "", marka=r[2] or "", kat=c, ad=str(r[4]).strip(),
+                  fiyat=float(r[5] or 0), stok=int(r[6] or 0), img=img, ek=EK.get(r[0], "")))
+for p in P:
+    p["slug"] = slug(p["id"] + " " + (p["marka"] + " " if p["marka"] else "") + p["ad"])
+    p["url"] = "/urun/" + p["slug"] + "/"
+CS = {c: slug(c) for c in cats}
+
+
+def absimg(i):
+    if not i:
+        return SITE + "/logo.jpg"
+    return i if i.startswith("http") else SITE + "/" + i.lstrip("/")
+
+
+def relimg(i):
+    if not i:
+        return "/logo.jpg"
+    return i if i.startswith("http") else "/" + i.lstrip("/")
+
+
+def full(p):
+    return (p["marka"] + " " if p["marka"] and p["marka"].lower() not in p["ad"].lower() else "") + p["ad"]
+
+
+# ---------- ortak şablon ----------
+CSS = """*{box-sizing:border-box}body{margin:0;font:16px/1.55 Barlow,system-ui,sans-serif;color:#18232C;background:#F4F6F7}
+a{color:#B30C15}header{background:#fff;border-bottom:3px solid #D50F1A}header .w{display:flex;align-items:center;gap:14px;padding:10px 16px}
+header img{height:44px}header b{font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.2px}header a{color:inherit;text-decoration:none}
+header nav{margin-left:auto;font-weight:600}.w{max-width:1100px;margin:0 auto;padding:0 16px}main{padding:18px 0 40px}
+.cr{font-size:14px;color:#56636D;margin:0 0 14px}.cr a{color:#56636D}
+.pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;background:#fff;border-radius:10px;padding:22px}
+.pd img{width:100%;max-height:440px;object-fit:contain;background:#fff}h1{font:700 32px/1.15 'Barlow Condensed',sans-serif;margin:4px 0 10px}
+.br{color:#56636D;font-weight:600}.pr{font:700 30px 'Barlow Condensed',sans-serif;color:#D50F1A;margin:10px 0 0}.pr small{font:500 15px Barlow,sans-serif;color:#56636D}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0}dt{color:#56636D}dd{margin:0;font-weight:600}
+.bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.bt a{display:inline-block;padding:12px 18px;border-radius:8px;font-weight:700;text-decoration:none}
+.b1{background:#D50F1A;color:#fff}.b2{background:#1FA855;color:#fff}.b3{background:#E6EAED;color:#18232C}
+h2{font:700 24px 'Barlow Condensed',sans-serif;margin:30px 0 12px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;list-style:none;padding:0;margin:0}
+.g li{background:#fff;border-radius:8px;padding:10px}.g a{color:#18232C;text-decoration:none;display:block}.g img{width:100%;height:150px;object-fit:contain}
+.g span{display:block;font-weight:600;line-height:1.3;margin-top:6px}.g em{display:block;font-style:normal;color:#D50F1A;font-weight:700;margin-top:4px}
+.ct{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}.ct a{display:block;background:#fff;border-radius:20px;padding:7px 14px;text-decoration:none;color:#18232C;font-weight:600}
+.in{max-width:75ch;color:#36434D}footer{background:#18232C;color:#C9D1D7;padding:22px 0;font-size:14px}footer a{color:#fff}
+@media(max-width:720px){.pd{grid-template-columns:1fr;padding:14px}h1{font-size:26px}}"""
+
+
+def page(title, desc, path, body, ld, img=None, ogtype="website"):
+    url = SITE + path
+    lds = "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/") + "</script>" for x in ld)
+    return f"""<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#D50F1A">
+<meta property="og:type" content="{ogtype}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="{NAME}">
+<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}">
+<meta property="og:image" content="{esc(img or SITE + '/logo.jpg')}"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>{CSS}</style>{lds}</head><body>
+<header><div class="w"><a href="/"><img src="/logo.jpg" alt="{NAME}" width="44" height="44"></a><a href="/"><b>{NAME}</b></a>
+<nav><a href="/#urunler">Tüm ürünler</a></nav></div></header>
+<main><div class="w">{body}</div></main>
+<footer><div class="w"><p><b>{NAME}</b> · {ADDR}</p><p>Telefon: <a href="tel:+905326038025">{TEL1}</a> · <a href="tel:+902165900560">{TEL2}</a> · <a href="https://wa.me/{WA}">WhatsApp</a></p>
+<p>Fiyatlar KDV hariç gösterilir; KDV dahil tutar ayrıca yazılıdır. Online siparişte ödeme tutarı KDV dahildir.</p></div></footer>
+</body></html>
+"""
+
+
+def card(p):
+    pr = f"<em>{tl(p['fiyat'])} + KDV</em>" if p["fiyat"] > 0 else "<em>Fiyat için sorun</em>"
+    return f'<li><a href="{p["url"]}"><img loading="lazy" src="{esc(relimg(p["img"]))}" alt="{esc(full(p))}"><span>{esc(full(p))}</span>{pr}</a></li>'
+
+
+def crumbs_ld(items):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(items)]}
+
+
+# ---------- ürün sayfaları ----------
+out = []
+bycat = {c: [p for p in P if p["kat"] == c] for c in cats}
+for p in P:
+    fn, c = full(p), p["kat"]
+    curl = "/kategori/" + CS[c] + "/"
+    kd = p["fiyat"] * (1 + KDV)
+    title = f"{fn}{' ' + p['kod'] if p['kod'] and p['kod'].lower() not in fn.lower() else ''} Fiyatı | {NAME}"
+    if p["fiyat"] > 0:
+        desc = f"{fn} fiyatı {tl(p['fiyat'])} + KDV ({tl(kd)} KDV dahil). {c} kategorisinde; online sipariş verin ya da Ümraniye mağazamızdan alın."
+    else:
+        desc = f"{fn}: güncel fiyat için WhatsApp'tan yazın. {c} kategorisinde; Ümraniye mağazamızdan ya da online sipariş."
+    facts = ""
+    if p["marka"]:
+        facts += f"<dt>Marka</dt><dd>{esc(p['marka'])}</dd>"
+    if p["kod"]:
+        facts += f"<dt>Ürün kodu</dt><dd>{esc(p['kod'])}</dd>"
+    facts += f'<dt>Kategori</dt><dd><a href="{curl}">{esc(c)}</a></dd>'
+    bi = BILGI.get(p["id"]) or []
+    if len(bi) > 2 and bi[2]:
+        facts += f"<dt>Ölçüler</dt><dd>{esc(bi[2])}</dd>"
+    if p["ek"]:
+        facts += f"<dt>Not</dt><dd>{esc(p['ek'])}</dd>"
+    facts += "<dt>Stok</dt><dd>" + ("Az kaldı" if p["stok"] == 2 else "Stokta") + "</dd>"
+    price = (f'<p class="pr">{tl(p["fiyat"])} <small>+ KDV · KDV dahil {tl(kd)}</small></p>' if p["fiyat"] > 0
+             else '<p class="pr">Fiyat için sorun</p>')
+    wa = "https://wa.me/" + WA + "?text=" + urllib.request.quote(f"Merhaba, {fn} ({p['id']}) hakkında bilgi almak istiyorum.")
+    rel = [x for x in bycat[c] if x is not p][:12]
+    body = (f'<p class="cr"><a href="/">Ana sayfa</a> › <a href="{curl}">{esc(c)}</a> › {esc(p["ad"])}</p>'
+            f'<div class="pd"><div><img src="{esc(absimg(p["img"]))}" alt="{esc(fn)}"></div><div>'
+            + (f'<div class="br">{esc(p["marka"])}</div>' if p["marka"] else "")
+            + f"<h1>{esc(p['ad'])}</h1>{price}<dl>{facts}</dl>"
+            f'<div class="bt"><a class="b1" href="/#urun/{esc(p["id"])}">Sepete ekle ve sipariş ver</a>'
+            f'<a class="b2" href="{esc(wa)}" rel="nofollow">WhatsApp\'tan sor</a><a class="b3" href="tel:+905326038025">Ara: {TEL1}</a></div>'
+            f'<p class="in">{esc(fn)}, {NAME} kataloğundaki {esc(c.lower())} ürünlerinden biridir. Ümraniye Alemdağ Caddesi\'ndeki mağazamızdan '
+            f'alabilir, sitemizden online sipariş verebilir ya da toptan ve kurumsal alım için bize yazabilirsiniz.</p></div></div>'
+            + (f'<h2>{esc(c)} kategorisinden diğer ürünler</h2><ul class="g">' + "".join(card(x) for x in rel) + "</ul>" if rel else ""))
+    prod = {"@context": "https://schema.org", "@type": "Product", "name": fn, "sku": p["id"], "image": [absimg(p["img"])],
+            "category": c, "url": SITE + p["url"], "description": desc}
+    if p["kod"]:
+        prod["mpn"] = p["kod"]
+    if p["marka"]:
+        prod["brand"] = {"@type": "Brand", "name": p["marka"]}
+    if p["fiyat"] > 0:
+        prod["offers"] = {"@type": "Offer", "url": SITE + p["url"], "priceCurrency": "TRY", "price": f"{kd:.2f}",
+                          "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition",
+                          "seller": {"@type": "Organization", "name": NAME},
+                          "priceSpecification": {"@type": "UnitPriceSpecification", "price": f"{kd:.2f}", "priceCurrency": "TRY", "valueAddedTaxIncluded": True}}
+    ld = [prod, crumbs_ld([("Ana sayfa", "/"), (c, curl), (p["ad"], p["url"])])]
+    out.append((p["url"], page(title, desc, p["url"], body, ld, absimg(p["img"]), "product")))
+
+# ---------- kategori sayfaları ----------
+for c in cats:
+    l, u = bycat[c], "/kategori/" + CS[c] + "/"
+    brands = sorted({x["marka"] for x in l if x["marka"]})
+    pr = [x["fiyat"] for x in l if x["fiyat"] > 0]
+    title = f"{c} | Endüstriyel Mutfak Ekipmanları | {NAME}"
+    desc = (f"{c}: {len(l)} ürün" + (f", {tl(min(pr))} + KDV'den başlayan fiyatlarla" if pr else "")
+            + (f". Markalar: {', '.join(brands[:5])}" if brands else "") + ". Ümraniye mağazası ve online sipariş.")
+    others = "".join(f'<li><a href="/kategori/{CS[x]}/">{esc(x)}</a></li>' for x in cats if x != c)
+    body = (f'<p class="cr"><a href="/">Ana sayfa</a> › {esc(c)}</p><h1>{esc(c)}</h1>'
+            f'<p class="in">{NAME} kataloğunda {esc(c.lower())} kategorisinde {len(l)} ürün var'
+            + (f"; markalar arasında {esc(', '.join(brands[:6]))} bulunuyor" if brands else "")
+            + '. Fiyatlar KDV hariçtir. Sipariş için ürüne tıklayın, toptan alım için WhatsApp\'tan yazın.</p>'
+            f'<ul class="g">' + "".join(card(x) for x in l) + f'</ul><h2>Diğer kategoriler</h2><ul class="ct">{others}</ul>')
+    il = {"@context": "https://schema.org", "@type": "CollectionPage", "name": c, "url": SITE + u,
+          "mainEntity": {"@type": "ItemList", "numberOfItems": len(l),
+                         "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE + x["url"]} for i, x in enumerate(l[:100])]}}
+    out.append((u, page(title, desc, u, body, [il, crumbs_ld([("Ana sayfa", "/"), (c, u)])])))
+
+# ---------- yaz ----------
+for d in ("urun", "kategori"):
+    shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
+for u, s in out:
+    write(u.strip("/") + "/index.html", s)
+
+urls = [("/", "1.0")] + [("/kategori/" + CS[c] + "/", "0.8") for c in cats] + [(p["url"], "0.6") for p in P]
+write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+      + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u, pr in urls) + "</urlset>\n")
+write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+if not os.path.exists(os.path.join(ROOT, ".nojekyll")):
+    write(".nojekyll", "")
+
+# index.html: "Tüm ürün listesi" bölümü bağlantılı
+parts = []
+for c in cats:
+    items = "".join(f'<li><a href="{p["url"]}">{esc(full(p))}{(" – " + esc(p["kod"])) if p["kod"] else ""}</a>'
+                    + (f" – {tl(p['fiyat'])} + KDV" if p["fiyat"] > 0 else "") + "</li>" for p in bycat[c])
+    parts.append(f'<h2><a href="/kategori/{CS[c]}/">{esc(c)}</a></h2><ul>{items}</ul>')
+m = re.search(r'(<details class="all"><summary>.*?</summary>)(.*?)(</details>)', INDEX, re.S)
+new = INDEX[:m.start()] + m.group(1) + "".join(parts) + m.group(3) + INDEX[m.end():]
+if new != INDEX:
+    open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8", newline="").write(new)
+print(f"{len(P)} ürün, {len(cats)} kategori sayfası, sitemap {len(urls)} adres")
