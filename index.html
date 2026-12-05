@@ -527,7 +527,9 @@ body.fopen .ov{display:block}
 /* account */
 .hbtn.acc{display:none}body.shopon .hbtn.acc{display:inline-flex}
 .hbtn.acc .ico{width:20px;height:20px}
-@media (max-width:900px){.hbtn.acc span{display:none}}
+@media (max-width:900px){.hbtn.acc{flex-direction:column;justify-content:center;gap:2px;height:46px;padding:0 8px;min-width:58px}.hbtn.acc .ico{width:19px;height:19px}.hbtn.acc span{display:block;font-size:11px;line-height:1.1;max-width:66px;overflow:hidden;text-overflow:ellipsis}}
+.sacc{display:none}body.shopon .sacc{display:flex;align-items:center;gap:10px;margin:10px 12px 4px;padding:12px 14px;border-radius:8px;background:var(--red);color:#fff;font-weight:700;text-decoration:none}.sacc .ico{width:20px;height:20px}
+@media (min-width:861px){body.shopon .sacc{display:none}}
 .acc-tabs{display:flex;gap:6px;margin:4px 0 18px;border-bottom:1px solid var(--line)}
 .acc-tabs button{border:0;background:none;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
 .acc-tabs button.on{color:var(--ink,#1d1d1b);border-bottom-color:var(--red)}
@@ -647,6 +649,7 @@ body.fopen .ov{display:block}
 <main class="main" id="urunler"><div class="in">
 <aside class="side" id="side" aria-label="Filtreler">
 <div class="shd"><h2>Kategoriler ve markalar</h2><button id="fclose" aria-label="Menüyü kapat" title="Gizle">×</button></div>
+<a class="sacc" id="sacc" href="#hesap" onclick="openMenu(false)"><svg class="ico"><use href="#i-user"/></svg><span id="saccn">Giriş yap / Üye ol</span></a>
 <details class="fsec" id="fsc" open><summary><h2>Kategori</h2></summary>
 <ul class="flist" id="clist"></ul></details>
 <hr>
@@ -1235,7 +1238,7 @@ function tok(){try{return localStorage.getItem("utok")||""}catch(e){return""}}
 function setTok(t){try{if(t)localStorage.setItem("utok",t);else localStorage.removeItem("utok")}catch(e){}}
 function api(body){return fetch(LIVE_URL,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||"İşlem yapılamadı");return j.data})}
 function errMsg(e){return e.message==="Failed to fetch"?"Bağlantı kurulamadı, lütfen tekrar deneyin.":e.message}
-function setMe(m){var ch=!!ME!==!!m;ME=m;try{drawCart();if(ch&&P.some(function(x){return x[11]>0}))render()}catch(e){}$("accn").textContent=m?m.ad:"Giriş yap";$("accbtn").setAttribute("aria-label",m?"Hesabım: "+m.ad+" "+m.soyad:"Giriş yap veya üye ol")}
+function setMe(m){var ch=!!ME!==!!m;ME=m;try{drawCart();if(ch&&P.some(function(x){return x[11]>0}))render()}catch(e){}$("accn").textContent=m?m.ad:"Giriş yap";$("saccn").textContent=m?"Hesabım · "+m.ad:"Giriş yap / Üye ol";$("accbtn").setAttribute("aria-label",m?"Hesabım: "+m.ad+" "+m.soyad:"Giriş yap veya üye ol")}
 function loadMe(){if(!SHOP||!tok())return Promise.resolve(null);return api({action:"uMe",token:tok()}).then(function(d){if(d.expired){setTok("");setMe(null);return null}setMe(d.me);return d}).catch(function(){return null})}
 function memFields(m,reg){m=m||{};function v(k){return esc(m[k]||"")}
   return '<h2>Kişisel bilgiler</h2><div class="fg"><label>Ad<input name="ad" autocomplete="given-name" required value="'+v("ad")+'"></label><label>Soyad<input name="soyad" autocomplete="family-name" required value="'+v("soyad")+'"></label>'+
