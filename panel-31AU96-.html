@@ -29,8 +29,10 @@ button.g{background:#fff;color:var(--dark);border:1px solid #ccc}button.k{backgr
 .srow{cursor:pointer}.sd{display:none;margin:0 0 8px;padding:8px 10px;background:#f6f6f6;border-radius:8px;font-size:13px}.sd div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.sd .t{border-top:1px solid #ddd;margin-top:4px;padding-top:4px;font-weight:600}.srow:hover .sd,.srow.open .sd{display:block}
 @media(max-width:560px){.g2,.g3{grid-template-columns:1fr}.row{flex-wrap:wrap}}
 </style></head><body>
-<div id="login" class="box"><h3>Satış Paneli</h3><p class="mut">PIN şifrenizi girin.</p>
-<input id="pin" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Şifre"><br><br><button id="go" style="width:100%">Giriş</button></div>
+<div id="login" class="box"><h3>Satış Paneli</h3><p class="mut" id="lgt">PIN şifrenizi yazın, ardından Google hesabınızla giriş yapın.</p>
+<input id="pin" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="PIN"><br><br>
+<div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><button id="go" style="width:100%" hidden>Giriş</button>
+<p class="mut" id="lgw" style="text-align:center;margin-top:10px" hidden></p></div>
 <div id="app" hidden>
 <div class="top"><b>Uygun Mutfak Panel</b><div class="tabs" id="tabs"></div><button class="g" id="rf">↻ Yenile</button></div>
 <div class="w" id="view"></div></div>
@@ -45,9 +47,29 @@ function fold(s){return String(s||"").replace(/İ/g,"i").replace(/I/g,"ı").toLo
 function m(n){return (Number(n)||0).toLocaleString("tr-TR",{maximumFractionDigits:2})+" ₺"}
 document.body.insertAdjacentHTML("beforeend",'<div id="pqb" hidden style="position:fixed;left:12px;bottom:12px;z-index:60;background:#18232C;color:#fff;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)"></div>');
 function toast(t,e){var x=$("toast");x.textContent=t;x.className=e?"err":"";x.style.display="block";clearTimeout(x.t);x.t=setTimeout(function(){x.style.display="none"},e?4500:2200)}
+// Panel girişi iki adımlı: Google hesabı (izinli hesaplar sunucuda) + PIN. Google oturumu bu tarayıcıda 30 gün saklanır, PIN yalnız sekme açıkken.
+var GCLIENT="11286205100-hlsalv4erts0o0s5vdooi4o5dkbtkg73.apps.googleusercontent.com";
+S.pt="";S.pm="";try{S.pt=localStorage.getItem("pt")||"";S.pm=localStorage.getItem("pm")||""}catch(e){}
+function pnOut(msg){S.pt="";S.pm="";S.pin="";try{localStorage.removeItem("pt");localStorage.removeItem("pm");sessionStorage.removeItem("pin")}catch(e){}
+  $("app").hidden=true;$("login").hidden=false;lgView();if(msg)toast(msg,1)}
+function lgView(){var has=!!S.pt;$("go").hidden=!has;$("gbtn").style.display=has?"none":"flex";
+  $("lgt").textContent=has?"PIN şifrenizi girin.":"PIN şifrenizi yazın, ardından Google hesabınızla giriş yapın.";
+  var w=$("lgw");w.hidden=!has;if(has)w.innerHTML=esc(S.pm)+' olarak · <a href="#" id="lgx">Hesabı değiştir</a>';
+  if(!has)gInit()}
+function gInit(){if(window.google&&google.accounts&&google.accounts.id)return gDraw();
+  if(!$("gsi")){var sc=document.createElement("script");sc.id="gsi";sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.onload=gDraw;document.head.appendChild(sc)}}
+function gDraw(){google.accounts.id.initialize({client_id:GCLIENT,callback:gDone,ux_mode:"popup",auto_select:false});
+  google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"large",text:"signin_with",shape:"pill",locale:"tr",width:300})}
+function gDone(resp){var pin=$("pin").value;if(!pin){toast("Önce PIN şifrenizi yazın",1);$("pin").focus();return}
+  if(SCRIPT_URL.indexOf("http")!==0)return toast("panel.html içine Apps Script adresi yazılmamış",1);
+  fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify({action:"pLogin",cred:resp.credential,pin:pin})}).then(function(r){return r.json()}).then(function(j){
+    if(!j.ok)throw new Error(j.error||"Giriş yapılamadı");S.pt=j.data.pt;S.pm=j.data.mail;try{localStorage.setItem("pt",S.pt);localStorage.setItem("pm",S.pm)}catch(e){}
+    lgView();$("go").click()}).catch(function(e){toast(e.message==="Failed to fetch"?"Bağlantı kurulamadı":e.message,1)})}
 function api(action,d){
-  var b=Object.assign({pin:S.pin,action:action},d||{});
-  return fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||"Hata");S._u=!!j.u;if(j.u)applyU(j.u);return j.data})
+  var b=Object.assign({pin:S.pin,pt:S.pt,action:action},d||{});
+  return fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(j.relogin){pnOut(j.error);throw new Error(j.error)}
+    if(!j.ok&&j.pin&&!$("app").hidden){S.pin="";try{sessionStorage.removeItem("pin")}catch(e){}$("app").hidden=true;$("login").hidden=false;lgView()}
+    if(!j.ok)throw new Error(j.error||"Hata");S._u=!!j.u;if(j.u)applyU(j.u);return j.data})
 }
 // ---- Satış kuyruğu: satış ekranda hemen biter, sunucuya arka planda gider ----
 // Kuyruk tarayıcıda saklanır (sayfa kapansa da kaybolmaz); internet yoksa bekler, gelince kendisi gönderir.
@@ -141,9 +163,10 @@ function fatXls(no){
 $("view").addEventListener("click",function(e){var b=e.target.closest("[data-fx]");if(b)fatXls(b.dataset.fx)});
 $("view").addEventListener("click",function(e){var r=e.target.closest("[data-sd]");if(r&&!e.target.closest("button"))r.classList.toggle("open")});
 function load(){return api("init").then(function(d){S.P=d.products;S.C=d.customers;S.T=d.suppliers||[];S.O=d.orders||[];S.R=d.reminders||[];if(d.exp)S.E=d.exp;S.tg=d.tg||{};S.sum=d.summary;render()})}
-$("go").onclick=function(){S.pin=$("pin").value;if(SCRIPT_URL.indexOf("http")!==0)return toast("panel.html içine Apps Script adresi yazılmamış",1);
+$("go").onclick=function(){if(!S.pt)return toast("Google hesabınızla giriş yapın",1);S.pin=$("pin").value;if(!S.pin)return toast("PIN şifrenizi yazın",1);if(SCRIPT_URL.indexOf("http")!==0)return toast("panel.html içine Apps Script adresi yazılmamış",1);
   var lp=act(function(){return load()});if(lp)lp.then(function(){if(S.P.length){$("login").hidden=true;$("app").hidden=false;try{sessionStorage.setItem("pin",S.pin)}catch(e){}pqRun()}})};
-$("pin").onkeydown=function(e){if(e.key==="Enter")$("go").click()};
+$("pin").onkeydown=function(e){if(e.key==="Enter"&&S.pt)$("go").click()};
+$("lgw").addEventListener("click",function(e){if(e.target.id==="lgx"){e.preventDefault();try{google.accounts.id.disableAutoSelect()}catch(x){}pnOut()}});
 $("rf").onclick=function(){act(function(){return load()},"Yenilendi")};
 var TABS=[["sale","Satış"],["cust","Cari"],["sup","Tedarikçi"],["stock","Stok"],["ord","Sipariş"],["kmp","Kampanya"],["exp","Masraf"],["rec","Kayıtlar"]];
 function render(){
@@ -607,6 +630,7 @@ $("view").addEventListener("click",function(e){
   else if(d.sin||d.sset){var id=d.sin||d.sset,v=$("sa"+id).value;if(v==="")return toast("Adet yazın",1);
     act(function(){return d.sin?api("stockIn",{id:id,qty:v}):api("setStock",{id:id,stock:v})},"Stok güncellendi").then(function(r){if(r)return fresh()})}
 });
-try{var sp=sessionStorage.getItem("pin");if(sp&&SCRIPT_URL.indexOf("http")===0){S.pin=sp;load().then(function(){$("login").hidden=true;$("app").hidden=false;pqRun()}).catch(function(){})}}catch(e){}
+lgView();
+try{var sp=sessionStorage.getItem("pin");if(sp&&S.pt&&SCRIPT_URL.indexOf("http")===0){S.pin=sp;load().then(function(){$("login").hidden=true;$("app").hidden=false;pqRun()}).catch(function(){})}}catch(e){}
 pqBadge();
 </script></body></html>
