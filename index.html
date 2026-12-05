@@ -267,7 +267,9 @@ body.co .hero,body.co .hcats,body.co .hbr,body.co .how{display:none}
 #cgo{display:none;background:var(--red)}
 #cgo:hover{filter:brightness(.92)}
 body.shopon #cgo{display:flex}
-body.shopon #csend{background:#fff;color:var(--wa);border:1.5px solid var(--wa);padding:11px;font-size:15px}
+body.shopon #csend{background:#fff;color:var(--wa);border:1.5px solid var(--wa);padding:9px;font-size:14px}
+body.shopon #cname,body.shopon #cnote{display:none}
+.cmem{display:none;font-size:13.5px;line-height:1.45;background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 12px}body.shopon .cmem{display:block}#cn2:empty{display:none}body.shopon .df{gap:7px}.cmem a{color:var(--red);font-weight:700}
 body.shopon #csend:hover{background:#eef8f1}
 .tkdv{display:none;justify-content:space-between;font-size:14px;color:var(--mut)}
 body.shopon .tkdv{display:flex}
@@ -889,9 +891,10 @@ body.fopen .ov{display:block}
 <div class="dh"><h2>Sepetim</h2><button id="cclose" aria-label="Sepeti kapat">×</button></div>
 <div id="cl"></div>
 <div class="df">
-<div class="tot"><span>Toplam (KDV hariç)</span><b id="ct">0 ₺</b></div>
-<div class="tkdv"><span>KDV dahil (%20)</span><span id="ctk">0 ₺</span></div>
+<div class="tot"><span id="ctl">Toplam (KDV hariç)</span><b id="ct">0 ₺</b></div>
+<div class="tkdv"><span id="ctkl">KDV dahil (%20)</span><span id="ctk">0 ₺</span></div>
 <div class="nt" id="cn2"></div>
+<div class="cmem" id="cmem"></div>
 <input id="cname" placeholder="Adınız soyadınız ya da firma (isteğe bağlı)" aria-label="Ad soyad ya da firma">
 <textarea id="cnote" placeholder="Sipariş notu (isteğe bağlı)" aria-label="Sipariş notu"></textarea>
 <button class="send" id="cgo">Siparişi tamamla ve öde</button>
@@ -1213,7 +1216,7 @@ function tok(){try{return localStorage.getItem("utok")||""}catch(e){return""}}
 function setTok(t){try{if(t)localStorage.setItem("utok",t);else localStorage.removeItem("utok")}catch(e){}}
 function api(body){return fetch(LIVE_URL,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||"İşlem yapılamadı");return j.data})}
 function errMsg(e){return e.message==="Failed to fetch"?"Bağlantı kurulamadı, lütfen tekrar deneyin.":e.message}
-function setMe(m){ME=m;$("accn").textContent=m?m.ad:"Giriş yap";$("accbtn").setAttribute("aria-label",m?"Hesabım: "+m.ad+" "+m.soyad:"Giriş yap veya üye ol")}
+function setMe(m){ME=m;try{drawCart()}catch(e){}$("accn").textContent=m?m.ad:"Giriş yap";$("accbtn").setAttribute("aria-label",m?"Hesabım: "+m.ad+" "+m.soyad:"Giriş yap veya üye ol")}
 function loadMe(){if(!SHOP||!tok())return Promise.resolve(null);return api({action:"uMe",token:tok()}).then(function(d){if(d.expired){setTok("");setMe(null);return null}setMe(d.me);return d}).catch(function(){return null})}
 function memFields(m,reg){m=m||{};function v(k){return esc(m[k]||"")}
   return '<h2>Kişisel bilgiler</h2><div class="fg"><label>Ad<input name="ad" autocomplete="given-name" required value="'+v("ad")+'"></label><label>Soyad<input name="soyad" autocomplete="family-name" required value="'+v("soyad")+'"></label>'+
@@ -1400,9 +1403,19 @@ function drawCart(){
   $("mcn").textContent="Sepeti gör ("+n+" ürün)";$("mct").textContent=sum>0?money(sum):"";
   $("cn2").textContent=(np?np+" üründe fiyat yazmıyor, WhatsApp'ta size bildirilecek. ":"")+"Tutarlar bilgi amaçlıdır; kesin fiyat ve stok durumu WhatsApp'ta teyit edilir.";
   $("csend").disabled=!it.length;
-  var tk=totals(it);$("ctk").textContent=money(tk.gr);$("cgo").disabled=!it.length||np>0;if(SHOP&&np)$("cn2").textContent=np+" üründe fiyat yazmıyor; bu ürünler online ödenemez, WhatsApp'tan sorun.";else if(SHOP)$("cn2").textContent="Online ödemede tutarlar KDV dahil hesaplanır.";
+  var tk=totals(it);$("ctk").textContent=money(tk.gr);$("cgo").disabled=!it.length||np>0;if(SHOP&&np)$("cn2").textContent=np+" üründe fiyat yazmıyor; bu ürünler online ödenemez, WhatsApp'tan sorun.";else if(SHOP)$("cn2").textContent="";
+  if(SHOP){
+    // Online mağaza: ödenecek tutar KDV dahil gösterilir; ad/not ödeme sayfasında, üye bilgisi kendiliğinden gelir
+    $("ctl").textContent="Toplam (KDV dahil)";$("ct").textContent=money(tk.gr);
+    $("ctkl").textContent="Ara toplam "+money(tk.sub)+" + KDV";$("ctk").textContent=money(tk.kdv);
+    $("ctop").textContent=tk.gr>0?money(tk.gr):"Sepet";$("mct").textContent=tk.gr>0?money(tk.gr):"";
+    var nm=ME?((ME.ad||"")+" "+(ME.soyad||"")).trim():"";
+    $("cmem").innerHTML=ME?"Siparişi <b>"+esc(nm||ME.mail||"üye")+"</b> olarak veriyorsunuz; adres ve fatura bilgileriniz ödeme formuna kendiliğinden gelir.":
+      'Üyeyseniz <a href="#hesap" data-cartacc="1">giriş yapın</a>, bilgileriniz ödeme formuna kendiliğinden gelsin. Üye olmadan da sipariş verebilirsiniz.';
+  }
 }
 function setQ(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];saveCart();drawCart()}
+document.addEventListener("click",function(e){if(e.target.closest("[data-cartacc]"))openCart(false)});
 var lastFocus=null;
 function openCart(o){if(o)lastFocus=document.activeElement;$("drawer").classList.toggle("open",o);$("ov").classList.toggle("open",o);if(o){hideToast();setTimeout(function(){$("cclose").focus()},50)}else if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 var tt;function toast(m){$("tmsg").textContent=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(hideToast,2800)}
@@ -1412,7 +1425,7 @@ function sendOrder(){
   it.forEach(function(x,i){var p=x.p;L.push((i+1)+") "+p[1]+(p[2]?" ("+p[2]+")":"")+(p[3]?" - Kod: "+p[3]:""));
     if(p[6]>0){sum+=p[6]*x.q;L.push("   "+x.q+" adet x "+money(p[6])+" = "+money(p[6]*x.q))}else L.push("   "+x.q+" adet - fiyat sorulacak")});
   L.push("");if(sum>0)L.push("Toplam (KDV hariç, fiyatı belirtilen ürünler): "+money(sum));
-  var nm=$("cname").value.trim(),nt=$("cnote").value.trim();
+  var nm=$("cname").value.trim(),nt=$("cnote").value.trim();if(SHOP){nt="";nm=ME?(((ME.ad||"")+" "+(ME.soyad||"")).trim()+(ME.firma?" / "+ME.firma:"")):""}
   if(nm)L.push("Ad/Firma: "+nm);if(nt)L.push("Not: "+nt);
   window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(L.join("\n")),"_blank");
 }
