@@ -383,12 +383,33 @@ function vEF(){
   return h+"</div>"}
 function efGo(k,no){var a=(S.EF&&S.EF.ayar)||{},tv="",d={kaynak:k,no:no};
   if(a.mode==="test"){tv=prompt("TEST modu: QNB test ortamına gider, gerçek fatura olmaz.\nAlıcıyı test listesindeki bir mükellefin VKN'siyle değiştirmek için yazın. Boş bırakırsanız kayıttaki alıcı kullanılır.","");if(tv===null)return;tv=tv.trim();if(tv)d.aliciVkn=tv}
-  act(function(){return api("efKes",d).then(function(r){
-      if(r&&r.onayGerek){var L=r.satirlar||[],t=(r.test?"[TEST] ":"")+r.tur+" fatura · "+no+"\nAlıcı: "+r.alici+" ("+r.vkn+")\n\n"+
-          L.slice(0,12).map(function(l){return"• "+l.q+" x "+l.ad+" = "+m(l.tutar)}).join("\n")+(L.length>12?"\n… +"+(L.length-12)+" satır":"")+
-          "\n\nKDV: "+m(r.kdv)+"\nToplam (KDV dahil): "+m(r.toplam)+"\n\n"+r.mesaj+"\nFaturayı onaylayıp kesiyor muyuz?";
-        if(!confirm(t))return null;d.onay=true;return api("efKes",d)}return r})
-    .then(function(r){if(!r)return;toast(r.tur+" · "+r.durum+(r.faturaNo?" · "+r.faturaNo:""));return loadEF()},function(e){loadEF();throw e})})}
+  efStep(d)}
+// Sunucu sırası: {eksik} -> cari bilgi formu (kaydedilir) · {onayGerek} -> özet + e-Arşiv'de başlık / ad-soyad · sonra kesildi.
+function efStep(d){var p=act(function(){return api("efKes",d)});if(p)p.then(function(r){if(r)efNext(d,r)})}
+function efNext(d,r){
+  if(r.eksik){var b=r.bilgi||{},E={},F=[["vkn","VKN (10 hane) / TCKN (11 hane)"],["vd","Vergi dairesi"],["il","İl"],["ilce","İlçe"],["mah","Mahalle"],["cad","Cadde / Sokak, No"]];r.eksik.forEach(function(k){E[k]=1});
+    efModal("<h3>Fatura bilgileri eksik · "+esc(r.cari)+'</h3><div class="mut" style="margin-bottom:4px">Eksik olanlar işaretli. Yazdıklarınız cari kartına kaydedilir, bir dahaki faturada sorulmaz.</div>'+
+      F.map(function(f){return efIn(f[0],f[1]+(E[f[0]]?' <b style="color:#c62828">*</b>':""),b[f[0]],f[0]==="vkn"?'inputmode="numeric"':"")}).join(""),
+      function(v){v.vkn=v.vkn.replace(/\s/g,"");if(!/^\d{10,11}$/.test(v.vkn))return"VKN 10, TCKN 11 haneli olmalı";if(v.vkn.length===10&&!v.vd)return"Vergi dairesini yazın";
+        if(!v.il||!v.ilce||!v.mah||!v.cad)return"İl, ilçe, mahalle ve cadde/sokak gerekli";d.bilgi=v;efStep(d);delete d.bilgi});return}
+  if(r.onayGerek){var L=r.satirlar||[],ea=r.tur==="e-Arşiv";
+    var h="<h3>"+(r.test?'<span style="background:#fde68a;border-radius:6px;padding:1px 6px;font-size:12px">TEST</span> ':"")+esc(r.tur)+" fatura · "+esc(d.no)+"</h3>"+
+      '<div class="wod"><b>Alıcı:</b> '+esc(r.alici)+" ("+esc(r.vkn)+")"+(r.adres?"<br><b>Adres:</b> "+esc(r.adres):"")+"</div>"+
+      (ea?(r.kisi?efIn("ad","Ad <b style=\"color:#c62828\">*</b>",r.ad)+efIn("soyad","Soyad <b style=\"color:#c62828\">*</b>",r.soyad):efIn("baslik","Fatura başlığı (ünvan) <b style=\"color:#c62828\">*</b>",r.baslik)):"")+
+      '<div style="margin-top:8px">'+L.map(function(l){return'<div class="wot"><span>'+esc(l.q)+" x "+esc(l.ad)+"</span><span>"+m(l.tutar)+"</span></div>"}).join("")+
+      '<div class="wot"><span>KDV</span><span>'+m(r.kdv)+'</span></div><div class="wot b"><span>Toplam (KDV dahil)</span><span>'+m(r.toplam)+"</span></div></div>"+
+      '<div class="wow" style="margin-top:8px">'+esc(r.mesaj)+"</div>";
+    efModal(h,function(v){if(ea){if(r.kisi&&(!v.ad||!v.soyad))return"Ad ve soyad gerekli";if(!r.kisi&&!v.baslik)return"Fatura başlığını yazın"}
+      var o=Object.assign({},d,{onay:true});if(ea){if(r.kisi){o.ad=v.ad;o.soyad=v.soyad}else o.baslik=v.baslik}
+      var p=act(function(){return api("efKes",o).then(function(x){toast(x.tur+" · "+x.durum+(x.faturaNo?" · "+x.faturaNo:""));return loadEF()},function(e){loadEF();throw e})});if(p)return},"Onayla ve kes");return}
+  toast(r.tur+" · "+r.durum+(r.faturaNo?" · "+r.faturaNo:""));loadEF()}
+function efIn(k,lb,v,x){return'<label class="mut" style="display:block;margin-top:6px">'+lb+'<input data-k="'+k+'" '+(x||"")+' value="'+esc(v||"")+'" autocomplete="off"></label>'}
+function efModal(html,onOk,okTx){var w=document.createElement("div");w.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px";
+  w.innerHTML='<div class="box" style="max-width:520px;width:100%;max-height:90vh;overflow:auto;margin:0">'+html+'<div class="qbt"><button class="g" data-mc>Vazgeç</button><button data-mo>'+(okTx||"Devam")+"</button></div></div>";
+  document.body.appendChild(w);w.querySelector("[data-mc]").onclick=function(){w.remove()};
+  w.querySelector("[data-mo]").onclick=function(){var v={};w.querySelectorAll("[data-k]").forEach(function(i){v[i.dataset.k]=i.value.trim()});var e=onOk(v);if(e){toast(e,1);return}w.remove()};
+  w.addEventListener("keydown",function(e){if(e.key==="Escape")w.remove();else if(e.key==="Enter"&&e.target.tagName==="INPUT")w.querySelector("[data-mo]").click()});
+  var f=w.querySelector("[data-k]");if(f)f.focus()}
 $("view").addEventListener("click",function(e){var el=e.target.closest("[data-ef],[data-efd],#eftest,#efset,#efr,#efsave,#efmore");if(!el)return;var d=el.dataset;
   if(d.ef){var i=d.ef.indexOf(":");efGo(d.ef.slice(0,i),d.ef.slice(i+1))}
   else if(d.efd)act(function(){return api("efDurum",{ettn:d.efd}).then(function(r){toast(r.durum);return loadEF()})});
