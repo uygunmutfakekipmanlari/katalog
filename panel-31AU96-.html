@@ -354,7 +354,7 @@ function vRec(){
   var t=S.sum.today||{},mo=S.sum.month||{};
   var h='<div class="cards"><div><span class="mut">Bugün</span><div class="big">'+m(t.toplam)+'</div>'+(t.kdv?'<div class="mut">içinde KDV: '+m(t.kdv)+"</div>":"")+'</div><div><span class="mut">Bu ay</span><div class="big">'+m(mo.toplam)+'</div>'+(mo.kdv?'<div class="mut">içinde KDV: '+m(mo.kdv)+"</div>":"")+'</div>'+
    ["Nakit","Kart","Havale","Veresiye"].map(function(k){return'<div><span class="mut">Bu ay '+(k==="Veresiye"?"açık hesap":k)+"</span><div class=\"big\" style=\"font-size:17px\">"+m(mo[k])+"</div></div>"}).join("")+"</div>";
-  h+='<div class="box"><h3>Son satışlar</h3>'+(S.rec?S.rec.map(function(s){return'<div class="row"><div class="n">'+s.no+' · '+esc(s.cust||"Peşin")+'<small>'+s.date+" · "+esc(s.source)+" · "+esc(s.pay==="Karma"?"Karma ("+(s.det||"").replace(/Veresiye/g,"Açık hesap")+")":(s.pay==="Veresiye"?"Açık hesap":s.pay))+(s.kdv>0?" · KDV dahil":"")+(s.status!=="Aktif"?" · İPTAL":"")+'</small></div><span class="p"'+(s.status!=="Aktif"?' style="text-decoration:line-through"':"")+">"+m(s.total)+"</span>"+(s.status==="Aktif"?(s.source!=="Site"?efBtn("panel",s.no):"")+(s.items&&s.items.length?'<button class="g" data-fx="'+s.no+'">Fatura Excel</button>':"")+'<button class="g" data-cs="'+s.no+'">İptal</button>':"")+"</div>"}).join(""):'<span class="mut">Yükleniyor...</span>')+"</div>";
+  h+=vUS();h+='<div class="box"><h3>Son satışlar</h3>'+(S.rec?S.rec.map(function(s){return'<div class="row"><div class="n">'+s.no+' · '+esc(s.cust||"Peşin")+'<small>'+s.date+" · "+esc(s.source)+" · "+esc(s.pay==="Karma"?"Karma ("+(s.det||"").replace(/Veresiye/g,"Açık hesap")+")":(s.pay==="Veresiye"?"Açık hesap":s.pay))+(s.kdv>0?" · KDV dahil":"")+(s.status!=="Aktif"?" · İPTAL":"")+'</small></div><span class="p"'+(s.status!=="Aktif"?' style="text-decoration:line-through"':"")+">"+m(s.total)+"</span>"+(s.status==="Aktif"?(s.source!=="Site"?efBtn("panel",s.no):"")+(s.items&&s.items.length?'<button class="g" data-fx="'+s.no+'">Fatura Excel</button>':"")+'<button class="g" data-cs="'+s.no+'">İptal</button>':"")+"</div>"}).join(""):'<span class="mut">Yükleniyor...</span>')+"</div>";
   return vLed()+h+vEF();
 }
 // ---- e-Fatura / e-Arşiv (QNB). Sunucu: QNB.js. Onay panelde: özet gösterilir, onaylanınca kesilir (portal taslağı yok). ----
@@ -461,6 +461,33 @@ function efModal(html,onOk,okTx,noEnter){var w=document.createElement("div");w.s
   w.querySelector("[data-mo]").onclick=function(){var v={};w.querySelectorAll("[data-k]").forEach(function(i){v[i.dataset.k]=i.value.trim()});var e=onOk(v);if(e===true)return;if(e){toast(e,1);return}w.remove()};
   w.addEventListener("keydown",function(e){if(e.key==="Escape")w.remove();else if(!noEnter&&e.key==="Enter"&&e.target.tagName==="INPUT")w.querySelector("[data-mo]").click()});
   var f=w.querySelector("[data-k]");if(f)f.focus();return w}
+// ---- Ürünle satış ara (Kayıtlar): iade gibi durumlarda ürünün geçtiği satışlar, tarih ve verilen fiyatla ----
+function usS(){return S.us||(S.us={q:"",cz:false,bas:"",L:null})}
+function vUS(){var U=usS(),L=(U.L||[]).filter(function(s){return(!U.cz||!s.cariNo)&&(!U.bas||s.tarih.slice(0,10)>=U.bas)&&(!U.kal||s.kalem===Number(U.kal))});
+  var h='<div class="box"><h3>Ürünle satış ara</h3><div class="mut" style="margin-bottom:6px">Ürün adını yazın (listeden seçebilir ya da adın bir kısmını yazabilirsiniz); ürünün geçtiği tüm satışlar tarih ve verilen fiyatla gelir.</div>'+
+    '<div class="g2" style="grid-template-columns:1fr auto"><input id="usq" list="usdl" placeholder="Ör. kayık tabak 24" value="'+esc(U.q)+'" autocomplete="off"><button id="usgo">Ara</button></div>'+
+    '<datalist id="usdl">'+S.P.map(function(p){return'<option value="'+esc(p.id+" · "+p.ad)+'">'}).join("")+"</datalist>"+
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="uscz" style="width:auto"'+(U.cz?" checked":"")+"> Yalnız carisiz satışlar</label>"+
+    '<label class="mut" style="display:flex;gap:6px;align-items:center">Şu tarihten sonra <input type="date" id="usbas" value="'+esc(U.bas)+'" style="width:auto"></label>'+
+    '<label class="mut" style="display:flex;gap:6px;align-items:center">Kalem sayısı <input id="uskal" inputmode="numeric" value="'+esc(U.kal||"")+'" placeholder="hepsi" style="width:70px"></label></div>';
+  if(U.ld)return h+'<div class="mut" style="margin-top:8px">Aranıyor…</div></div>';
+  if(U.err)return h+'<div style="color:#b00020;margin-top:8px">'+esc(U.err)+"</div></div>";
+  if(!U.L)return h+"</div>";
+  h+='<div class="mut" style="margin:8px 0">'+L.length+" satış"+(L.length!==U.L.length?" (toplam "+U.L.length+", filtreli)":"")+(U.fazla?" · en yeni 300 gösteriliyor ("+U.fazla+" eşleşme)":"")+"</div>";
+  if(!L.length)return h+'<div class="mut">Eşleşen satış yok.</div></div>';
+  h+=L.map(function(s){var ip=s.durum!=="Aktif",o=s.odeme==="Karma"?"Karma ("+(s.odemeDet||"")+")":s.odeme;o=o.replace(/Veresiye/g,"Açık hesap");
+    return'<div style="border-top:1px solid #eee;padding:8px 0'+(ip?";opacity:.6":"")+'"><div class="wot" style="align-items:baseline"><span><b>'+esc(s.tarih)+" · "+esc(s.no)+"</b> · "+(s.cari?esc(s.cari):'<span class="mut">Carisiz</span>')+(ip?' · <b style="color:#b00020">İPTAL</b>':"")+'<br><span class="mut">'+esc(s.kaynak)+" · "+esc(o)+" · "+s.kalem+" kalem"+(s.not?" · "+esc(s.not):"")+"</span></span><b>"+m(s.toplam)+"</b></div>"+
+      s.satirlar.map(function(l){return'<div class="wot" style="font-size:13px;'+(l.m?"background:#FFF4D6;border-radius:6px;padding:3px 6px;font-weight:600":"padding:1px 6px;color:#555")+'"><span>'+esc(l.q)+" × "+esc(l.ad)+'</span><span style="white-space:nowrap">'+m(l.pr)+(l.oran?" + KDV %"+esc(Math.round(l.oran*100)/100)+" = "+m(l.birimKdvli)+"/adet":"/adet")+" · "+m(l.brut)+"</span></div>"}).join("")+"</div>"}).join("");
+  return h+"</div>"}
+function usAra(){var U=usS(),q=$("usq")?$("usq").value.trim():U.q;U.q=q;if(!q)return toast("Ürün adı yazın",1);
+  var mm=/^(.+?) · /.exec(q),id=mm&&S.P.some(function(p){return String(p.id)===mm[1]})?mm[1]:"",tk=U.tk=(U.tk||0)+1;U.ld=1;U.err="";render();
+  api("urunSatis",id?{id:id}:{q:q}).then(function(r){if(tk!==U.tk)return;U.ld=0;U.L=r.list||[];U.fazla=r.fazla;if(S.tab==="rec")render()},function(e){if(tk!==U.tk)return;U.ld=0;U.err=e.message;if(S.tab==="rec")render()})}
+$("view").addEventListener("click",function(e){if(S.tab==="rec"&&e.target.id==="usgo")usAra()});
+$("view").addEventListener("input",function(e){if(S.tab==="rec"&&e.target.id==="usq")usS().q=e.target.value});
+$("view").addEventListener("keydown",function(e){if(S.tab==="rec"&&e.target.id==="usq"&&e.key==="Enter"){e.preventDefault();usAra()}});
+$("view").addEventListener("change",function(e){if(S.tab!=="rec")return;var t=e.target,U=usS();
+  if(t.id==="uscz"){U.cz=t.checked;render()}else if(t.id==="usbas"){U.bas=t.value;render()}else if(t.id==="uskal"){U.kal=t.value.replace(/\D/g,"");render()}
+  else if(t.id==="usq"&&/ · /.test(t.value)){usAra()}});
 // ---- Faturalar sekmesi: QNB'deki gelen / giden faturalar; seçip PDF indir / yazdır; gelen faturayı stoğa ekle ----
 function ftS(){if(!S.ft){var d=today();S.ft={yon:"gelen",bas:d.slice(0,8)+"01",bit:d,L:null,sel:{},q:"",pdf:{}}}return S.ft}
 function ftLoad(){var F=ftS(),tk=F.tk=(F.tk||0)+1;F.L=null;F.err="";F.sel={};F.ld=1;render(); // tk: yalnız son istenen liste ekrana yazılır
