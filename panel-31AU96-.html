@@ -404,7 +404,7 @@ function efGo(k,no){efStep({kaynak:k,no:no})}
 // Sunucu: {onayGerek, form, sorgu} -> düzenlenebilir özet; onaylanınca alici ile kesilir (cariye kaydedilir).
 function efStep(d){var p=act(function(){return api("efKes",d)});if(p)p.then(function(r){if(r)efNext(d,r)})}
 function efNext(d,r){if(r.onayGerek)return efOzet(d,r);toast(r.tur+" · "+r.durum+(r.faturaNo?" · "+r.faturaNo:""));loadEF()}
-function efOzet(d,r){var f=r.form||{},L=r.satirlar||[],cari=r.cari,st={},w;
+function efOzet(d,r){var f=r.form||{},L=r.satirlar||[],cari=r.cari,st={},w,oto={};
   var fi=function(k,lb,x){return'<label class="mut" style="display:block">'+lb+'<input data-k="'+k+'" id="efo_'+k+'" '+(x||"")+' value="'+esc(f[k]||"")+'" autocomplete="off"></label>'};
   var h='<h3 id="efo_ti"></h3><div id="efo_uy"></div>'+
     '<div class="g2">'+fi("vkn","VKN (10) / TCKN (11)",'inputmode="numeric" maxlength="11" placeholder="Boşsa Nihai Tüketici"')+'<div id="efo_st" style="align-self:end;font-size:13px;padding-bottom:6px"></div></div>'+
@@ -415,7 +415,7 @@ function efOzet(d,r){var f=r.form||{},L=r.satirlar||[],cari=r.cari,st={},w;
     '<div class="wot"><span>KDV</span><span>'+m(r.kdv)+'</span></div><div class="wot b"><span>Toplam (KDV dahil)</span><span>'+m(r.toplam)+"</span></div></div>"+
     '<div class="wow" id="efo_ms" style="margin-top:8px"></div>';
   var V=function(k){var i=w&&w.querySelector('[data-k="'+k+'"]');return i?i.value.trim():""},
-    P=function(k,v,ust){var i=w.querySelector('[data-k="'+k+'"]');if(!i||!v)return;if(ust||!i.value.trim()){i.value=v;if(k==="il")i.dispatchEvent(new Event("input",{bubbles:true}))}};
+    P=function(k,v,ust){var i=w.querySelector('[data-k="'+k+'"]');if(!i||!v)return;if(ust||!i.value.trim()){i.value=v;oto[k]=v;if(k==="il")i.dispatchEvent(new Event("input",{bubbles:true}))}};
   function upd(){var v=V("vkn"),tc=v.length===11,et=cari&&cari.vkn===v?cari.etk:"",tur,msg,uy="";
     if(!v){tur="e-Arşiv";msg="VKN/TCKN boş: Nihai Tüketici adına e-Arşiv kesilir."}
     else if(!/^\d{10,11}$/.test(v)){tur="?";msg="VKN 10, TCKN 11 haneli olmalı."}
@@ -432,6 +432,7 @@ function efOzet(d,r){var f=r.form||{},L=r.satirlar||[],cari=r.cari,st={},w;
     ["baslik","ad","soyad"].forEach(function(k){var i=$("efo_"+k);if(i)i.parentNode.firstChild.textContent=k==="baslik"?"Başlık (ünvan)"+(v.length===10?" *":""):(k==="ad"?"İsim":"Soyisim")+(tc?" *":"")})}
   // Sorgu sonucunu forma işler. ust: kullanıcı numarayı değiştirdi -> GİB unvanı başlık / isim-soyisim üzerine yazılır.
   function uygula(q,ust){var v=q.vkn||V("vkn");st={v:v,aktif:!!q.aktif,unvan:q.unvan||"",hata:q.hata||""};
+    if(ust)Object.keys(oto).forEach(function(k){var i=w.querySelector('[data-k="'+k+'"]');if(i&&i.value===oto[k])i.value="";delete oto[k]}); // önceki numaradan otomatik gelenleri temizle
     var c=q.cari&&q.cari.form,g=q.gib||{};
     if(c&&(!cari||cari.vkn!==v))["baslik","ad","soyad","il","ilce","mah","cad","apt","bina","kapi","vd"].forEach(function(k){P(k,c[k])});
     var un=q.unvan||g.unvan;
