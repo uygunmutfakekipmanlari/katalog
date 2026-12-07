@@ -262,10 +262,10 @@ function edForm(k){var f=S.ef||{},h='<div class="edb"><b>Bilgileri düzenle</b><
 function vSale(){var c=calc();
   var h='<div class="box"><h3>Ürün ara</h3><div class="cpr"><div class="xw" style="flex:1;min-width:0"><input id="q" placeholder="Ürün adı, marka veya kod..." value="'+esc(S.q)+'"><button class="g xb" id="qx" title="Temizle" style="'+(S.q?"":"display:none")+'">×</button></div><button class="k" id="spb" style="flex:none;white-space:nowrap">'+(S.spO?"Kapat":"+ Ürün ekle")+'</button></div>'+(S.spO?'<div class="edb" style="margin-top:10px"><b>Yeni ürün (kaydedince sepete eklenir)</b>'+pForm()+lists()+"</div>":"")+'<div id="qres">'+saleRes()+"</div></div>";
   h+='<div class="box"><h3>Sepet</h3>'+(S.cart.length?S.cart.map(function(l,i){return'<div class="row">'+thumb(l)+'<div class="n">'+esc(l.ad)+'</div><input class="cl" type="number" min="0" step="any" data-q="'+i+'" value="'+l.qty+'"><input class="pr" type="number" min="0" step="any" data-pr="'+i+'" value="'+l.price+'"><span class="p" id="lt'+i+'">'+m(l.qty*l.price)+'</span><button class="g" data-del="'+i+'">×</button></div>'}).join(""):'<span class="mut">Sepet boş. Yukarıdan ürün arayıp ekleyin.</span>')+"</div>";
-  h+='<div class="box"><div class="g2">'+custPick()+
+  h+='<div class="box"><label style="display:flex;gap:8px;align-items:center;margin-bottom:10px;cursor:pointer"><input type="checkbox" id="fsw" style="width:auto"'+(S.fsO?" checked":"")+'><b>Faturalı satış</b><span class="mut">e-Fatura / e-Arşiv, satışla birlikte kesilir</span></label><div class="g2">'+(S.fsO?fsFrm():custPick())+
    '<div><span class="mut">Kaynak</span><select id="src">'+["Dükkan","WhatsApp/Site"].map(function(o){return"<option"+(S.src===o?" selected":"")+">"+o+"</option>"}).join("")+'</select></div></div>'+payBlock()+'<br><div class="g2"><div><span class="mut">Satış tarihi</span><input id="sd" type="date" max="'+today()+'" value="'+esc(S.sd||today())+'"></div><div><span class="mut">Not</span><input id="nt" placeholder="İsteğe bağlı" value="'+esc(S.nt)+'"></div></div>'+((S.sd&&S.sd!==today())?'<span class="mut" style="color:#b26a00">Geriye dönük kayıt: '+esc(S.sd)+'</span>':'')+
    '<div class="tot"><div class="ts"><span>Ara toplam (KDV hariç)</span><b id="t1">'+m(c.a)+'</b></div><div class="ts"><span>KDV</span><b id="t2">'+m(c.k)+'</b></div>'+
-   '<div class="gt"><span>Genel toplam</span><b id="tt">'+m(c.g)+'</b></div><button id="save"'+(S.cart.length?"":" disabled")+'>Satışı kaydet</button></div></div>';
+   '<div class="gt"><span>Genel toplam</span><b id="tt">'+m(c.g)+'</b></div><button id="save"'+(S.cart.length?"":" disabled")+'>'+(S.fsO?"Satışı kaydet ve fatura kes":"Satışı kaydet")+'</button></div></div>';
   return h;
 }
 function custList(){
@@ -411,6 +411,60 @@ function efModal(html,onOk,okTx){var w=document.createElement("div");w.style.css
   w.querySelector("[data-mo]").onclick=function(){var v={};w.querySelectorAll("[data-k]").forEach(function(i){v[i.dataset.k]=i.value.trim()});var e=onOk(v);if(e){toast(e,1);return}w.remove()};
   w.addEventListener("keydown",function(e){if(e.key==="Escape")w.remove();else if(e.key==="Enter"&&e.target.tagName==="INPUT")w.querySelector("[data-mo]").click()});
   var f=w.querySelector("[data-k]");if(f)f.focus()}
+// ---- Faturalı satış (Satış sekmesi; "Faturalı satış" işaretli değilken ekran eskisi gibi) ----
+// VKN/TCKN yazılınca GİB (QNB) sorgusu: mükellefse e-Fatura; değilse "… Aktif Değildir." ve kutu boşalır; aynı numara ikinci kez yazılırsa e-Arşiv.
+function fsTarih(){return today().split("-").reverse().join("/")}
+function fsI(k,ph){return'<input data-fs="'+k+'" placeholder="'+ph+'" value="'+esc((S.fs||{})[k]||"")+'" autocomplete="off">'}
+function fsSt(){var f=S.fs||{};
+  if(f.busy)return'<span class="mut">GİB sorgulanıyor…</span>';
+  if(f.err)return'<span style="color:#b00020">'+esc(f.err)+"</span>";
+  if(f.tur==="EFATURA")return'<span style="color:#1b5e20">✓ e-Fatura mükellefi'+(f.gunvan?" · "+esc(f.gunvan):"")+" · e-Fatura kesilecek</span>";
+  if(f.tur==="EARSIV")return'<span style="color:#1565c0">e-Arşiv faturası kesilecek</span>';
+  if(f.red)return'<span style="color:#b00020">'+esc(f.redMsg)+'</span><br><span class="mut">e-Arşiv için aynı numarayı tekrar yazın.</span>';
+  return'<span class="mut">Numara yazılınca GİB\'den kontrol edilir.</span>'}
+function fsFrm(){var f=S.fs||(S.fs={}),k=String(f.vkn||f.red||"").length===11;
+  return'<div style="grid-column:1/-1"><span class="mut">Fatura müşterisi</span>'+
+    '<div class="g2"><input data-fs="vkn" id="fs_vkn" inputmode="numeric" maxlength="11" placeholder="VKN (10 hane) / TCKN (11 hane) *" value="'+esc(f.vkn||"")+'" autocomplete="off"><div id="fs_st" style="align-self:center;font-size:13px">'+fsSt()+"</div></div>"+
+    '<div class="g2" style="margin-top:6px">'+(k?fsI("ad","Ad *")+fsI("soyad","Soyad *"):'<div style="grid-column:1/-1">'+fsI("unvan","Ünvan *")+"</div>")+
+    fsI("vd","Vergi dairesi"+(k?"":" *"))+fsI("tel","Telefon")+fsI("il","İl *")+fsI("ilce","İlçe *")+fsI("mah","Mahalle *")+fsI("cad","Cadde / Sokak, No *")+"</div>"+
+    '<div class="mut" style="margin-top:4px">'+(f.cariNo?"Kayıtlı cari: <b>"+esc(f.cariAd)+"</b>. Bilgiler cariden geldi; değiştirirseniz cariye kaydedilir.":"Yeni müşteri: satışla birlikte cari olarak kaydedilir.")+"</div></div>"}
+function fsUpd(){var e=$("fs_st");if(e)e.innerHTML=fsSt()}
+function fsFill(f,r){var c=r.cari;if(!c)return;f.cariNo=c.no;f.cariAd=c.ad;
+  ["vd","il","ilce","mah","cad","tel"].forEach(function(k){if(!f[k]&&c[k])f[k]=c[k]});
+  var nm=String(c.fad||c.ad||"").trim(),v=r.vkn||"";
+  if(v.length===11){if(!f.ad&&!f.soyad){var p=nm.split(/\s+/);f.soyad=p.length>1?p.pop():"";f.ad=p.join(" ")}}else if(!f.unvan)f.unvan=nm}
+function fsQ(v,cariNo){var f=S.fs,C=S.fsC||(S.fsC={});f.busy=true;f.err="";f.tur="";fsUpd();
+  var p=v&&C[v]?Promise.resolve(C[v]):api("efSorgu",cariNo?{cariNo:cariNo}:{vkn:v}).then(function(r){if(r.vkn&&!r.hata)C[r.vkn]=r;return r});
+  p.then(function(r){if(S.fs!==f)return;f.busy=false;v=r.vkn||v;fsFill(f,r);
+    if(!v){render();return}
+    if(r.hata){f.vkn=v;f.err="GİB sorgusu yapılamadı: "+r.hata;render();return}
+    if(r.aktif){f.vkn=v;f.chk=v;f.tur="EFATURA";f.gunvan=r.unvan;f.red="";if(v.length===10&&!f.unvan)f.unvan=r.unvan;render();return}
+    if(f.red===v){f.vkn=v;f.chk=v;f.tur="EARSIV";f.red="";render();return}
+    f.red=v;f.redMsg=v+" "+(v.length===11?"TCKN":"VKN")+"'si Fatura Tarihinde ("+fsTarih()+") Aktif Değildir.";f.vkn="";f.chk="";render();var i=$("fs_vkn");if(i)i.focus()})
+  .catch(function(e){if(S.fs!==f)return;f.busy=false;f.err=e.message;fsUpd()})}
+function fsSave(pl){var f=S.fs||{},v=f.vkn||"",k=v.length===11,t=function(x){return String(f[x]||"").trim()};
+  if(!/^\d{10,11}$/.test(v))return toast("VKN / TCKN girin",1);
+  if(f.busy)return toast("GİB sorgusu sürüyor, bir saniye",1);
+  if(!f.tur)return toast(f.red?"e-Arşiv için aynı numarayı tekrar yazın":"Numara GİB'de kontrol edilmedi",1);
+  if(pl.some(function(q){return!(q.kdv>0)}))return toast("Faturalı satışta ödeme satırlarında KDV işaretli olmalı",1);
+  var ad=k?(t("ad")+" "+t("soyad")).trim():t("unvan");
+  if(k?!(t("ad")&&t("soyad")):!ad)return toast(k?"Ad ve soyad gerekli":"Ünvan gerekli",1);
+  if(!k&&!t("vd"))return toast("Vergi dairesi gerekli",1);
+  if(!(t("il")&&t("ilce")&&t("mah")&&t("cad")))return toast("İl, ilçe, mahalle ve cadde/sokak gerekli",1);
+  var bilgi={vkn:v,vd:t("vd"),il:t("il"),ilce:t("ilce"),mah:t("mah"),cad:t("cad"),fad:ad};
+  var pay={customerNo:"",payment:pl[0].method,payments:pl,source:$("src").value,note:$("nt").value,date:S.sd||today(),items:S.cart.map(function(l){return{id:l.id,qty:l.qty,price:l.price}}),
+    cid:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
+  var p=act(function(){return api("efCariKaydet",{cariNo:f.cariNo||"",ad:ad,tel:t("tel"),bilgi:bilgi}).then(function(c){pay.customerNo=String(c.no);return api("sale",pay)})},"Satış kaydedildi");
+  if(p)p.then(function(r){if(!r||!r.no)return;S.cart=[];S.q="";S.sc="";S.csq="";S.nt="";S.sd="";S.fs={};S.pays=[{m:S.pays[0].m,a:"",k:true}];
+    return fresh().then(function(){efStep({kaynak:"panel",no:r.no})})})}
+$("view").addEventListener("change",function(e){if(e.target.id!=="fsw")return;S.fsO=e.target.checked;
+  if(S.fsO){S.pays.forEach(function(q){q.k=true});if(!(Number(S.kr)>0))S.kr=20;S.fs={};var cn=S.sc;render();if(cn)fsQ("",cn);return}
+  render()});
+$("view").addEventListener("input",function(e){var t=e.target,k=t.dataset&&t.dataset.fs;if(!k)return;var f=S.fs||(S.fs={});
+  if(k!=="vkn"){f[k]=t.value;return}
+  var v=t.value.replace(/\D/g,"").slice(0,11);if(t.value!==v)t.value=v;f.vkn=v;
+  if(v!==f.chk){f.tur="";f.err="";fsUpd()}
+  clearTimeout(S.fsT);if((v.length===10||v.length===11)&&v!==f.chk)S.fsT=setTimeout(function(){if(f.vkn===v&&S.fs===f){f.chk=v;fsQ(v)}},v.length===11?150:900)});
 $("view").addEventListener("click",function(e){var el=e.target.closest("[data-ef],[data-efd],#eftest,#efset,#efr,#efsave,#efmore");if(!el)return;var d=el.dataset;
   if(d.ef){var i=d.ef.indexOf(":");efGo(d.ef.slice(0,i),d.ef.slice(i+1))}
   else if(d.efd)act(function(){return api("efDurum",{ettn:d.efd}).then(function(r){toast(r.durum);return loadEF()})});
@@ -737,6 +791,7 @@ $("view").addEventListener("click",function(e){
     var pl=S.pays.map(function(q){return{method:q.m,amount:multi?(Number(q.a)||0):c1.a,kdv:q.k?rt:0}}).filter(function(q){return q.amount>0});
     pl.forEach(function(q){sm+=q.amount});
     if(!pl.length||Math.abs(sm-c1.a)>0.01)return toast("Ödeme payları ara toplama (KDV hariç) eşit olmalı. Kalan: "+m(c1.a-sm),1);
+    if(S.fsO){fsSave(pl);return}
     if(pl.some(function(q){return q.method==="Veresiye"})&&!S.sc)return toast("Açık hesap için cari seçin",1);
     var cartCopy=S.cart.map(function(l){return Object.assign({},l)});
     pqAdd({customerNo:S.sc,payment:pl[0].method,payments:pl,source:$("src").value,note:$("nt").value,date:S.sd||today(),items:S.cart.map(function(l){return{id:l.id,qty:l.qty,price:l.price}})},cartCopy);
