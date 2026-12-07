@@ -381,36 +381,84 @@ function vEF(){
       f("efeurl","e-Fatura servis adresi (testte boş)",a.efUrl)+f("efaurl","e-Arşiv servis adresi (testte boş)",a.eaUrl)+
       '<div class="qbt"><button id="efsave">Kaydet</button></div></div>'}
   return h+"</div>"}
-function efGo(k,no){var a=(S.EF&&S.EF.ayar)||{},tv="",d={kaynak:k,no:no};
-  if(a.mode==="test"){tv=prompt("TEST modu: QNB test ortamına gider, gerçek fatura olmaz.\nAlıcıyı test listesindeki bir mükellefin VKN'siyle değiştirmek için yazın. Boş bırakırsanız kayıttaki alıcı kullanılır.","");if(tv===null)return;tv=tv.trim();if(tv)d.aliciVkn=tv}
-  efStep(d)}
-// Sunucu sırası: {eksik} -> cari bilgi formu (kaydedilir) · {onayGerek} -> özet + e-Arşiv'de başlık / ad-soyad · sonra kesildi.
+// İl / ilçe listesi (sitenin ödeme sayfasıyla aynı veri). Aranabilir açılır liste = <input list> + <datalist>.
+var ILILCE={"Adana":["Aladağ","Ceyhan","Feke","Karaisalı","Karataş","Kozan","Pozantı","Saimbeyli","Sarıçam","Seyhan","Tufanbeyli","Yumurtalık","Yüreğir","Çukurova","İmamoğlu"],"Adıyaman":["Besni","Gerger","Gölbaşı","Kahta","Merkez","Samsat","Sincik","Tut","Çelikhan"],"Afyonkarahisar":["Bayat","Başmakçı","Bolvadin","Dazkırı","Dinar","Emirdağ","Evciler","Hocalar","Kızılören","Merkez","Sandıklı","Sinanpaşa","Sultandağı","Çay","Çobanlar","İhsaniye","İscehisar","Şuhut"],"Ağrı":["Diyadin","Doğubayazıt","Eleşkirt","Hamur","Merkez","Patnos","Taşlıçay","Tutak"],"Amasya":["Göynücek","Gümüşhacıköy","Hamamözü","Merkez","Merzifon","Suluova","Taşova"],"Ankara":["Akyurt","Altındağ","Ayaş","Bala","Beypazarı","Elmadağ","Etimesgut","Evren","Gölbaşı","Güdül","Haymana","Kahramankazan","Kalecik","Keçiören","Kızılcahamam","Mamak","Nallıhan","Polatlı","Pursaklar","Sincan","Yenimahalle","Çamlıdere","Çankaya","Çubuk","Şereflikoçhisar"],"Antalya":["Akseki","Aksu","Alanya","Demre","Döşemealtı","Elmalı","Finike","Gazipaşa","Gündoğmuş","Kaş","Kemer","Kepez","Konyaaltı","Korkuteli","Kumluca","Manavgat","Muratpaşa","Serik","İbradı"],"Artvin":["Ardanuç","Arhavi","Borçka","Hopa","Kemalpaşa","Merkez","Murgul","Yusufeli","Şavşat"],"Aydın":["Bozdoğan","Buharkent","Didim","Efeler","Germencik","Karacasu","Karpuzlu","Koçarlı","Kuyucak","Kuşadası","Köşk","Nazilli","Sultanhisar","Söke","Yenipazar","Çine","İncirliova"],"Balıkesir":["Altıeylül","Ayvalık","Balya","Bandırma","Bigadiç","Burhaniye","Dursunbey","Edremit","Erdek","Gömeç","Gönen","Havran","Karesi","Kepsut","Manyas","Marmara","Savaştepe","Susurluk","Sındırgı","İvrindi"],"Bilecik":["Bozüyük","Gölpazarı","Merkez","Osmaneli","Pazaryeri","Söğüt","Yenipazar","İnhisar"],"Bingöl":["Adaklı","Genç","Karlıova","Kiğı","Merkez","Solhan","Yayladere","Yedisu"],"Bitlis":["Adilcevaz","Ahlat","Güroymak","Hizan","Merkez","Mutki","Tatvan"],"Bolu":["Dörtdivan","Gerede","Göynük","Kıbrıscık","Mengen","Merkez","Mudurnu","Seben","Yeniçağa"],"Burdur":["Altınyayla","Ağlasun","Bucak","Gölhisar","Karamanlı","Kemer","Merkez","Tefenni","Yeşilova","Çavdır","Çeltikçi"],"Bursa":["Büyükorhan","Gemlik","Gürsu","Harmancık","Karacabey","Keles","Kestel","Mudanya","Mustafakemalpaşa","Nilüfer","Orhaneli","Orhangazi","Osmangazi","Yenişehir","Yıldırım","İnegöl","İznik"],"Çanakkale":["Ayvacık","Bayramiç","Biga","Bozcaada","Eceabat","Ezine","Gelibolu","Gökçeada","Lapseki","Merkez","Yenice","Çan"],"Çankırı":["Atkaracalar","Bayramören","Eldivan","Ilgaz","Korgun","Kurşunlu","Kızılırmak","Merkez","Orta","Yapraklı","Çerkeş","Şabanözü"],"Çorum":["Alaca","Bayat","Boğazkale","Dodurga","Kargı","Laçin","Mecitözü","Merkez","Ortaköy","Osmancık","Oğuzlar","Sungurlu","Uğurludağ","İskilip"],"Denizli":["Acıpayam","Babadağ","Baklan","Bekilli","Beyağaç","Bozkurt","Buldan","Güney","Honaz","Kale","Merkezefendi","Pamukkale","Sarayköy","Serinhisar","Tavas","Çal","Çameli","Çardak","Çivril"],"Diyarbakır":["Bağlar","Bismil","Dicle","Ergani","Eğil","Hani","Hazro","Kayapınar","Kocaköy","Kulp","Lice","Silvan","Sur","Yenişehir","Çermik","Çüngüş","Çınar"],"Edirne":["Enez","Havsa","Keşan","Lalapaşa","Meriç","Merkez","Süloğlu","Uzunköprü","İpsala"],"Elazığ":["Alacakaya","Arıcak","Ağın","Baskil","Karakoçan","Keban","Kovancılar","Maden","Merkez","Palu","Sivrice"],"Erzincan":["Kemah","Kemaliye","Merkez","Otlukbeli","Refahiye","Tercan","Çayırlı","Üzümlü","İliç"],"Erzurum":["Aziziye","Aşkale","Horasan","Hınıs","Karayazı","Karaçoban","Köprüköy","Narman","Oltu","Olur","Palandöken","Pasinler","Pazaryolu","Tekman","Tortum","Uzundere","Yakutiye","Çat","İspir","Şenkaya"],"Eskişehir":["Alpu","Beylikova","Günyüzü","Han","Mahmudiye","Mihalgazi","Mihalıççık","Odunpazarı","Sarıcakaya","Seyitgazi","Sivrihisar","Tepebaşı","Çifteler","İnönü"],"Gaziantep":["Araban","Karkamış","Nizip","Nurdağı","Oğuzeli","Yavuzeli","İslahiye","Şahinbey","Şehitkamil"],"Giresun":["Alucra","Bulancak","Dereli","Doğankent","Espiye","Eynesil","Görele","Güce","Keşap","Merkez","Piraziz","Tirebolu","Yağlıdere","Çamoluk","Çanakçı","Şebinkarahisar"],"Gümüşhane":["Kelkit","Köse","Kürtün","Merkez","Torul","Şiran"],"Hakkari":["Derecik","Merkez","Yüksekova","Çukurca","Şemdinli"],"Hatay":["Altınözü","Antakya","Arsuz","Belen","Defne","Dörtyol","Erzin","Hassa","Kumlu","Kırıkhan","Payas","Reyhanlı","Samandağ","Yayladağı","İskenderun"],"Isparta":["Aksu","Atabey","Eğirdir","Gelendost","Gönen","Keçiborlu","Merkez","Senirkent","Sütçüler","Uluborlu","Yalvaç","Yenişarbademli","Şarkikaraağaç"],"Mersin":["Akdeniz","Anamur","Aydıncık","Bozyazı","Erdemli","Gülnar","Mezitli","Mut","Silifke","Tarsus","Toroslar","Yenişehir","Çamlıyayla"],"İstanbul":["Adalar","Arnavutköy","Ataşehir","Avcılar","Bahçelievler","Bakırköy","Bayrampaşa","Bağcılar","Başakşehir","Beykoz","Beylikdüzü","Beyoğlu","Beşiktaş","Büyükçekmece","Esenler","Esenyurt","Eyüpsultan","Fatih","Gaziosmanpaşa","Güngören","Kadıköy","Kartal","Kağıthane","Küçükçekmece","Maltepe","Pendik","Sancaktepe","Sarıyer","Silivri","Sultanbeyli","Sultangazi","Tuzla","Zeytinburnu","Çatalca","Çekmeköy","Ümraniye","Üsküdar","Şile","Şişli"],"İzmir":["Aliağa","Balçova","Bayraklı","Bayındır","Bergama","Beydağ","Bornova","Buca","Dikili","Foça","Gaziemir","Güzelbahçe","Karabağlar","Karaburun","Karşıyaka","Kemalpaşa","Kiraz","Konak","Kınık","Menderes","Menemen","Narlıdere","Seferihisar","Selçuk","Tire","Torbalı","Urla","Çeşme","Çiğli","Ödemiş"],"Kars":["Akyaka","Arpaçay","Digor","Kağızman","Merkez","Sarıkamış","Selim","Susuz"],"Kastamonu":["Abana","Araç","Azdavay","Ağlı","Bozkurt","Cide","Daday","Devrekani","Doğanyurt","Hanönü","Küre","Merkez","Pınarbaşı","Seydiler","Taşköprü","Tosya","Çatalzeytin","İhsangazi","İnebolu","Şenpazar"],"Kayseri":["Akkışla","Bünyan","Develi","Felahiye","Hacılar","Kocasinan","Melikgazi","Pınarbaşı","Sarıoğlan","Sarız","Talas","Tomarza","Yahyalı","Yeşilhisar","Özvatan","İncesu"],"Kırklareli":["Babaeski","Demirköy","Kofçaz","Lüleburgaz","Merkez","Pehlivanköy","Pınarhisar","Vize"],"Kırşehir":["Akpınar","Akçakent","Boztepe","Kaman","Merkez","Mucur","Çiçekdağı"],"Kocaeli":["Başiskele","Darıca","Derince","Dilovası","Gebze","Gölcük","Kandıra","Karamürsel","Kartepe","Körfez","Çayırova","İzmit"],"Konya":["Ahırlı","Akören","Akşehir","Altınekin","Beyşehir","Bozkır","Cihanbeyli","Derbent","Derebucak","Doğanhisar","Emirgazi","Ereğli","Güneysınır","Hadim","Halkapınar","Hüyük","Ilgın","Kadınhanı","Karapınar","Karatay","Kulu","Meram","Sarayönü","Selçuklu","Seydişehir","Taşkent","Tuzlukçu","Yalıhüyük","Yunak","Çeltik","Çumra"],"Kütahya":["Altıntaş","Aslanapa","Domaniç","Dumlupınar","Emet","Gediz","Hisarcık","Merkez","Pazarlar","Simav","Tavşanlı","Çavdarhisar","Şaphane"],"Malatya":["Akçadağ","Arapgir","Arguvan","Battalgazi","Darende","Doğanyol","Doğanşehir","Hekimhan","Kale","Kuluncak","Pütürge","Yazıhan","Yeşilyurt"],"Manisa":["Ahmetli","Akhisar","Alaşehir","Demirci","Gölmarmara","Gördes","Kula","Köprübaşı","Kırkağaç","Salihli","Saruhanlı","Sarıgöl","Selendi","Soma","Turgutlu","Yunusemre","Şehzadeler"],"Kahramanmaraş":["Afşin","Andırın","Dulkadiroğlu","Ekinözü","Elbistan","Göksun","Nurhak","Onikişubat","Pazarcık","Türkoğlu","Çağlayancerit"],"Mardin":["Artuklu","Dargeçit","Derik","Kızıltepe","Mazıdağı","Midyat","Nusaybin","Savur","Yeşilli","Ömerli"],"Muğla":["Bodrum","Dalaman","Datça","Fethiye","Kavaklıdere","Köyceğiz","Marmaris","Menteşe","Milas","Ortaca","Seydikemer","Ula","Yatağan"],"Muş":["Bulanık","Hasköy","Korkut","Malazgirt","Merkez","Varto"],"Nevşehir":["Acıgöl","Avanos","Derinkuyu","Gülşehir","Hacıbektaş","Kozaklı","Merkez","Ürgüp"],"Niğde":["Altunhisar","Bor","Merkez","Ulukışla","Çamardı","Çiftlik"],"Ordu":["Akkuş","Altınordu","Aybastı","Fatsa","Gölköy","Gülyalı","Gürgentepe","Kabadüz","Kabataş","Korgan","Kumru","Mesudiye","Perşembe","Ulubey","Çamaş","Çatalpınar","Çaybaşı","Ünye","İkizce"],"Rize":["Ardeşen","Derepazarı","Fındıklı","Güneysu","Hemşin","Kalkandere","Merkez","Pazar","Çamlıhemşin","Çayeli","İkizdere","İyidere"],"Sakarya":["Adapazarı","Akyazı","Arifiye","Erenler","Ferizli","Geyve","Hendek","Karapürçek","Karasu","Kaynarca","Kocaali","Pamukova","Sapanca","Serdivan","Söğütlü","Taraklı"],"Samsun":["19 Mayıs","Alaçam","Asarcık","Atakum","Ayvacık","Bafra","Canik","Havza","Kavak","Ladik","Salıpazarı","Tekkeköy","Terme","Vezirköprü","Yakakent","Çarşamba","İlkadım"],"Siirt":["Baykan","Eruh","Kurtalan","Merkez","Pervari","Tillo","Şirvan"],"Sinop":["Ayancık","Boyabat","Dikmen","Durağan","Erfelek","Gerze","Merkez","Saraydüzü","Türkeli"],"Sivas":["Akıncılar","Altınyayla","Divriği","Doğanşar","Gemerek","Gölova","Gürün","Hafik","Kangal","Koyulhisar","Merkez","Suşehri","Ulaş","Yıldızeli","Zara","İmranlı","Şarkışla"],"Tekirdağ":["Ergene","Hayrabolu","Kapaklı","Malkara","Marmaraereğlisi","Muratlı","Saray","Süleymanpaşa","Çerkezköy","Çorlu","Şarköy"],"Tokat":["Almus","Artova","Başçiftlik","Erbaa","Merkez","Niksar","Pazar","Reşadiye","Sulusaray","Turhal","Yeşilyurt","Zile"],"Trabzon":["Akçaabat","Araklı","Arsin","Beşikdüzü","Dernekpazarı","Düzköy","Hayrat","Köprübaşı","Maçka","Of","Ortahisar","Sürmene","Tonya","Vakfıkebir","Yomra","Çarşıbaşı","Çaykara","Şalpazarı"],"Tunceli":["Hozat","Mazgirt","Merkez","Nazımiye","Ovacık","Pertek","Pülümür","Çemişgezek"],"Şanlıurfa":["Akçakale","Birecik","Bozova","Ceylanpınar","Eyyübiye","Halfeti","Haliliye","Harran","Hilvan","Karaköprü","Siverek","Suruç","Viranşehir"],"Uşak":["Banaz","Eşme","Karahallı","Merkez","Sivaslı","Ulubey"],"Van":["Bahçesaray","Başkale","Edremit","Erciş","Gevaş","Gürpınar","Muradiye","Saray","Tuşba","Çaldıran","Çatak","Özalp","İpekyolu"],"Yozgat":["Akdağmadeni","Aydıncık","Boğazlıyan","Kadışehri","Merkez","Saraykent","Sarıkaya","Sorgun","Yenifakılı","Yerköy","Çandır","Çayıralan","Çekerek","Şefaatli"],"Zonguldak":["Alaplı","Devrek","Ereğli","Gökçebey","Kilimli","Kozlu","Merkez","Çaycuma"],"Aksaray":["Ağaçören","Eskil","Gülağaç","Güzelyurt","Merkez","Ortaköy","Sarıyahşi","Sultanhanı"],"Bayburt":["Aydıntepe","Demirözü","Merkez"],"Karaman":["Ayrancı","Başyayla","Ermenek","Kazımkarabekir","Merkez","Sarıveliler"],"Kırıkkale":["Bahşili","Balışeyh","Delice","Karakeçili","Keskin","Merkez","Sulakyurt","Yahşihan","Çelebi"],"Batman":["Beşiri","Gercüş","Hasankeyf","Kozluk","Merkez","Sason"],"Şırnak":["Beytüşşebap","Cizre","Güçlükonak","Merkez","Silopi","Uludere","İdil"],"Bartın":["Amasra","Kurucaşile","Merkez","Ulus"],"Ardahan":["Damal","Göle","Hanak","Merkez","Posof","Çıldır"],"Iğdır":["Aralık","Karakoyunlu","Merkez","Tuzluca"],"Yalova":["Altınova","Armutlu","Merkez","Termal","Çiftlikköy","Çınarcık"],"Karabük":["Eflani","Eskipazar","Merkez","Ovacık","Safranbolu","Yenice"],"Kilis":["Elbeyli","Merkez","Musabeyli","Polateli"],"Osmaniye":["Bahçe","Düziçi","Hasanbeyli","Kadirli","Merkez","Sumbas","Toprakkale"],"Düzce":["Akçakoca","Cumayeri","Gölyaka","Gümüşova","Kaynaşlı","Merkez","Yığılca","Çilimli"]};
+function trU(s){return String(s||"").toLocaleUpperCase("tr").replace(/\s+/g," ").trim()}
+function trC(a,b){return a.localeCompare(b,"tr")}
+function ilBul(s){var u=trU(s);if(!u)return"";var k=Object.keys(ILILCE);for(var i=0;i<k.length;i++)if(trU(k[i])===u)return k[i];return String(s).trim()}
+function ilceBul(il,s){var u=trU(s),L=ILILCE[il]||[];if(!u)return"";for(var i=0;i<L.length;i++)if(trU(L[i])===u)return L[i];return String(s).trim()}
+function dlOps(L){return L.slice().sort(trC).map(function(x){return'<option value="'+esc(x)+'">'}).join("")}
+// Ortak adres bloğu: at = "data-k" (özet) ya da "data-fs" (faturalı satış), id = alan id öneki.
+function adrBlok(at,id,f){var il=ilBul(f.il),fi=function(k,lb,x){return'<label class="mut" style="display:block">'+lb+'<input '+at+'="'+k+'" id="'+id+k+'" '+(x||"")+' value="'+esc(k==="il"?il:k==="ilce"?ilceBul(il,f.ilce):f[k]||"")+'" autocomplete="off"></label>'};
+  return'<div class="g2" style="margin-top:6px">'+fi("il","İl *",'list="'+id+'dil" data-ilx="'+id+'" placeholder="Yazıp seçin"')+fi("ilce","İlçe *",'list="'+id+'dilce" placeholder="Önce il"')+
+    fi("mah","Mahalle *")+fi("cad","Cadde / Sokak / Bulvar *")+fi("apt","Apt / Site adı")+fi("bina","Bina no")+fi("kapi","Kapı no")+fi("vd","Vergi dairesi")+"</div>"+
+    '<datalist id="'+id+'dil">'+dlOps(Object.keys(ILILCE))+'</datalist><datalist id="'+id+'dilce">'+dlOps(ILILCE[il]||[])+"</datalist>"}
+document.addEventListener("input",function(e){var t=e.target,id=t.dataset&&t.dataset.ilx;if(!id)return;var d=$(id+"dilce");if(d)d.innerHTML=dlOps(ILILCE[ilBul(t.value)]||[])});
+// Adres doğrulama (özet + faturalı satış): il ve ilçe listeden olmalı. Hata metni ya da "" döner; değerleri düzeltir.
+function adrKontrol(v){v.il=ilBul(v.il);v.ilce=ilceBul(v.il,v.ilce);
+  if(!(v.il&&v.ilce&&v.mah&&v.cad))return"İl, ilçe, mahalle ve cadde/sokak gerekli";
+  if(!ILILCE[v.il])return'"'+v.il+'" il listesinde yok; listeden seçin';
+  if(ILILCE[v.il].indexOf(v.ilce)<0)return'"'+v.ilce+'" '+v.il+" ilçeleri arasında yok; listeden seçin";return""}
+function adSoyad(s){var p=String(s||"").trim().split(/\s+/).filter(String);return{soyad:p.length>1?p.pop():"",ad:p.join(" ")}}
+function efGo(k,no){efStep({kaynak:k,no:no})}
+// Sunucu: {onayGerek, form, sorgu} -> düzenlenebilir özet; onaylanınca alici ile kesilir (cariye kaydedilir).
 function efStep(d){var p=act(function(){return api("efKes",d)});if(p)p.then(function(r){if(r)efNext(d,r)})}
-function efNext(d,r){
-  if(r.eksik){var b=r.bilgi||{},E={},F=[["vkn","VKN (10 hane) / TCKN (11 hane)"],["vd","Vergi dairesi"],["il","İl"],["ilce","İlçe"],["mah","Mahalle"],["cad","Cadde / Sokak, No"]];r.eksik.forEach(function(k){E[k]=1});
-    efModal("<h3>Fatura bilgileri eksik · "+esc(r.cari)+'</h3><div class="mut" style="margin-bottom:4px">Eksik olanlar işaretli. Yazdıklarınız cari kartına kaydedilir, bir dahaki faturada sorulmaz.</div>'+
-      F.map(function(f){return efIn(f[0],f[1]+(E[f[0]]?' <b style="color:#c62828">*</b>':""),b[f[0]],f[0]==="vkn"?'inputmode="numeric"':"")}).join(""),
-      function(v){v.vkn=v.vkn.replace(/\s/g,"");if(!/^\d{10,11}$/.test(v.vkn))return"VKN 10, TCKN 11 haneli olmalı";if(v.vkn.length===10&&!v.vd)return"Vergi dairesini yazın";
-        if(!v.il||!v.ilce||!v.mah||!v.cad)return"İl, ilçe, mahalle ve cadde/sokak gerekli";d.bilgi=v;efStep(d);delete d.bilgi});return}
-  if(r.onayGerek){var L=r.satirlar||[],ea=r.tur==="e-Arşiv";
-    var h="<h3>"+(r.test?'<span style="background:#fde68a;border-radius:6px;padding:1px 6px;font-size:12px">TEST</span> ':"")+esc(r.tur)+" fatura · "+esc(d.no)+"</h3>"+
-      (r.uyari?'<div class="wow" style="margin-bottom:6px">⚠ '+esc(r.uyari)+"</div>":"")+
-      '<div class="wod"><b>Alıcı:</b> '+esc(r.alici)+" ("+esc(r.vkn)+")"+(r.adres?"<br><b>Adres:</b> "+esc(r.adres):"")+"</div>"+
-      (ea?(r.kisi?efIn("ad","Ad <b style=\"color:#c62828\">*</b>",r.ad)+efIn("soyad","Soyad <b style=\"color:#c62828\">*</b>",r.soyad):efIn("baslik","Fatura başlığı (ünvan) <b style=\"color:#c62828\">*</b>",r.baslik)):"")+
-      '<div style="margin-top:8px">'+L.map(function(l){return'<div class="wot"><span>'+esc(l.q)+" x "+esc(l.ad)+"</span><span>"+m(l.tutar)+"</span></div>"}).join("")+
-      '<div class="wot"><span>KDV</span><span>'+m(r.kdv)+'</span></div><div class="wot b"><span>Toplam (KDV dahil)</span><span>'+m(r.toplam)+"</span></div></div>"+
-      '<div class="wow" style="margin-top:8px">'+esc(r.mesaj)+"</div>";
-    efModal(h,function(v){if(ea){if(r.kisi&&(!v.ad||!v.soyad))return"Ad ve soyad gerekli";if(!r.kisi&&!v.baslik)return"Fatura başlığını yazın"}
-      var o=Object.assign({},d,{onay:true});if(ea){if(r.kisi){o.ad=v.ad;o.soyad=v.soyad}else o.baslik=v.baslik}
-      var p=act(function(){return api("efKes",o).then(function(x){toast(x.tur+" · "+x.durum+(x.faturaNo?" · "+x.faturaNo:""));return loadEF()},function(e){loadEF();throw e})});if(p)return},"Onayla ve kes");return}
-  toast(r.tur+" · "+r.durum+(r.faturaNo?" · "+r.faturaNo:""));loadEF()}
-function efIn(k,lb,v,x){return'<label class="mut" style="display:block;margin-top:6px">'+lb+'<input data-k="'+k+'" '+(x||"")+' value="'+esc(v||"")+'" autocomplete="off"></label>'}
-function efModal(html,onOk,okTx){var w=document.createElement("div");w.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px";
-  w.innerHTML='<div class="box" style="max-width:520px;width:100%;max-height:90vh;overflow:auto;margin:0">'+html+'<div class="qbt"><button class="g" data-mc>Vazgeç</button><button data-mo>'+(okTx||"Devam")+"</button></div></div>";
+function efNext(d,r){if(r.onayGerek)return efOzet(d,r);toast(r.tur+" · "+r.durum+(r.faturaNo?" · "+r.faturaNo:""));loadEF()}
+function efOzet(d,r){var f=r.form||{},L=r.satirlar||[],cari=r.cari,st={},w;
+  var fi=function(k,lb,x){return'<label class="mut" style="display:block">'+lb+'<input data-k="'+k+'" id="efo_'+k+'" '+(x||"")+' value="'+esc(f[k]||"")+'" autocomplete="off"></label>'};
+  var h='<h3 id="efo_ti"></h3><div id="efo_uy"></div>'+
+    '<div class="g2">'+fi("vkn","VKN (10) / TCKN (11)",'inputmode="numeric" maxlength="11" placeholder="Boşsa Nihai Tüketici"')+'<div id="efo_st" style="align-self:end;font-size:13px;padding-bottom:6px"></div></div>'+
+    fi("baslik","Başlık (ünvan)",'placeholder="GİB kaydından otomatik gelir"')+'<div class="g2">'+fi("ad","İsim")+fi("soyad","Soyisim")+"</div>"+
+    adrBlok("data-k","efo_",f)+
+    '<div class="mut" style="margin-top:4px">'+(r.web?"Web siparişi: bilgiler siparişten geldi, cariye kaydedilmez.":cari?"Cari: <b>"+esc(cari.ad)+"</b>. Bilgiler cariden geldi; değiştirirseniz cariye kaydedilir.":"Bu satış cariye bağlı değil. VKN/TCKN yazarsanız kayıtlı cari bulunur ya da yeni cari açılır; satış kaydı değişmez.")+"</div>"+
+    '<div style="margin-top:8px">'+L.map(function(l){return'<div class="wot"><span>'+esc(l.q)+" x "+esc(l.ad)+"</span><span>"+m(l.tutar)+"</span></div>"}).join("")+
+    '<div class="wot"><span>KDV</span><span>'+m(r.kdv)+'</span></div><div class="wot b"><span>Toplam (KDV dahil)</span><span>'+m(r.toplam)+"</span></div></div>"+
+    '<div class="wow" id="efo_ms" style="margin-top:8px"></div>';
+  var V=function(k){var i=w&&w.querySelector('[data-k="'+k+'"]');return i?i.value.trim():""},
+    P=function(k,v,ust){var i=w.querySelector('[data-k="'+k+'"]');if(!i||!v)return;if(ust||!i.value.trim()){i.value=v;if(k==="il")i.dispatchEvent(new Event("input",{bubbles:true}))}};
+  function upd(){var v=V("vkn"),tc=v.length===11,et=cari&&cari.vkn===v?cari.etk:"",tur,msg,uy="";
+    if(!v){tur="e-Arşiv";msg="VKN/TCKN boş: Nihai Tüketici adına e-Arşiv kesilir."}
+    else if(!/^\d{10,11}$/.test(v)){tur="?";msg="VKN 10, TCKN 11 haneli olmalı."}
+    else if(st.busy){tur="…";msg="GİB sorgulanıyor…"}
+    else if(st.v!==v){tur="…";msg="Numara GİB'de kontrol edilecek."}
+    else if(st.hata){tur="?";msg="GİB sorgusu yapılamadı: "+st.hata}
+    else if(st.aktif){tur="e-Fatura";msg="Alıcı e-Fatura mükellefi"+(st.unvan?" ("+st.unvan+")":"")+"; onaylarsanız fatura doğrudan alıcıya gider."}
+    else{tur="e-Arşiv";msg="GİB'de e-Fatura kaydı yok; onaylarsanız e-Arşiv fatura imzalanıp kesinleşir (portalde ayrıca onay gerekmez)."}
+    if(v&&st.v===v&&!st.busy&&!st.aktif&&!st.hata&&et)uy=r.test?"Bu firma kayıtlarda e-Fatura mükellefi ("+et+"). Test ortamı gerçek firmaları tanımadığı için e-Arşiv'e düşer; canlı modda bu durumda fatura kesilmez.":"Bu firma kayıtlarda e-Fatura mükellefi ("+et+") ama GİB sorgusu bulamadı; onaylarsanız fatura KESİLMEZ.";
+    if(r.test&&cari&&cari.vkn&&v&&v!==cari.vkn)uy+=(uy?" ":"")+"TEST: carinin kayıtlı numarası farklı; bu numara cariye yazılmaz.";
+    $("efo_ti").innerHTML=(r.test?'<span style="background:#fde68a;border-radius:6px;padding:1px 6px;font-size:12px">TEST</span> ':"")+esc(tur)+" fatura · "+esc(d.no);
+    $("efo_st").innerHTML=st.busy?'<span class="mut">GİB sorgulanıyor…</span>':st.v===v&&v?(st.hata?'<span style="color:#b00020">Sorgu hatası</span>':st.aktif?'<span style="color:#1b5e20">✓ e-Fatura mükellefi</span>':'<span style="color:#1565c0">e-Arşiv</span>'):"";
+    $("efo_ms").textContent=msg;$("efo_uy").innerHTML=uy?'<div class="wow" style="margin-bottom:6px">⚠ '+esc(uy)+"</div>":"";
+    ["baslik","ad","soyad"].forEach(function(k){var i=$("efo_"+k);if(i)i.parentNode.firstChild.textContent=k==="baslik"?"Başlık (ünvan)"+(v.length===10?" *":""):(k==="ad"?"İsim":"Soyisim")+(tc?" *":"")})}
+  // Sorgu sonucunu forma işler. ust: kullanıcı numarayı değiştirdi -> GİB unvanı başlık / isim-soyisim üzerine yazılır.
+  function uygula(q,ust){var v=q.vkn||V("vkn");st={v:v,aktif:!!q.aktif,unvan:q.unvan||"",hata:q.hata||""};
+    var c=q.cari&&q.cari.form,g=q.gib||{};
+    if(c&&(!cari||cari.vkn!==v))["baslik","ad","soyad","il","ilce","mah","cad","apt","bina","kapi","vd"].forEach(function(k){P(k,c[k])});
+    var un=q.unvan||g.unvan;
+    if(un){if(v.length===10)P("baslik",un,ust&&!!q.aktif);else{var n=adSoyad(un);P("ad",n.ad,ust&&!!q.aktif);P("soyad",n.soyad,ust&&!!q.aktif)}}
+    if(g.il){P("il",ilBul(g.il));P("ilce",ilceBul(ilBul(V("il")),g.ilce))}["mah","cad","bina","kapi","vd"].forEach(function(k){P(k,g[k])});
+    upd()}
+  w=efModal(h,function(v){v.vkn=v.vkn.replace(/\D/g,"");
+    if(v.vkn){if(!/^\d{10,11}$/.test(v.vkn))return"VKN 10, TCKN 11 haneli olmalı";
+      if(st.v!==v.vkn||st.busy)return"Numara GİB'de kontrol ediliyor, bir saniye";
+      if(v.vkn.length===11&&!(v.ad&&v.soyad))return"TCKN için isim ve soyisim gerekli";
+      if(v.vkn.length===10&&!v.baslik)return"VKN için başlık (ünvan) gerekli";
+      if(v.vkn.length===10&&!v.vd)return"VKN için vergi dairesi gerekli";
+      var e=adrKontrol(v);if(e)return e}
+    var o={kaynak:d.kaynak,no:d.no,onay:true,alici:v};
+    var p=act(function(){return api("efKes",o).then(function(x){w.remove();toast(x.tur+" · "+x.durum+(x.faturaNo?" · "+x.faturaNo:""));return loadEF()},function(e){loadEF();throw e})});
+    if(!p)return"Başka bir işlem sürüyor, bir saniye";return true},"Onayla ve kes",true);
+  var vi=w.querySelector('[data-k="vkn"]'),tm;
+  vi.addEventListener("input",function(){var v=vi.value.replace(/\D/g,"").slice(0,11);if(vi.value!==v)vi.value=v;clearTimeout(tm);upd();
+    if(v.length===10||v.length===11){tm=setTimeout(function(){if(vi.value!==v)return;st={v:v,busy:true};upd();
+      api("efSorgu",{vkn:v}).then(function(q){if(vi.value===v&&document.body.contains(w))uygula(q,true)},function(e){if(vi.value===v){st={v:v,hata:e.message};upd()}})},v.length===11?150:700)}});
+  if(r.sorgu)uygula(r.sorgu,false);else upd()}
+function efModal(html,onOk,okTx,noEnter){var w=document.createElement("div");w.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px";
+  w.innerHTML='<div class="box" style="max-width:560px;width:100%;max-height:92vh;overflow:auto;margin:0">'+html+'<div class="qbt"><button class="g" data-mc>Vazgeç</button><button data-mo>'+(okTx||"Devam")+"</button></div></div>";
   document.body.appendChild(w);w.querySelector("[data-mc]").onclick=function(){w.remove()};
-  w.querySelector("[data-mo]").onclick=function(){var v={};w.querySelectorAll("[data-k]").forEach(function(i){v[i.dataset.k]=i.value.trim()});var e=onOk(v);if(e){toast(e,1);return}w.remove()};
-  w.addEventListener("keydown",function(e){if(e.key==="Escape")w.remove();else if(e.key==="Enter"&&e.target.tagName==="INPUT")w.querySelector("[data-mo]").click()});
-  var f=w.querySelector("[data-k]");if(f)f.focus()}
+  w.querySelector("[data-mo]").onclick=function(){var v={};w.querySelectorAll("[data-k]").forEach(function(i){v[i.dataset.k]=i.value.trim()});var e=onOk(v);if(e===true)return;if(e){toast(e,1);return}w.remove()};
+  w.addEventListener("keydown",function(e){if(e.key==="Escape")w.remove();else if(!noEnter&&e.key==="Enter"&&e.target.tagName==="INPUT")w.querySelector("[data-mo]").click()});
+  var f=w.querySelector("[data-k]");if(f)f.focus();return w}
 // ---- Faturalı satış (Satış sekmesi; "Faturalı satış" işaretli değilken ekran eskisi gibi) ----
 // VKN/TCKN yazılınca GİB (QNB) sorgusu: mükellefse e-Fatura; değilse "… Aktif Değildir." ve kutu boşalır; aynı numara ikinci kez yazılırsa e-Arşiv.
 function fsTarih(){return today().split("-").reverse().join("/")}
@@ -426,13 +474,16 @@ function fsFrm(){var f=S.fs||(S.fs={}),k=String(f.vkn||f.red||"").length===11;
   return'<div style="grid-column:1/-1"><span class="mut">Fatura müşterisi</span>'+
     '<div class="g2"><input data-fs="vkn" id="fs_vkn" inputmode="numeric" maxlength="11" placeholder="VKN (10 hane) / TCKN (11 hane) *" value="'+esc(f.vkn||"")+'" autocomplete="off"><div id="fs_st" style="align-self:center;font-size:13px">'+fsSt()+"</div></div>"+
     '<div class="g2" style="margin-top:6px">'+(k?fsI("ad","Ad *")+fsI("soyad","Soyad *"):'<div style="grid-column:1/-1">'+fsI("unvan","Ünvan *")+"</div>")+
-    fsI("vd","Vergi dairesi"+(k?"":" *"))+fsI("tel","Telefon")+fsI("il","İl *")+fsI("ilce","İlçe *")+fsI("mah","Mahalle *")+fsI("cad","Cadde / Sokak, No *")+"</div>"+
+    fsI("tel","Telefon")+"</div>"+adrBlok("data-fs","fs_",f)+
     '<div class="mut" style="margin-top:4px">'+(f.cariNo?"Kayıtlı cari: <b>"+esc(f.cariAd)+"</b>. Bilgiler cariden geldi; değiştirirseniz cariye kaydedilir.":"Yeni müşteri: satışla birlikte cari olarak kaydedilir.")+"</div></div>"}
 function fsUpd(){var e=$("fs_st");if(e)e.innerHTML=fsSt()}
-function fsFill(f,r){var c=r.cari;if(!c)return;f.cariNo=c.no;f.cariAd=c.ad;
-  ["vd","il","ilce","mah","cad","tel"].forEach(function(k){if(!f[k]&&c[k])f[k]=c[k]});
-  var nm=String(c.fad||c.ad||"").trim(),v=r.vkn||"";
-  if(v.length===11){if(!f.ad&&!f.soyad){var p=nm.split(/\s+/);f.soyad=p.length>1?p.pop():"";f.ad=p.join(" ")}}else if(!f.unvan)f.unvan=nm}
+function fsFill(f,r){var c=r.cari,v=r.vkn||"",g=r.gib||{},F=(c&&c.form)||{};
+  if(c){f.cariNo=c.no;f.cariAd=c.ad;if(!f.tel&&c.tel)f.tel=c.tel}
+  ["vd","il","ilce","mah","cad","apt","bina","kapi"].forEach(function(k){if(!f[k])f[k]=F[k]||g[k]||""});
+  f.il=ilBul(f.il);f.ilce=ilceBul(f.il,f.ilce);
+  var un=r.unvan||g.unvan||"";
+  if(v.length===11){if(!f.ad&&!f.soyad){if(F.ad||F.soyad){f.ad=F.ad;f.soyad=F.soyad}else if(un){var n=adSoyad(un);f.ad=n.ad;f.soyad=n.soyad}}}
+  else if(!f.unvan)f.unvan=F.baslik||(c&&c.ad)||un}
 function fsQ(v,cariNo){var f=S.fs,C=S.fsC||(S.fsC={});f.busy=true;f.err="";f.tur="";fsUpd();
   var p=v&&C[v]?Promise.resolve(C[v]):api("efSorgu",cariNo?{cariNo:cariNo}:{vkn:v}).then(function(r){if(r.vkn&&!r.hata)C[r.vkn]=r;return r});
   p.then(function(r){if(S.fs!==f)return;f.busy=false;v=r.vkn||v;fsFill(f,r);
@@ -450,8 +501,8 @@ function fsSave(pl){var f=S.fs||{},v=f.vkn||"",k=v.length===11,t=function(x){ret
   var ad=k?(t("ad")+" "+t("soyad")).trim():t("unvan");
   if(k?!(t("ad")&&t("soyad")):!ad)return toast(k?"Ad ve soyad gerekli":"Ünvan gerekli",1);
   if(!k&&!t("vd"))return toast("Vergi dairesi gerekli",1);
-  if(!(t("il")&&t("ilce")&&t("mah")&&t("cad")))return toast("İl, ilçe, mahalle ve cadde/sokak gerekli",1);
-  var bilgi={vkn:v,vd:t("vd"),il:t("il"),ilce:t("ilce"),mah:t("mah"),cad:t("cad"),fad:ad};
+  var A={il:t("il"),ilce:t("ilce"),mah:t("mah"),cad:t("cad")},ae=adrKontrol(A);if(ae)return toast(ae,1);f.il=A.il;f.ilce=A.ilce;
+  var bilgi={vkn:v,vd:t("vd"),il:A.il,ilce:A.ilce,mah:t("mah"),cad:t("cad"),apt:t("apt"),bina:t("bina"),kapi:t("kapi"),fad:ad,fis:k?t("ad"):"",fso:k?t("soyad"):""};
   var pay={customerNo:"",payment:pl[0].method,payments:pl,source:$("src").value,note:$("nt").value,date:S.sd||today(),items:S.cart.map(function(l){return{id:l.id,qty:l.qty,price:l.price}}),
     cid:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
   var p=act(function(){return api("efCariKaydet",{cariNo:f.cariNo||"",ad:ad,tel:t("tel"),bilgi:bilgi}).then(function(c){pay.customerNo=String(c.no);return api("sale",pay)})},"Satış kaydedildi");
