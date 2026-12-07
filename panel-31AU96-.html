@@ -463,9 +463,9 @@ function efModal(html,onOk,okTx,noEnter){var w=document.createElement("div");w.s
   var f=w.querySelector("[data-k]");if(f)f.focus();return w}
 // ---- Faturalar sekmesi: QNB'deki gelen / giden faturalar; seçip PDF indir / yazdır; gelen faturayı stoğa ekle ----
 function ftS(){if(!S.ft){var d=today();S.ft={yon:"gelen",bas:d.slice(0,8)+"01",bit:d,L:null,sel:{},q:"",pdf:{}}}return S.ft}
-function ftLoad(){var F=ftS();F.L=null;F.err="";F.sel={};F.ld=1;render();
-  return api("ftList",{yon:F.yon,bas:F.bas,bit:F.bit}).then(function(r){F.ld=0;F.L=r.list||[];F.uy=r.uyari||[];F.test=r.test;if(S.tab==="ft")render()},
-    function(e){F.ld=0;F.L=[];F.err=e.message;if(S.tab==="ft")render()})}
+function ftLoad(){var F=ftS(),tk=F.tk=(F.tk||0)+1;F.L=null;F.err="";F.sel={};F.ld=1;render(); // tk: yalnız son istenen liste ekrana yazılır
+  return api("ftList",{yon:F.yon,bas:F.bas,bit:F.bit}).then(function(r){if(tk!==F.tk)return;F.ld=0;F.L=r.list||[];F.uy=r.uyari||[];F.test=r.test;if(S.tab==="ft")render()},
+    function(e){if(tk!==F.tk)return;F.ld=0;F.L=[];F.err=e.message;if(S.tab==="ft")render()})}
 function ftVis(){var F=ftS(),q=fold(F.q||"").trim();return(F.L||[]).filter(function(x){return!q||fold(x.no+" "+x.karsi+" "+x.vkn+" "+(x.kaynak||"")).indexOf(q)>=0})}
 function vFt(){var F=ftS(),L=ftVis(),n=Object.keys(F.sel).filter(function(k){return F.sel[k]}).length,top=0;L.forEach(function(x){if(x.durum!=="İptal")top+=Number(x.tutar)||0});
   var h='<div class="box"><h3>Faturalar'+(F.test?' <span style="background:#fde68a;border-radius:6px;padding:1px 6px;font-size:12px">TEST ortamı</span>':"")+"</h3>"+
