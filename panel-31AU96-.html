@@ -356,7 +356,7 @@ function vRec(){
   h+='<div class="box"><h3>Son satışlar</h3>'+(S.rec?S.rec.map(function(s){return'<div class="row"><div class="n">'+s.no+' · '+esc(s.cust||"Peşin")+'<small>'+s.date+" · "+esc(s.source)+" · "+esc(s.pay==="Karma"?"Karma ("+(s.det||"").replace(/Veresiye/g,"Açık hesap")+")":(s.pay==="Veresiye"?"Açık hesap":s.pay))+(s.kdv>0?" · KDV dahil":"")+(s.status!=="Aktif"?" · İPTAL":"")+'</small></div><span class="p"'+(s.status!=="Aktif"?' style="text-decoration:line-through"':"")+">"+m(s.total)+"</span>"+(s.status==="Aktif"?(s.source!=="Site"?efBtn("panel",s.no):"")+(s.items&&s.items.length?'<button class="g" data-fx="'+s.no+'">Fatura Excel</button>':"")+'<button class="g" data-cs="'+s.no+'">İptal</button>':"")+"</div>"}).join(""):'<span class="mut">Yükleniyor...</span>')+"</div>";
   return vLed()+h+vEF();
 }
-// ---- e-Fatura / e-Arşiv (QNB). Sunucu: QNB.js. e-Arşiv portalde TASLAK olarak bekler; e-Fatura ayrıca onay ister. ----
+// ---- e-Fatura / e-Arşiv (QNB). Sunucu: QNB.js. Onay panelde: özet gösterilir, onaylanınca kesilir (portal taslağı yok). ----
 function loadEF(){S.efL=1;return api("efList").then(function(r){S.EF=r;S.efL=0;if(S.tab==="rec"||S.tab==="ord")render()}).catch(function(e){S.efL=0;S.EF={list:[],ayar:null,err:e.message};if(S.tab==="rec"||S.tab==="ord")render()})}
 function efOf(no){if(!S.EF)return null;var L=S.EF.list;for(var i=0;i<L.length;i++)if(L[i].no===String(no)&&!/Hata|İptal/.test(L[i].durum))return L[i];return null}
 function efBtn(k,no){if(!S.EF||!S.EF.ayar)return"";var f=efOf(no);return f?'<span class="mut" style="font-size:12px;margin:0 4px" title="'+esc(f.durum)+'">🧾 '+esc(f.tur)+(f.fno?" "+esc(f.fno):"")+"</span>":'<button class="g" data-ef="'+k+":"+esc(no)+'">Fatura kes</button>'}
@@ -365,7 +365,7 @@ function vEF(){
   var E=S.EF,a=E.ayar||{},N=S.efN||10,bd=function(t,c){return' <span style="background:'+c+';border-radius:6px;padding:1px 6px;font-size:12px">'+t+"</span>"};
   var h='<div class="box"><h3>e-Fatura / e-Arşiv (QNB)'+(a.mode==="test"?bd("TEST","#fde68a"):a.mode==="canli"?bd("CANLI","#bbf7d0"):"")+"</h3>";
   if(E.err)h+='<div class="wow">'+esc(E.err)+"</div>";
-  h+='<div class="mut" style="margin-bottom:6px">Satış satırındaki ve ödenmiş site siparişindeki "Fatura kes" düğmesiyle kesilir. Alıcı e-Fatura mükellefi değilse e-Arşiv olur ve QNB portalinde <b>taslak</b> olarak bekler, portalden onaylarsınız. Mükellefe e-Fatura doğrudan gider; önce ayrıca sorulur.</div>';
+  h+='<div class="mut" style="margin-bottom:6px">Satış satırındaki ve ödenmiş site siparişindeki "Fatura kes" düğmesiyle kesilir. Önce faturanın özeti (alıcı, ürünler, KDV, toplam) gösterilir; <b>onayladığınız an fatura kesilir</b>, QNB portaline girmeniz gerekmez. Alıcı e-Fatura mükellefiyse e-Fatura, değilse e-Arşiv olur.</div>';
   h+=E.list.length?E.list.slice(0,N).map(function(f){return'<div class="row"><div class="n">'+esc(f.no)+" · "+esc(f.alici)+"<small>"+esc(f.t)+" · "+esc(f.tur)+(f.fno?" · "+esc(f.fno):"")+" · "+esc(f.durum)+(f.not?" · "+esc(f.not):"")+'</small></div><span class="p">'+m(f.top)+"</span>"+(f.link?'<a class="lb g sm" target="_blank" rel="noopener" href="'+esc(f.link)+'">Gör</a>':"")+(/e-Fatura/.test(f.tur)&&f.oid?'<button class="g" data-efd="'+esc(f.ettn)+'">Durum</button>':"")+"</div>"}).join(""):'<span class="mut">Henüz fatura yok.</span>';
   if(E.list.length>N)h+='<button class="g" id="efmore">Daha fazla</button>';
   h+='<div class="g2" style="margin-top:8px"><button class="g" id="eftest">Bağlantıyı test et</button><button class="g" id="efset">'+(S.efS?"Ayarları kapat":"QNB ayarları")+'</button><button class="g" id="efr" style="flex:none">↻</button></div>';
@@ -383,9 +383,11 @@ function vEF(){
   return h+"</div>"}
 function efGo(k,no){var a=(S.EF&&S.EF.ayar)||{},tv="",d={kaynak:k,no:no};
   if(a.mode==="test"){tv=prompt("TEST modu: QNB test ortamına gider, gerçek fatura olmaz.\nAlıcıyı test listesindeki bir mükellefin VKN'siyle değiştirmek için yazın. Boş bırakırsanız kayıttaki alıcı kullanılır.","");if(tv===null)return;tv=tv.trim();if(tv)d.aliciVkn=tv}
-  else if(!confirm(no+" için fatura kesilsin mi?\nAlıcı e-Fatura mükellefi değilse e-Arşiv taslağı oluşur; portalden onaylarsınız."))return;
   act(function(){return api("efKes",d).then(function(r){
-      if(r&&r.onayGerek){if(!confirm((r.test?"[TEST] ":"")+r.mesaj+"\nAlıcı: "+r.alici+"\nToplam: "+m(r.toplam)+"\n\nGönderilsin mi?"))return null;d.onay=true;return api("efKes",d)}return r})
+      if(r&&r.onayGerek){var L=r.satirlar||[],t=(r.test?"[TEST] ":"")+r.tur+" fatura · "+no+"\nAlıcı: "+r.alici+" ("+r.vkn+")\n\n"+
+          L.slice(0,12).map(function(l){return"• "+l.q+" x "+l.ad+" = "+m(l.tutar)}).join("\n")+(L.length>12?"\n… +"+(L.length-12)+" satır":"")+
+          "\n\nKDV: "+m(r.kdv)+"\nToplam (KDV dahil): "+m(r.toplam)+"\n\n"+r.mesaj+"\nFaturayı onaylayıp kesiyor muyuz?";
+        if(!confirm(t))return null;d.onay=true;return api("efKes",d)}return r})
     .then(function(r){if(!r)return;toast(r.tur+" · "+r.durum+(r.faturaNo?" · "+r.faturaNo:""));return loadEF()},function(e){loadEF();throw e})})}
 $("view").addEventListener("click",function(e){var el=e.target.closest("[data-ef],[data-efd],#eftest,#efset,#efr,#efsave,#efmore");if(!el)return;var d=el.dataset;
   if(d.ef){var i=d.ef.indexOf(":");efGo(d.ef.slice(0,i),d.ef.slice(i+1))}
