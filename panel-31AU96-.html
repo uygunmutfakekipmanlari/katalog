@@ -353,9 +353,52 @@ function vRec(){
   var t=S.sum.today||{},mo=S.sum.month||{};
   var h='<div class="cards"><div><span class="mut">Bugün</span><div class="big">'+m(t.toplam)+'</div>'+(t.kdv?'<div class="mut">içinde KDV: '+m(t.kdv)+"</div>":"")+'</div><div><span class="mut">Bu ay</span><div class="big">'+m(mo.toplam)+'</div>'+(mo.kdv?'<div class="mut">içinde KDV: '+m(mo.kdv)+"</div>":"")+'</div>'+
    ["Nakit","Kart","Havale","Veresiye"].map(function(k){return'<div><span class="mut">Bu ay '+(k==="Veresiye"?"açık hesap":k)+"</span><div class=\"big\" style=\"font-size:17px\">"+m(mo[k])+"</div></div>"}).join("")+"</div>";
-  h+='<div class="box"><h3>Son satışlar</h3>'+(S.rec?S.rec.map(function(s){return'<div class="row"><div class="n">'+s.no+' · '+esc(s.cust||"Peşin")+'<small>'+s.date+" · "+esc(s.source)+" · "+esc(s.pay==="Karma"?"Karma ("+(s.det||"").replace(/Veresiye/g,"Açık hesap")+")":(s.pay==="Veresiye"?"Açık hesap":s.pay))+(s.kdv>0?" · KDV dahil":"")+(s.status!=="Aktif"?" · İPTAL":"")+'</small></div><span class="p"'+(s.status!=="Aktif"?' style="text-decoration:line-through"':"")+">"+m(s.total)+"</span>"+(s.status==="Aktif"?(s.items&&s.items.length?'<button class="g" data-fx="'+s.no+'">Fatura Excel</button>':"")+'<button class="g" data-cs="'+s.no+'">İptal</button>':"")+"</div>"}).join(""):'<span class="mut">Yükleniyor...</span>')+"</div>";
-  return vLed()+h;
+  h+='<div class="box"><h3>Son satışlar</h3>'+(S.rec?S.rec.map(function(s){return'<div class="row"><div class="n">'+s.no+' · '+esc(s.cust||"Peşin")+'<small>'+s.date+" · "+esc(s.source)+" · "+esc(s.pay==="Karma"?"Karma ("+(s.det||"").replace(/Veresiye/g,"Açık hesap")+")":(s.pay==="Veresiye"?"Açık hesap":s.pay))+(s.kdv>0?" · KDV dahil":"")+(s.status!=="Aktif"?" · İPTAL":"")+'</small></div><span class="p"'+(s.status!=="Aktif"?' style="text-decoration:line-through"':"")+">"+m(s.total)+"</span>"+(s.status==="Aktif"?(s.source!=="Site"?efBtn("panel",s.no):"")+(s.items&&s.items.length?'<button class="g" data-fx="'+s.no+'">Fatura Excel</button>':"")+'<button class="g" data-cs="'+s.no+'">İptal</button>':"")+"</div>"}).join(""):'<span class="mut">Yükleniyor...</span>')+"</div>";
+  return vLed()+h+vEF();
 }
+// ---- e-Fatura / e-Arşiv (QNB). Sunucu: QNB.js. e-Arşiv portalde TASLAK olarak bekler; e-Fatura ayrıca onay ister. ----
+function loadEF(){S.efL=1;return api("efList").then(function(r){S.EF=r;S.efL=0;if(S.tab==="rec"||S.tab==="ord")render()}).catch(function(e){S.efL=0;S.EF={list:[],ayar:null,err:e.message};if(S.tab==="rec"||S.tab==="ord")render()})}
+function efOf(no){if(!S.EF)return null;var L=S.EF.list;for(var i=0;i<L.length;i++)if(L[i].no===String(no)&&!/Hata|İptal/.test(L[i].durum))return L[i];return null}
+function efBtn(k,no){if(!S.EF||!S.EF.ayar)return"";var f=efOf(no);return f?'<span class="mut" style="font-size:12px;margin:0 4px" title="'+esc(f.durum)+'">🧾 '+esc(f.tur)+(f.fno?" "+esc(f.fno):"")+"</span>":'<button class="g" data-ef="'+k+":"+esc(no)+'">Fatura kes</button>'}
+function vEF(){
+  if(!S.EF){if(!S.efL)loadEF();return'<div class="box"><h3>e-Fatura / e-Arşiv (QNB)</h3><span class="mut">Yükleniyor…</span></div>'}
+  var E=S.EF,a=E.ayar||{},N=S.efN||10,bd=function(t,c){return' <span style="background:'+c+';border-radius:6px;padding:1px 6px;font-size:12px">'+t+"</span>"};
+  var h='<div class="box"><h3>e-Fatura / e-Arşiv (QNB)'+(a.mode==="test"?bd("TEST","#fde68a"):a.mode==="canli"?bd("CANLI","#bbf7d0"):"")+"</h3>";
+  if(E.err)h+='<div class="wow">'+esc(E.err)+"</div>";
+  h+='<div class="mut" style="margin-bottom:6px">Satış satırındaki ve ödenmiş site siparişindeki "Fatura kes" düğmesiyle kesilir. Alıcı e-Fatura mükellefi değilse e-Arşiv olur ve QNB portalinde <b>taslak</b> olarak bekler, portalden onaylarsınız. Mükellefe e-Fatura doğrudan gider; önce ayrıca sorulur.</div>';
+  h+=E.list.length?E.list.slice(0,N).map(function(f){return'<div class="row"><div class="n">'+esc(f.no)+" · "+esc(f.alici)+"<small>"+esc(f.t)+" · "+esc(f.tur)+(f.fno?" · "+esc(f.fno):"")+" · "+esc(f.durum)+(f.not?" · "+esc(f.not):"")+'</small></div><span class="p">'+m(f.top)+"</span>"+(f.link?'<a class="lb g sm" target="_blank" rel="noopener" href="'+esc(f.link)+'">Gör</a>':"")+(/e-Fatura/.test(f.tur)&&f.oid?'<button class="g" data-efd="'+esc(f.ettn)+'">Durum</button>':"")+"</div>"}).join(""):'<span class="mut">Henüz fatura yok.</span>';
+  if(E.list.length>N)h+='<button class="g" id="efmore">Daha fazla</button>';
+  h+='<div class="g2" style="margin-top:8px"><button class="g" id="eftest">Bağlantıyı test et</button><button class="g" id="efset">'+(S.efS?"Ayarları kapat":"QNB ayarları")+'</button><button class="g" id="efr" style="flex:none">↻</button></div>';
+  if(S.efT)h+='<div class="wod" style="margin-top:6px"><b>Mod:</b> '+esc(S.efT.mode)+" · VKN "+esc(S.efT.vkn)+"<br><b>e-Fatura:</b> "+esc(S.efT.ef)+"<br><b>e-Arşiv:</b> "+esc(S.efT.ea)+"</div>";
+  if(S.efS){var s=a.satici||{},f=function(id,lb,v,t){return'<label class="mut" style="display:block;margin-top:6px">'+lb+'<input id="'+id+'" '+(t||"")+' value="'+esc(v||"")+'" autocomplete="off"></label>'},pw='type="password" autocomplete="new-password"';
+    h+='<div class="edb" style="margin-top:8px"><b>QNB ayarları</b><div class="mut">Şifreler sunucuda saklanır, panele geri gelmez. Şifre kutusunu boş bırakırsanız eskisi kalır.</div>'+
+      '<label class="mut" style="display:block;margin-top:6px">Mod<select id="efmode"><option value="test"'+(a.mode!=="canli"?" selected":"")+'>Test (QNB test ortamı)</option><option value="canli"'+(a.mode==="canli"?" selected":"")+">Canlı (gerçek fatura)</option></select></label>"+
+      f("efeu","e-Fatura kullanıcı kodu (test: VKN.erp1)",a.efUser)+f("efep","e-Fatura şifresi "+(a.efPass?"(kayıtlı)":"(kayıtlı değil)"),"",pw)+
+      f("efau","e-Arşiv kullanıcı kodu (test: VKN.portaltest)",a.eaUser)+f("efap","e-Arşiv şifresi "+(a.eaPass?"(kayıtlı)":"(kayıtlı değil)"),"",pw)+
+      f("eferp","ERP kodu (testte boş bırakın: QES00001)",a.erp)+f("efseri","e-Fatura serisi (3 harf)",a.seri)+
+      f("efvkn","Firma VKN / TCKN (canlı için; testte QNB test VKN'si kullanılır)",s.vkn)+f("efun","Ünvan",s.unvan)+f("efad","Ad",s.ad)+f("efsoy","Soyad",s.soyad)+f("efvd","Vergi dairesi",s.vd)+
+      f("efadr","Adres",s.adres)+f("efilce","İlçe",s.ilce)+f("efil","İl",s.il)+f("eftel","Telefon",s.tel)+f("efmail","E-posta",s.mail)+
+      f("efeurl","e-Fatura servis adresi (testte boş)",a.efUrl)+f("efaurl","e-Arşiv servis adresi (testte boş)",a.eaUrl)+
+      '<div class="qbt"><button id="efsave">Kaydet</button></div></div>'}
+  return h+"</div>"}
+function efGo(k,no){var a=(S.EF&&S.EF.ayar)||{},tv="",d={kaynak:k,no:no};
+  if(a.mode==="test"){tv=prompt("TEST modu: QNB test ortamına gider, gerçek fatura olmaz.\nAlıcıyı test listesindeki bir mükellefin VKN'siyle değiştirmek için yazın. Boş bırakırsanız kayıttaki alıcı kullanılır.","");if(tv===null)return;tv=tv.trim();if(tv)d.aliciVkn=tv}
+  else if(!confirm(no+" için fatura kesilsin mi?\nAlıcı e-Fatura mükellefi değilse e-Arşiv taslağı oluşur; portalden onaylarsınız."))return;
+  act(function(){return api("efKes",d).then(function(r){
+      if(r&&r.onayGerek){if(!confirm((r.test?"[TEST] ":"")+r.mesaj+"\nAlıcı: "+r.alici+"\nToplam: "+m(r.toplam)+"\n\nGönderilsin mi?"))return null;d.onay=true;return api("efKes",d)}return r})
+    .then(function(r){if(!r)return;toast(r.tur+" · "+r.durum+(r.faturaNo?" · "+r.faturaNo:""));return loadEF()},function(e){loadEF();throw e})})}
+$("view").addEventListener("click",function(e){var el=e.target.closest("[data-ef],[data-efd],#eftest,#efset,#efr,#efsave,#efmore");if(!el)return;var d=el.dataset;
+  if(d.ef){var i=d.ef.indexOf(":");efGo(d.ef.slice(0,i),d.ef.slice(i+1))}
+  else if(d.efd)act(function(){return api("efDurum",{ettn:d.efd}).then(function(r){toast(r.durum);return loadEF()})});
+  else if(el.id==="eftest")act(function(){return api("efTest").then(function(r){S.efT=r;render()})});
+  else if(el.id==="efset"){S.efS=!S.efS;render()}
+  else if(el.id==="efr"){S.EF=null;S.efT=null;render()}
+  else if(el.id==="efmore"){S.efN=(S.efN||10)+20;render()}
+  else if(el.id==="efsave"){var v=function(id){return $(id).value.trim()},a={mode:v("efmode"),efUser:v("efeu"),efPass:$("efep").value,eaUser:v("efau"),eaPass:$("efap").value,erp:v("eferp"),seri:v("efseri"),efUrl:v("efeurl"),eaUrl:v("efaurl"),
+      satici:{vkn:v("efvkn"),unvan:v("efun"),ad:v("efad"),soyad:v("efsoy"),vd:v("efvd"),adres:v("efadr"),ilce:v("efilce"),il:v("efil"),tel:v("eftel"),mail:v("efmail")}};
+    if(a.mode==="canli"&&(!S.EF.ayar||S.EF.ayar.mode!=="canli")&&!confirm("CANLI moda geçilsin mi? Bundan sonra kesilen faturalar gerçektir ve GİB'e gider."))return;
+    act(function(){return api("efAyar",{ayar:a,canliOnay:a.mode==="canli"}).then(function(r){S.EF=r;S.efS=false;S.efT=null;render()})},"QNB ayarları kaydedildi")}
+});
 function reSup(){if(S._u){render();return Promise.resolve()}return load().then(function(){return api("supStatement",{supNo:S.sup})}).then(function(x){S.ss=x;render()})}
 function reCust(){if(S._u){render();return Promise.resolve()}S.st=null;return load().then(function(){return api("statement",{customerNo:S.cust})}).then(function(s){S.st=s;render()})}
 function fresh(){if(S._u){render();return Promise.resolve()}return load()}
@@ -474,11 +517,13 @@ function woCard(o){var ed=S.woE===o.no,open=ed||S.woO===o.no,paid=/Ödendi/.test
     if(S.woMsg&&S.woMsg[o.no])h+='<div class="wow">Ürünler değişti. <a class="lb wa sm" target="_blank" rel="noopener" href="'+woWa(o,S.woMsg[o.no])+'">Müşteriye WhatsApp\'tan bildir</a></div>';
     h+=o.sat?'<div class="wot" style="margin-top:8px"><span>🧾 Satışa aktarıldı</span><b>'+esc(o.sat)+"</b></div>":(/İptal/.test(o.st)?"":
       '<div class="edb" style="margin-top:10px"><b>Satışa aktar</b><div class="mut" style="margin-bottom:6px">Satışlar\'a "Site" kaynağıyla yazılır, ürünler stoktan düşer.</div><div class="cpr"><select data-wsm="'+esc(o.no)+'">'+["Kart","Nakit","Havale"].map(function(x){return"<option"+((o.st==="Ödendi"?"Kart":"Nakit")===x?" selected":"")+">"+x+"</option>"}).join("")+'</select><button data-wsale="'+esc(o.no)+'" style="flex:none">🧾 Satışa aktar</button></div></div>');
+    if(/Ödendi|Onaylandı|Teslim/.test(o.st))h+='<div class="wot" style="margin-top:8px;align-items:center"><span>e-Fatura / e-Arşiv</span>'+efBtn("web",o.no)+"</div>";
     h+='<div class="g2" style="margin-top:10px"><select data-wst="'+esc(o.no)+'">'+(S.WD.indexOf(o.st)<0?"<option selected>"+esc(o.st)+"</option>":"")+S.WD.map(function(x){return"<option"+(x===o.st?" selected":"")+">"+esc(x)+"</option>"}).join("")+'</select>'+(o.sat?'':'<button class="g" data-woed="'+esc(o.no)+'">✎ Ürünleri düzenle</button>')+'</div>';
   }
   return h+"</div>"}
 function woRes(){var q=S.woq||"";if(q.length<2)return"";return filt(q).slice(0,8).map(function(p){return'<div class="row">'+thumb(p)+'<div class="n">'+esc(p.ad)+"<small>"+esc(p.marka||"")+" · "+(p.stok===null?"takipsiz":"stok "+p.stok)+'</small></div><span class="p">'+m(Math.round(p.fiyat*120)/100)+'</span><button data-wadd="'+p.id+'">Ekle</button></div>'}).join("")}
 function vOrd(){
+  if(!S.EF&&!S.efL)loadEF();
   if(!S.WO){if(!S.woL)loadWO();return'<div class="box"><span class="mut">Site siparişleri yükleniyor…</span></div>'}
   var fl=S.wof===undefined?"acik":S.wof,L=S.WO.filter(function(o){return fl==="acik"?!/Teslim edildi|İptal|başarısız|başlatılamadı/.test(o.st):fl?o.st===fl:true});
   var h='<div class="box"><h3>Site siparişleri</h3><div class="g2"><select id="wof"><option value="acik"'+(fl==="acik"?" selected":"")+'>Açık olanlar</option><option value=""'+(fl===""?" selected":"")+">Tümü</option>"+S.WD.map(function(x){return"<option"+(fl===x?" selected":"")+">"+esc(x)+"</option>"}).join("")+'</select><button class="g" id="wor">↻ Yenile</button></div><div class="mut" style="margin-top:6px">'+L.length+" sipariş · siteden gelen tüm siparişler burada tutulur</div></div>";
