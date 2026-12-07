@@ -394,6 +394,7 @@ function efNext(d,r){
         if(!v.il||!v.ilce||!v.mah||!v.cad)return"İl, ilçe, mahalle ve cadde/sokak gerekli";d.bilgi=v;efStep(d);delete d.bilgi});return}
   if(r.onayGerek){var L=r.satirlar||[],ea=r.tur==="e-Arşiv";
     var h="<h3>"+(r.test?'<span style="background:#fde68a;border-radius:6px;padding:1px 6px;font-size:12px">TEST</span> ':"")+esc(r.tur)+" fatura · "+esc(d.no)+"</h3>"+
+      (r.uyari?'<div class="wow" style="margin-bottom:6px">⚠ '+esc(r.uyari)+"</div>":"")+
       '<div class="wod"><b>Alıcı:</b> '+esc(r.alici)+" ("+esc(r.vkn)+")"+(r.adres?"<br><b>Adres:</b> "+esc(r.adres):"")+"</div>"+
       (ea?(r.kisi?efIn("ad","Ad <b style=\"color:#c62828\">*</b>",r.ad)+efIn("soyad","Soyad <b style=\"color:#c62828\">*</b>",r.soyad):efIn("baslik","Fatura başlığı (ünvan) <b style=\"color:#c62828\">*</b>",r.baslik)):"")+
       '<div style="margin-top:8px">'+L.map(function(l){return'<div class="wot"><span>'+esc(l.q)+" x "+esc(l.ad)+"</span><span>"+m(l.tutar)+"</span></div>"}).join("")+
