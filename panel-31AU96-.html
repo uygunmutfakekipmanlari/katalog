@@ -468,7 +468,7 @@ function fsSt(){var f=S.fs||{};
   if(f.busy)return'<span class="mut">GİB sorgulanıyor…</span>';
   if(f.err)return'<span style="color:#b00020">'+esc(f.err)+"</span>";
   if(f.tur==="EFATURA")return'<span style="color:#1b5e20">✓ e-Fatura mükellefi'+(f.gunvan?" · "+esc(f.gunvan):"")+" · e-Fatura kesilecek</span>";
-  if(f.tur==="EARSIV")return'<span style="color:#1565c0">e-Arşiv faturası kesilecek</span>';
+  if(f.tur==="EARSIV")return(f.not?'<span style="color:#b00020">'+esc(f.not)+"</span><br>":"")+'<span style="color:#1565c0">e-Arşiv faturası kesilecek</span>';
   if(f.red)return'<span style="color:#b00020">'+esc(f.redMsg)+'</span><br><span class="mut">e-Arşiv için aynı numarayı tekrar yazın.</span>';
   return'<span class="mut">Numara yazılınca GİB\'den kontrol edilir.</span>'}
 function fsFrm(){var f=S.fs||(S.fs={}),k=String(f.vkn||f.red||"").length===11;
@@ -492,6 +492,9 @@ function fsQ(v,cariNo){var f=S.fs,C=S.fsC||(S.fsC={});f.busy=true;f.err="";f.tur
     if(r.hata){f.vkn=v;f.err="GİB sorgusu yapılamadı: "+r.hata;render();return}
     if(r.aktif){f.vkn=v;f.chk=v;f.tur="EFATURA";f.gunvan=r.unvan;f.red="";if(v.length===10&&!f.unvan)f.unvan=r.unvan;render();return}
     if(f.red===v){f.vkn=v;f.chk=v;f.tur="EARSIV";f.red="";render();return}
+    // Seçili cariden gelen numara: kutuda kalır, doğrudan e-Arşiv (numara elle yazılmadı, ikinci giriş beklenmez).
+    if(cariNo){var et=r.cari&&r.cari.etk;f.vkn=v;f.chk=v;f.tur="EARSIV";f.red="";
+      f.not=v+" "+(v.length===11?"TCKN":"VKN")+"'si Fatura Tarihinde ("+fsTarih()+") Aktif Değildir."+(et?(r.test?" Kayıtlarda e-Fatura mükellefi; test ortamı gerçek firmaları tanımadığı için e-Arşiv'e düşer, canlıda bu durumda fatura kesilmez.":" Kayıtlarda e-Fatura mükellefi; bu durumda fatura KESİLMEZ."):"");render();return}
     f.red=v;f.redMsg=v+" "+(v.length===11?"TCKN":"VKN")+"'si Fatura Tarihinde ("+fsTarih()+") Aktif Değildir.";f.vkn="";f.chk="";render();var i=$("fs_vkn");if(i)i.focus()})
   .catch(function(e){if(S.fs!==f)return;f.busy=false;f.err=e.message;fsUpd()})}
 function fsSave(pl){var f=S.fs||{},v=f.vkn||"",k=v.length===11,t=function(x){return String(f[x]||"").trim()};
@@ -515,7 +518,7 @@ $("view").addEventListener("change",function(e){if(e.target.id!=="fsw")return;S.
 $("view").addEventListener("input",function(e){var t=e.target,k=t.dataset&&t.dataset.fs;if(!k)return;var f=S.fs||(S.fs={});
   if(k!=="vkn"){f[k]=t.value;return}
   var v=t.value.replace(/\D/g,"").slice(0,11);if(t.value!==v)t.value=v;f.vkn=v;
-  if(v!==f.chk){f.tur="";f.err="";fsUpd()}
+  if(v!==f.chk){f.tur="";f.err="";f.not="";fsUpd()}
   clearTimeout(S.fsT);if((v.length===10||v.length===11)&&v!==f.chk)S.fsT=setTimeout(function(){if(f.vkn===v&&S.fs===f){f.chk=v;fsQ(v)}},v.length===11?150:900)});
 $("view").addEventListener("click",function(e){var el=e.target.closest("[data-ef],[data-efd],#eftest,#efset,#efr,#efsave,#efmore");if(!el)return;var d=el.dataset;
   if(d.ef){var i=d.ef.indexOf(":");efGo(d.ef.slice(0,i),d.ef.slice(i+1))}
