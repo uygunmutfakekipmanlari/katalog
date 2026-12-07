@@ -233,13 +233,144 @@ for c in cats:
                          "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": SITE + x["url"]} for i, x in enumerate(l[:100])]}}
     out.append((u, page(title, desc, u, body, [il, crumbs_ld([("Ana sayfa", "/"), (c, u)])])))
 
+# ---------- arama açılış sayfaları ----------
+# Genel aramalar ("ucuz mutfak aletleri", "mutfak aletleri", "mutfakçı" vb.) için
+# her biri kendi ürün seçkisi ve metni olan sayfalar. Ürünler canlı katalogdan gelir.
+MAPS = "https://maps.app.goo.gl/PDfty8vGmhS6p3137"
+NOT_TOOLS = {"Ocak & Çay Kazanı Yedek Parçaları", "Rezistans & Elektrik Parçaları", "Makine Yedek Parçaları", "TAMİR"}
+TOOL_CATS = ["Mutfak El Aletleri", "Kepçe, Kevgir & Servis Aletleri", "Süzgeç, Elek & Tel Kevgir",
+             "Bıçaklar & Masatlar", "Kesme & Servis Tahtaları", "Tencere, Tava & Kazan"]
+LANDING = []  # (yol, başlık)
+
+
+def catlinks(names):
+    return '<ul class="ct">' + "".join(f'<li><a href="/kategori/{CS[x]}/">{esc(x)} ({len(bycat[x])})</a></li>'
+                                       for x in names if x in CS) + "</ul>"
+
+
+def faq(qs):
+    html_ = "<h2>Sık sorulanlar</h2>" + "".join(f"<h3>{esc(q)}</h3><p class=\"in\">{esc(a)}</p>" for q, a in qs)
+    ld = {"@context": "https://schema.org", "@type": "FAQPage",
+          "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qs]}
+    return html_, ld
+
+
+STORE_LD = {"@context": "https://schema.org", "@type": "Store", "name": NAME, "url": SITE + "/", "image": SITE + "/logo.jpg",
+            "telephone": ["+905326038025", "+902165900560"], "priceRange": "₺", "hasMap": MAPS,
+            "address": {"@type": "PostalAddress", "streetAddress": "Necip Fazıl Mah. Alemdağ Cd. No: 868/A",
+                        "addressLocality": "Ümraniye", "addressRegion": "İstanbul", "postalCode": "34773", "addressCountry": "TR"},
+            "geo": {"@type": "GeoCoordinates", "latitude": 41.0178948, "longitude": 29.1679404},
+            "openingHoursSpecification": [
+                {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "18:30"},
+                {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:30", "closes": "18:00"}]}
+CTA = (f'<div class="bt"><a class="b1" href="/#urunler">Tüm ürünleri gör</a>'
+       f'<a class="b2" href="https://wa.me/{WA}" rel="nofollow">WhatsApp\'tan sor</a><a class="b3" href="tel:+905326038025">Ara: {TEL1}</a></div>')
+
+
+def landing(path, title, desc, h1, body, extra_ld=()):
+    LANDING.append((path, h1))
+    crumbs = crumbs_ld([("Ana sayfa", "/"), (h1, path)])
+    out.append((path, page(title, desc, path, f'<p class="cr"><a href="/">Ana sayfa</a> › {esc(h1)}</p><h1>{esc(h1)}</h1>' + body,
+                           [crumbs, *extra_ld])))
+
+
+priced = [p for p in P if p["fiyat"] > 0]
+
+# 1) Ucuz mutfak aletleri
+cheap = sorted([p for p in priced if p["kat"] not in NOT_TOOLS], key=lambda x: x["fiyat"])
+bands = [("100 ₺ ve altı", 0, 100), ("100 – 250 ₺", 100, 250), ("250 – 500 ₺", 250, 500)]
+bh = ""
+for lab, lo, hi in bands:
+    l = [x for x in cheap if lo < x["fiyat"] <= hi][:24]
+    if l:
+        bh += f'<h2>{lab} + KDV mutfak aletleri</h2><ul class="g">' + "".join(card(x) for x in l) + "</ul>"
+n100 = len([x for x in cheap if x["fiyat"] <= 100])
+fq, fld = faq([
+    ("Fiyatlar KDV dahil mi?", "Sitedeki fiyatlar KDV hariçtir; her ürün sayfasında KDV dahil tutar da yazılıdır."),
+    ("Toptan alımda fiyat değişir mi?", "Koli ya da çok adetli alımlarda WhatsApp'tan yazın, adet ve ürüne göre fiyat verelim."),
+    ("Ürünleri mağazadan alabilir miyim?", f"Evet. Mağazamız {ADDR} adresindedir; Pazartesi–Cuma 09:00–18:30, Cumartesi 09:30–18:00 açığız."),
+])
+landing("/ucuz-mutfak-aletleri/",
+        f"Ucuz Mutfak Aletleri ve Uygun Fiyatlı Mutfak Malzemeleri | {NAME}",
+        f"Ucuz mutfak aletleri: {tl(cheap[0]['fiyat'])} + KDV'den başlayan fiyatlarla {len(cheap)} ürün; 100 ₺ altında {n100} seçenek. "
+        f"Kepçe, bıçak, süzgeç, tencere, tepsi. Ümraniye mağazası ve WhatsApp sipariş.",
+        "Ucuz mutfak aletleri",
+        f'<p class="in">Ucuz mutfak aleti arıyorsanız doğru yerdesiniz: {NAME} kataloğunda {len(cheap)} mutfak aleti ve gereci '
+        f'{tl(cheap[0]["fiyat"])} + KDV\'den başlayan fiyatlarla satışta; bunların {n100} tanesi 100 ₺\'nin altında. '
+        f'Ürünlerin çoğu restoran, lokanta ve kafe mutfakları için üretilmiş endüstriyel kalitede ürünlerdir; '
+        f'yani ev mutfağında da uzun yıllar kullanılır. Aşağıda fiyata göre sıralı seçkiyi bulabilirsiniz; fiyatlar KDV hariçtir ve stokta olan ürünler gösterilir.</p>'
+        + CTA + bh + "<h2>Kategoriye göre mutfak aletleri</h2>" + catlinks([c for c in cats if c not in NOT_TOOLS]) + fq,
+        [fld])
+
+# 2) Mutfak aletleri
+sec = ""
+for c in TOOL_CATS:
+    if c in bycat:
+        sec += f'<h2><a href="/kategori/{CS[c]}/">{esc(c)}</a></h2><ul class="g">' + "".join(card(x) for x in bycat[c][:8]) + "</ul>"
+ntools = sum(len(bycat[c]) for c in TOOL_CATS if c in bycat)
+landing("/mutfak-arac-gerecleri/",
+        f"Mutfak Araç Gereçleri ve Mutfak Aletleri Fiyatları | {NAME}",
+        f"Mutfak araç gereçleri: kepçe, kevgir, rende, bıçak, süzgeç, kesme tahtası, tencere ve tava; {ntools} ürün, güncel fiyatlarla. "
+        f"Ümraniye'deki mağazamızdan alın ya da WhatsApp'tan sipariş verin.",
+        "Mutfak araç gereçleri ve mutfak aletleri",
+        f'<p class="in">Mutfak araç gereçleri seçerken dayanıklılık fiyat kadar önemlidir. {NAME} olarak profesyonel mutfaklara '
+        f'sağladığımız mutfak araç gereçlerini herkese aynı fiyatla satıyoruz: kepçe ve kevgirden rendeye, şef bıçağından süzgece, '
+        f'kesme tahtasından tencere ve tavaya kadar {ntools} ürün. Paslanmaz çelik, alüminyum, polietilen ve melamin ürünleri '
+        f'Boğaziçi, Eyüboğlu, Pirge, Utlular, Cemalettin gibi markalardan bulabilirsiniz.</p>' + CTA + sec
+        + "<h2>Diğer kategoriler</h2>" + catlinks([c for c in cats if c not in TOOL_CATS]))
+
+# 3) Endüstriyel mutfak malzemeleri
+sec = ""
+for c in cats:
+    if c == "TAMİR":
+        continue
+    sec += f'<h2><a href="/kategori/{CS[c]}/">{esc(c)}</a> <small>({len(bycat[c])} ürün)</small></h2><ul class="g">' + "".join(card(x) for x in bycat[c][:4]) + "</ul>"
+nb = len({p["marka"] for p in P if p["marka"]})
+landing("/endustriyel-mutfak-malzemeleri/",
+        f"Endüstriyel Mutfak Malzemeleri ve Ekipmanları | Ümraniye | {NAME}",
+        f"Endüstriyel mutfak malzemeleri: {len(P)} ürün, {nb} marka. Ocak, döner ocağı, çay ocağı, GN küvet, tencere, bıçak, "
+        f"kıyma ve soğan makinesi, yedek parça. Ümraniye mağazası, aynı gün teslimat seçeneği.",
+        "Endüstriyel mutfak malzemeleri",
+        f'<p class="in">Restoran, lokanta, kafe, pastane, otel, döner ve kebap salonu mutfakları için {len(P)} endüstriyel mutfak '
+        f'malzemesi ve {nb} marka tek katalogda. Yeni açılan bir işletmenin bütün mutfağını da, eksik kalan tek bir parçayı da '
+        f'hazırlıyoruz; montaj ve onarım hizmeti veriyoruz. Fiyatlar KDV hariçtir; kesin fiyat ve stok WhatsApp\'ta teyit edilir.</p>'
+        + CTA + sec, [STORE_LD])
+
+# 4) Ümraniye mutfakçı (yerel aramalar: "mutfakçı", "mutfak malzemecisi", "en iyi mutfakçı")
+fq, fld = faq([
+    ("Mağazanız nerede?", f"{ADDR}. Alemdağ Caddesi üzerindeyiz; girişimiz tekerlekli sandalyeye uygundur."),
+    ("Çalışma saatleriniz nedir?", "Pazartesi–Cuma 09:00–18:30, Cumartesi 09:30–18:00. Pazar kapalıyız."),
+    ("Adrese teslimat yapıyor musunuz?", "Evet. Dudullu, Çekmeköy, Ataşehir, Sancaktepe dahil Anadolu Yakası'na ve İstanbul'un her yerine gönderiyoruz; aynı gün teslimat seçeneği var, uygunluğu sipariş teyidinde bildiriyoruz."),
+    ("Montaj ve tamir yapıyor musunuz?", "Evet, ocak ve mutfak ekipmanları için montaj ve onarım hizmeti veriyoruz."),
+])
+landing("/umraniye-mutfakci/",
+        f"Ümraniye Mutfakçı – Anadolu Yakası Mutfak Malzemeleri, Alemdağ Cd. | {NAME}",
+        f"Ümraniye'de mutfakçı: {NAME}, Alemdağ Cd. No: 868/A. {len(P)} ürün, montaj ve onarım, aynı gün teslimat seçeneği. "
+        f"Google'da 4,9 puan. WhatsApp: {TEL1}.",
+        "Ümraniye'de mutfakçı: Uygun Mutfak Ekipmanları",
+        f'<p class="in">Ümraniye\'de güvenilir bir mutfakçı ya da mutfak malzemecisi arıyorsanız Alemdağ Caddesi\'ndeki mağazamıza '
+        f'bekleriz. Restoran, lokanta, kafe, pastane ve otel mutfakları için {len(P)} ürünü stokta tutuyor; tencere ve tavadan '
+        f'çay ocağına, döner ocağından yedek parçaya kadar ihtiyacınızı aynı gün karşılıyoruz. Müşterilerimiz Google\'da bize '
+        f'4,9 puan verdi. Ümraniye\'den Dudullu, Çekmeköy, Ataşehir, Sancaktepe ve tüm Anadolu Yakası\'na mutfak malzemesi gönderiyoruz.</p>'
+        f'<dl><dt>Adres</dt><dd>{ADDR} · <a href="{MAPS}" rel="noopener">Yol tarifi</a></dd>'
+        f'<dt>Telefon</dt><dd><a href="tel:+902165900560">{TEL2}</a></dd><dt>WhatsApp</dt><dd><a href="https://wa.me/{WA}">{TEL1}</a></dd>'
+        f'<dt>Saatler</dt><dd>Pzt–Cum 09:00–18:30 · Cmt 09:30–18:00 · Pazar kapalı</dd>'
+        f'<dt>Hizmetler</dt><dd>Mağazadan satış, adrese teslimat (aynı gün seçeneği), montaj, onarım</dd></dl>'
+        + CTA + "<h2>Mağazamızda neler var</h2>" + catlinks([c for c in cats if c != "TAMİR"])
+        + '<h2>Stoğu bol ürünler</h2><ul class="g">' + "".join(card(x) for x in P[:12]) + "</ul>" + fq,
+        [STORE_LD, fld])
+
+# Açılış sayfaları birbirine bağlanır
+lnk = '<h2>İlgili sayfalar</h2><ul class="ct">' + "".join(f'<li><a href="{u}">{esc(h)}</a></li>' for u, h in LANDING) + "</ul>"
+out = [(u, s.replace("</div></main>", lnk + "</div></main>", 1) if u in dict(LANDING) else s) for u, s in out]
+
 # ---------- yaz ----------
 for d in ("urun", "kategori"):
     shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
 for u, s in out:
     write(u.strip("/") + "/index.html", s)
 
-urls = [("/", "1.0")] + [("/kategori/" + CS[c] + "/", "0.8") for c in cats] + [(p["url"], "0.6") for p in P]
+urls = [("/", "1.0")] + [(u, "0.9") for u, _ in LANDING] + [("/kategori/" + CS[c] + "/", "0.8") for c in cats] + [(p["url"], "0.6") for p in P]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u, pr in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")

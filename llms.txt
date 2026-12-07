@@ -1,0 +1,56 @@
+# Uygun Mutfak Ekipmanları
+
+> İstanbul Ümraniye'de (Alemdağ Caddesi) mağazası olan endüstriyel mutfak malzemesi satıcısı. Online katalogda 1.300'ü aşkın ürün, 20'yi aşkın kategori ve 50'yi aşkın marka var: tencere, tava, bıçak, çay ocağı, döner ocağı, GN küvet, tepsi, tabak, kıyma ve soğan makinesi, ocak ve makine yedek parçaları. Siparişler WhatsApp'tan (0532 603 8025) alınır; katalogdaki fiyatlar Türk lirası ve KDV hariçtir.
+
+Önemli notlar:
+
+- Müşteriler restoran, lokanta, kafe, pastane, otel, yemekhane, kasap, döner ve kebap salonu gibi işletmelerdir. Yeni açılan bir işletmenin tüm mutfağı da tek bir eksik ürün de sağlanır.
+- Fiyatlar KDV hariçtir. Sepet toplamı bilgi amaçlıdır; kesin fiyat ve stok her siparişte WhatsApp'tan teyit edilir. Fiyatı yazmayan ürünlerin fiyatı WhatsApp'tan sorulur.
+- Stokta olmayan ürünler katalogda gösterilmez; yine de stok gün içinde mağaza satışlarıyla değişebilir.
+- Sipariş akışı: ürünleri sepete ekle → sepeti WhatsApp'tan tek mesaj olarak gönder → fiyat ve stok teyidi → ödeme ve teslimat birlikte planlanır.
+- Teslimat: mağazadan teslim alma veya adrese teslimat (aynı gün teslimat seçeneği var). Montaj ve onarım hizmeti verilir.
+- Ödeme: mağazada banka kartı ve kredi kartı geçer.
+- Katalogda olmayan bir ürün için de WhatsApp'tan sorulabilir.
+- Yedek parça siparişlerinde cihazın türü, marka/modeli, gaz tipi (LPG ya da doğalgaz) ve ölçüsü bildirilmelidir.
+
+## İletişim ve mağaza
+
+- WhatsApp: [0532 603 8025](https://wa.me/905326038025)
+- Telefon: 0216 590 0560
+- Adres: Necip Fazıl Mah., Alemdağ Cd. No: 868/A, 34773 Ümraniye/İstanbul ([Google Haritalar](https://maps.app.goo.gl/PDfty8vGmhS6p3137))
+- Çalışma saatleri: Pazartesi–Cuma 09:00–18:30, Cumartesi 09:30–18:00, Pazar kapalı
+- Mağaza girişi tekerlekli sandalyeye uygundur.
+
+## Katalog
+
+- [Ana sayfa ve tüm ürünler](https://uygunmutfakekipmanlari.com/): aranabilir katalog (ürün adı, marka veya ürün kodu), sepet ve WhatsApp siparişi
+- [Site haritası](https://uygunmutfakekipmanlari.com/sitemap.xml): tüm kategori ve ürün sayfalarının listesi (ürün sayfaları `/urun/<ürün-adı>/` biçimindedir)
+
+## Kategoriler
+
+- [Tepsi, Tabak & Servis](https://uygunmutfakekipmanlari.com/kategori/tepsi-tabak-servis/): melamin ve porselen tabak, kase, lamine tepsi (Gültaş, Güral Porselen, Eyüboğlu, Abant)
+- [Bıçaklar & Masatlar](https://uygunmutfakekipmanlari.com/kategori/bicaklar-masatlar/): şef, kasap ve döner bıçakları, masatlar (Pirge, Sinerji, Akalın, Eyüboğlu)
+- [Süzgeç, Elek & Tel Kevgir](https://uygunmutfakekipmanlari.com/kategori/suzgec-elek-tel-kevgir/): süzgeç, elek, kızartma kevgiri (Boğaziçi, Abant, Yürük)
+- [Tencere, Tava & Kazan](https://uygunmutfakekipmanlari.com/kategori/tencere-tava-kazan/): endüstriyel tencere, tava, kazan (Utlular, Altınbaşak, Abant, Aksel)
+- [Ocak & Çay Kazanı Yedek Parçaları](https://uygunmutfakekipmanlari.com/kategori/ocak-cay-kazani-yedek-parcalari/): brülör, musluk, ocak ve çay kazanı parçaları (Akcan, Işıkgaz)
+- [Sofra Aksesuarları](https://uygunmutfakekipmanlari.com/kategori/sofra-aksesuarlari/): tuzluk, peçetelik, sosluk, küllük, şekerlik, termos, ekmek sepeti (Eyüboğlu, Gül, Tezel, Varan)
+- [Mutfak El Aletleri](https://uygunmutfakekipmanlari.com/kategori/mutfak-el-aletleri/): rende, soyacak, hamburger presi, çırpma teli, et döveceği, sıkacak (Eyüboğlu, Boğaziçi)
+- [Isıtma ve Pişirme Ekipmanları](https://uygunmutfakekipmanlari.com/kategori/isitma-ve-pisirme-ekipmanlari/): set üstü ocak, kuzine, benmari, fritöz, pleyt ızgara, döner ekipmanı (Akcan, Ersöz, Üret)
+- [Fırın, Baklava & Künefe Tepsileri](https://uygunmutfakekipmanlari.com/kategori/firin-baklava-kunefe-tepsileri/): fırın, pasta, baklava ve künefe tepsileri
+- [Makine Yedek Parçaları](https://uygunmutfakekipmanlari.com/kategori/makine-yedek-parcalari/): kıyma makinesi bıçağı ve aynası, soğan makinesi bıçağı ve diğer parçalar (Akalın, Süpermikser, Özlem)
+- [Kepçe, Kevgir & Servis Aletleri](https://uygunmutfakekipmanlari.com/kategori/kepce-kevgir-servis-aletleri/): kepçe, kevgir, servis kaşığı, spatula, pilav ölçeği (Boğaziçi)
+- [Gastronom Küvetler](https://uygunmutfakekipmanlari.com/kategori/gastronom-kuvetler/): GN ölçülerinde çelik ve plastik küvet ve kapakları (Külsan, Üret, Gastroplast)
+- [Saklama, Taşıma & Hijyen](https://uygunmutfakekipmanlari.com/kategori/saklama-tasima-hijyen/): sefertası, mayonez kabı, alüminyum leğen, erzak arabası, sterilizör
+- [Çatal, Kaşık & Sofra Bıçağı](https://uygunmutfakekipmanlari.com/kategori/catal-kasik-sofra-bicagi/): servis ve sofra takımları
+- [Çay Ocağı, Semaver & Demlik](https://uygunmutfakekipmanlari.com/kategori/cay-ocagi-semaver-demlik/): çay ocağı, semaver, çay kazanı ve demlik
+- [Mutfak Makineleri](https://uygunmutfakekipmanlari.com/kategori/mutfak-makineleri/): soğan doğrama, hamur yoğurma, blender, narenciye ve nar sıkacağı, ayran makinesi (Süpermikser, Özlem)
+- [Bardak, Fincan & Sürahi](https://uygunmutfakekipmanlari.com/kategori/bardak-fincan-surahi/): bardak, fincan ve sürahi (Paşabahçe, Güral Porselen)
+- [Kesme & Servis Tahtaları](https://uygunmutfakekipmanlari.com/kategori/kesme-servis-tahtalari/): pide, pizza ve künefe tahtası, sahan altlığı, polietilen kesme tahtası (Cemalettin, RYS)
+- [Rezistans & Elektrik Parçaları](https://uygunmutfakekipmanlari.com/kategori/rezistans-elektrik-parcalari/): elektrikli mutfak cihazları için rezistans ve parçalar (Onur Rezistans)
+- [Güveç & Toprak Ürünler](https://uygunmutfakekipmanlari.com/kategori/guvec-toprak-urunler/): fırında pişirme ve servis için toprak güveç (Ercan Güveç)
+- [Mangal & Ocakbaşı](https://uygunmutfakekipmanlari.com/kategori/mangal-ocakbasi/): mangal, ocakbaşı, şiş, mangal teli (Kocataş, Tiryaki)
+- [Terazi & Tartı](https://uygunmutfakekipmanlari.com/kategori/terazi-tarti/): kasap, manav ve mutfak terazileri (Fener Terazi)
+
+## Optional
+
+- [Tamir](https://uygunmutfakekipmanlari.com/kategori/tamir/): onarım hizmeti kaydı
