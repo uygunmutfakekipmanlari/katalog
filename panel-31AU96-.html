@@ -541,7 +541,7 @@ function vFt(){var F=ftS(),L=ftVis(),n=Object.keys(F.sel).filter(function(k){ret
   return h+"</div>"}
 function ftRow(k){return(ftS().L||[]).filter(function(x){return x.ettn===k})[0]}
 function ftPdfAl(x){var F=ftS();if(F.pdf[x.ettn])return Promise.resolve(F.pdf[x.ettn]);
-  return api("ftPdf",{yon:x.yon,tur:x.tur,ettn:x.ettn}).then(function(r){var b=atob(r.b64),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);F.pdf[x.ettn]=u;return u})}
+  return api("ftPdf",{yon:x.yon,tur:x.tur,ettn:x.ettn}).then(function(r){var b=atob(r.b64),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);F.pdf[x.ettn]=u;(F.tp||(F.tp={}))[x.ettn]=r.tip;return u})}
 function ftAd(x){return String((x.no||x.ettn)+"_"+(x.karsi||"")).replace(/[^\wğüşöçıİĞÜŞÖÇ.-]+/g,"_").slice(0,80)+".pdf"}
 function ftSecili(){var F=ftS();return ftVis().filter(function(x){return F.sel[x.ettn]})}
 function ftSira(L,fn){var out=[],i=0;function nx(){if(i>=L.length)return Promise.resolve(out);var x=L[i++];toast("PDF alınıyor "+i+"/"+L.length);return ftPdfAl(x).then(function(u){out.push({x:x,u:u});return nx()})}return nx()}
@@ -556,8 +556,9 @@ function ftYazdir(){var L=ftSecili();if(!L.length)return;
   .then(function(u){var b=new Blob([u],{type:"application/pdf"}),url=URL.createObjectURL(b),f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:1px;height:1px;border:0";f.src=url;document.body.appendChild(f);
     f.onload=function(){setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(url,"_blank")}},300)};setTimeout(function(){f.remove();URL.revokeObjectURL(url)},120000)})
   .catch(function(e){toast(e.message,1)})}
+function ftTip(e){return(ftS().tp||{})[e]==="html"?"text/html;charset=utf-8":"application/pdf"}
 function ftGoster(k){var x=ftRow(k);if(!x)return;var w=window.open("","_blank");
-  ftPdfAl(x).then(function(u){var url=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));if(w)w.location.href=url;else window.open(url,"_blank")}).catch(function(e){if(w)w.close();toast(e.message,1)})}
+  ftPdfAl(x).then(function(u){var url=URL.createObjectURL(new Blob([u],{type:ftTip(x.ettn)}));if(w)w.location.href=url;else window.open(url,"_blank")}).catch(function(e){if(w)w.close();toast(e.message,1)})}
 // Stoğa ekle: kalem -> ürün eşleştirme (hatırlanan eşleşme ya da isim benzerliği önerisi), stoğa girecek adet, birim maliyet = satır tutarı (KDV hariç) / adet.
 function ftBenzer(ad,kod){var a=fold(ad).split(/[^a-z0-9]+/).filter(function(t){return t.length>1}),best=null,bs=0;if(!a.length&&!kod)return null;
   S.P.forEach(function(p){if(kod&&p.kod&&fold(p.kod)===fold(kod)){best=p;bs=9;return}if(bs>=9)return;
@@ -657,7 +658,7 @@ $("view").addEventListener("input",function(e){var t=e.target,k=t.dataset&&t.dat
   clearTimeout(S.fsT);if((v.length===10||v.length===11)&&v!==f.chk)S.fsT=setTimeout(function(){if(f.vkn===v&&S.fs===f){f.chk=v;fsQ(v)}},v.length===11?150:900)});
 $("view").addEventListener("click",function(e){var el=e.target.closest("[data-ef],[data-efd],[data-efi],[data-efp],#eftest,#efset,#efr,#efsave,#efmore");if(!el)return;var d=el.dataset;
   if(d.ef){var i=d.ef.indexOf(":");efGo(d.ef.slice(0,i),d.ef.slice(i+1))}
-  else if(d.efp){var w=window.open("","_blank");ftPdfAl({yon:"giden",tur:d.eft,ettn:d.efp}).then(function(u){var url=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));if(w)w.location.href=url;else window.open(url,"_blank")}).catch(function(x){if(w)w.close();toast(x.message,1)})}
+  else if(d.efp){var w=window.open("","_blank");ftPdfAl({yon:"giden",tur:d.eft,ettn:d.efp}).then(function(u){var url=URL.createObjectURL(new Blob([u],{type:ftTip(d.efp)}));if(w)w.location.href=url;else window.open(url,"_blank")}).catch(function(x){if(w)w.close();toast(x.message,1)})}
   else if(d.efi){var nd=prompt(d.efn+" e-Arşiv faturası QNB'de iptal edilecek. Bu geri alınamaz; satış kaydı değişmez, gerekirse aynı satışa yeniden fatura kesilebilir.\n\nİptal nedeni (isteğe bağlı) yazıp Tamam'a basın:","");if(nd===null)return;act(function(){return api("efIptal",{ettn:d.efi,neden:nd}).then(function(){toast(d.efn+" iptal edildi");return loadEF()})})}
   else if(d.efd)act(function(){return api("efDurum",{ettn:d.efd}).then(function(r){toast(r.durum);return loadEF()})});
   else if(el.id==="eftest")act(function(){return api("efTest").then(function(r){S.efT=r;render()})});
