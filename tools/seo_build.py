@@ -153,8 +153,23 @@ def page(title, desc, path, body, ld, img=None, ogtype="website"):
 """
 
 
+def dz(p):
+    return p["kat"] == "Çatal, Kaşık & Sofra Bıçağı"
+
+
+def pk(p):
+    return p["kat"] == "Tepsi, Tabak & Servis" and any(w in (p["ad"] + " " + (p["marka"] or "")).lower() for w in ("porselen", "thermoset", "termoset"))
+
+
+PKN = " 12'li paketlerde satılır."
+
+
+def birim(p):
+    return " / düzine" if dz(p) else ""
+
+
 def card(p):
-    pr = f"<em>{tl(p['fiyat'])} + KDV</em>" if p["fiyat"] > 0 else "<em>Fiyat için sorun</em>"
+    pr = f"<em>{tl(p['fiyat'])} + KDV{birim(p)}</em>" if p["fiyat"] > 0 else "<em>Fiyat için sorun</em>"
     return f'<li><a href="{p["url"]}"><img loading="lazy" src="{esc(relimg(p["img"]))}" alt="{esc(full(p))}"><span>{esc(full(p))}</span>{pr}</a></li>'
 
 
@@ -172,7 +187,7 @@ for p in P:
     kd = p["fiyat"] * (1 + KDV)
     title = f"{fn}{' ' + p['kod'] if p['kod'] and p['kod'].lower() not in fn.lower() else ''} Fiyatı | {NAME}"
     if p["fiyat"] > 0:
-        desc = f"{fn} fiyatı {tl(p['fiyat'])} + KDV ({tl(kd)} KDV dahil). {c} kategorisinde; online sipariş verin ya da Ümraniye mağazamızdan alın."
+        desc = f"{fn} {'düzine fiyatı' if dz(p) else 'fiyatı'} {tl(p['fiyat'])} + KDV ({tl(kd)} KDV dahil).{PKN if pk(p) else ''} {c} kategorisinde; online sipariş verin ya da Ümraniye mağazamızdan alın."
     else:
         desc = f"{fn}: güncel fiyat için WhatsApp'tan yazın. {c} kategorisinde; Ümraniye mağazamızdan ya da online sipariş."
     facts = ""
@@ -187,7 +202,7 @@ for p in P:
     if p["ek"]:
         facts += f"<dt>Not</dt><dd>{esc(p['ek'])}</dd>"
     facts += "<dt>Stok</dt><dd>" + ("Az kaldı" if p["stok"] == 2 else "Stokta") + "</dd>"
-    price = (f'<p class="pr">{tl(p["fiyat"])} <small>+ KDV · KDV dahil {tl(kd)}</small></p>' if p["fiyat"] > 0
+    price = (f'<p class="pr">{tl(p["fiyat"])} <small>+ KDV{birim(p)} · KDV dahil {tl(kd)}</small></p>' + ('<p>12\'li paketlerde satılır; adet 12 ve katları olarak seçilir.</p>' if pk(p) else '') if p["fiyat"] > 0
              else '<p class="pr">Fiyat için sorun</p>')
     wa = "https://wa.me/" + WA + "?text=" + urllib.request.quote(f"Merhaba, {fn} ({p['id']}) hakkında bilgi almak istiyorum.")
     rel = [x for x in bycat[c] if x is not p][:12]
