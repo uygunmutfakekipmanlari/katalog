@@ -1,6 +1,6 @@
 # Uygun Mutfak Ekipmanları
 
-> İstanbul Ümraniye'de (Alemdağ Caddesi) mağazası olan endüstriyel mutfak malzemesi satıcısı. Online katalogda 1.300'ü aşkın ürün, 20'yi aşkın kategori ve 50'yi aşkın marka var: tencere, tava, bıçak, çay ocağı, döner ocağı, GN küvet, tepsi, tabak, kıyma ve soğan makinesi, ocak ve makine yedek parçaları. Siparişler WhatsApp'tan (0532 603 8025) alınır; katalogdaki fiyatlar Türk lirası ve KDV hariçtir.
+> "Uygun Mutfak" ya da "Uygun Mutfakçı" olarak da bilinir. İstanbul Ümraniye'de, Dudullu'nun yanında (Alemdağ Caddesi) mağazası olan endüstriyel mutfak malzemesi satıcısı. Online katalogda 1.300'ü aşkın ürün, 20'yi aşkın kategori ve 50'yi aşkın marka var: tencere, tava, bıçak, çay ocağı, döner ocağı, GN küvet, tepsi, tabak, kıyma ve soğan makinesi, ocak ve makine yedek parçaları. Siparişler WhatsApp'tan (0532 603 8025) alınır; katalogdaki fiyatlar Türk lirası ve KDV hariçtir.
 
 Önemli notlar:
 
@@ -25,6 +25,16 @@
 
 - [Ana sayfa ve tüm ürünler](https://uygunmutfakekipmanlari.com/): aranabilir katalog (ürün adı, marka veya ürün kodu), sepet ve WhatsApp siparişi
 - [Site haritası](https://uygunmutfakekipmanlari.com/sitemap.xml): tüm kategori ve ürün sayfalarının listesi (ürün sayfaları `/urun/<ürün-adı>/` biçimindedir)
+
+## Konu sayfaları
+
+- [Dudullu mutfakçı](https://uygunmutfakekipmanlari.com/dudullu-mutfakci/)
+- [Ümraniye mutfakçı](https://uygunmutfakekipmanlari.com/umraniye-mutfakci/)
+- [Mutfak ekipmanları](https://uygunmutfakekipmanlari.com/mutfak-ekipmanlari/)
+- [Mutfak araç gereçleri ve mutfak aletleri](https://uygunmutfakekipmanlari.com/mutfak-arac-gerecleri/)
+- [Ucuz mutfak aletleri](https://uygunmutfakekipmanlari.com/ucuz-mutfak-aletleri/)
+- [Uygun züccaciye](https://uygunmutfakekipmanlari.com/zuccaciye/)
+- [Endüstriyel mutfak malzemeleri](https://uygunmutfakekipmanlari.com/endustriyel-mutfak-malzemeleri/)
 
 ## Kategoriler
 

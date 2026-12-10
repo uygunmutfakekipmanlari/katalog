@@ -234,7 +234,7 @@ for c in cats:
     l, u = bycat[c], "/kategori/" + CS[c] + "/"
     brands = sorted({x["marka"] for x in l if x["marka"]})
     pr = [x["fiyat"] for x in l if x["fiyat"] > 0]
-    title = f"{c} | Endüstriyel Mutfak Ekipmanları | {NAME}"
+    title = f"{c} Fiyatları | Dudullu, Ümraniye | {NAME}"
     desc = (f"{c}: {len(l)} ürün" + (f", {tl(min(pr))} + KDV'den başlayan fiyatlarla" if pr else "")
             + (f". Markalar: {', '.join(brands[:5])}" if brands else "") + ". Ümraniye mağazası ve online sipariş.")
     others = "".join(f'<li><a href="/kategori/{CS[x]}/">{esc(x)}</a></li>' for x in cats if x != c)
@@ -270,7 +270,10 @@ def faq(qs):
     return html_, ld
 
 
-STORE_LD = {"@context": "https://schema.org", "@type": "Store", "name": NAME, "url": SITE + "/", "image": SITE + "/logo.jpg",
+AREAS = ["Dudullu", "Ümraniye", "Çekmeköy", "Ataşehir", "Sancaktepe", "Anadolu Yakası"]
+STORE_LD = {"@context": "https://schema.org", "@type": "Store", "name": NAME, "alternateName": ["Uygun Mutfak", "Uygun Mutfakçı"],
+            "url": SITE + "/", "image": SITE + "/logo.jpg",
+            "areaServed": [{"@type": "Place", "name": a + ", İstanbul"} for a in AREAS],
             "telephone": ["+905326038025", "+902165900560"], "priceRange": "₺", "hasMap": MAPS,
             "address": {"@type": "PostalAddress", "streetAddress": "Necip Fazıl Mah. Alemdağ Cd. No: 868/A",
                         "addressLocality": "Ümraniye", "addressRegion": "İstanbul", "postalCode": "34773", "addressCountry": "TR"},
@@ -364,7 +367,7 @@ landing("/umraniye-mutfakci/",
         f"Google'da 4,9 puan. WhatsApp: {TEL1}.",
         "Ümraniye'de mutfakçı: Uygun Mutfak Ekipmanları",
         f'<p class="in">Ümraniye\'de güvenilir bir mutfakçı ya da mutfak malzemecisi arıyorsanız Alemdağ Caddesi\'ndeki mağazamıza '
-        f'bekleriz. Restoran, lokanta, kafe, pastane ve otel mutfakları için {len(P)} ürünü stokta tutuyor; tencere ve tavadan '
+        f'bekleriz; bölgede bizi "Uygun Mutfak" ya da "Uygun Mutfakçı" diye bilirler. Restoran, lokanta, kafe, pastane ve otel mutfakları için {len(P)} ürünü stokta tutuyor; tencere ve tavadan '
         f'çay ocağına, döner ocağından yedek parçaya kadar ihtiyacınızı aynı gün karşılıyoruz. Müşterilerimiz Google\'da bize '
         f'4,9 puan verdi. Ümraniye\'den Dudullu, Çekmeköy, Ataşehir, Sancaktepe ve tüm Anadolu Yakası\'na mutfak malzemesi gönderiyoruz.</p>'
         f'<dl><dt>Adres</dt><dd>{ADDR} · <a href="{MAPS}" rel="noopener">Yol tarifi</a></dd>'
@@ -373,6 +376,86 @@ landing("/umraniye-mutfakci/",
         f'<dt>Hizmetler</dt><dd>Mağazadan satış, adrese teslimat (aynı gün seçeneği), montaj, onarım</dd></dl>'
         + CTA + "<h2>Mağazamızda neler var</h2>" + catlinks([c for c in cats if c != "TAMİR"])
         + '<h2>Stoğu bol ürünler</h2><ul class="g">' + "".join(card(x) for x in P[:12]) + "</ul>" + fq,
+        [STORE_LD, fld])
+
+# 5) Dudullu mutfakçı ("dudullu mutfakçı", "dudullu mutfak ekipmanları", "dudullu mutfak malzemeleri", "dudullu züccaciye")
+EQUIP_CATS = ["Isıtma ve Pişirme Ekipmanları", "Mutfak Makineleri", "Çay Ocağı, Semaver & Demlik", "Mangal & Ocakbaşı",
+              "Gastronom Küvetler", "Fırın, Baklava & Künefe Tepsileri", "Terazi & Tartı"]
+ZUC_CATS = ["Tepsi, Tabak & Servis", "Bardak, Fincan & Sürahi", "Çatal, Kaşık & Sofra Bıçağı", "Sofra Aksesuarları",
+            "Saklama, Taşıma & Hijyen", "Güveç & Toprak Ürünler"]
+def pick(names, n):
+    l = []
+    for c in names:
+        l += [x for x in bycat.get(c, []) if x["fiyat"] > 0][:n]
+    return l
+fq, fld = faq([
+    ("Dudullu'ya yakın mısınız?", f"Evet. Mağazamız Alemdağ Caddesi üzerinde, Necip Fazıl Mahallesi'nde, Dudullu'nun hemen yanındadır: {ADDR}."),
+    ("Dudullu'ya teslimat yapıyor musunuz?", "Evet. Yukarı Dudullu, Aşağı Dudullu ve Dudullu OSB'deki işletmelere adrese teslimat yapıyoruz; aynı gün teslimat seçeneği var."),
+    ("Hangi ürünleri satıyorsunuz?", f"Mutfak ekipmanları, mutfak aletleri, züccaciye ve yedek parça: {len(P)} ürün. Tencere, tava, bıçak, ocak, çay ocağı, döner ocağı, GN küvet, porselen ve thermoset tabak, kıyma ve soğan makinesi."),
+    ("Çalışma saatleriniz nedir?", "Pazartesi–Cuma 09:00–18:30, Cumartesi 09:30–18:00. Pazar kapalıyız."),
+])
+landing("/dudullu-mutfakci/",
+        f"Dudullu Mutfakçı – Dudullu Mutfak Ekipmanları ve Malzemeleri | {NAME}",
+        f"Dudullu'da mutfakçı: {NAME} (Uygun Mutfakçı), Alemdağ Cd. 868/A. Mutfak ekipmanları, mutfak aletleri, züccaciye; "
+        f"{len(P)} ürün, Dudullu'ya aynı gün teslimat. WhatsApp: {TEL1}.",
+        "Dudullu mutfakçı: mutfak ekipmanları ve malzemeleri",
+        f'<p class="in">Dudullu\'da mutfakçı arıyorsanız Alemdağ Caddesi\'ndeki mağazamız Dudullu\'nun hemen yanında. {NAME} '
+        f'(bölgede bilinen adıyla Uygun Mutfak) Yukarı Dudullu, Aşağı Dudullu ve Dudullu OSB\'deki restoran, lokanta, kafe, fabrika yemekhanesi '
+        f've ev mutfaklarına {len(P)} ürünle hizmet veriyor: ocak, çay ocağı ve döner ocağı gibi mutfak ekipmanları, kepçe, bıçak ve süzgeç gibi '
+        f'mutfak aletleri, porselen ve thermoset tabak gibi züccaciye ürünleri ile ocak ve makine yedek parçaları. '
+        f'Fiyatlar KDV hariçtir; mağazadan alabilir ya da adrese teslimat isteyebilirsiniz.</p>'
+        f'<dl><dt>Adres</dt><dd>{ADDR} · <a href="{MAPS}" rel="noopener">Yol tarifi</a></dd>'
+        f'<dt>Telefon</dt><dd><a href="tel:+902165900560">{TEL2}</a></dd><dt>WhatsApp</dt><dd><a href="https://wa.me/{WA}">{TEL1}</a></dd>'
+        f'<dt>Saatler</dt><dd>Pzt–Cum 09:00–18:30 · Cmt 09:30–18:00 · Pazar kapalı</dd>'
+        f'<dt>Hizmetler</dt><dd>Mağazadan satış, Dudullu\'ya adrese teslimat (aynı gün seçeneği), montaj, onarım</dd></dl>'
+        + CTA + '<h2>Dudullu mutfak ekipmanları</h2><ul class="g">' + "".join(card(x) for x in pick(EQUIP_CATS, 2)) + "</ul>"
+        + '<h2>Mutfak aletleri</h2><ul class="g">' + "".join(card(x) for x in pick(TOOL_CATS, 2)) + "</ul>"
+        + '<h2>Züccaciye</h2><ul class="g">' + "".join(card(x) for x in pick(ZUC_CATS, 2)) + "</ul>"
+        + "<h2>Tüm kategoriler</h2>" + catlinks([c for c in cats if c != "TAMİR"]) + fq,
+        [STORE_LD, fld])
+
+# 6) Mutfak ekipmanları ("mutfak ekipmanları", "restoran mutfak ekipmanları", "endüstriyel mutfak ekipmanları")
+sec, neq = "", 0
+for c in EQUIP_CATS:
+    if c in bycat:
+        neq += len(bycat[c])
+        sec += f'<h2><a href="/kategori/{CS[c]}/">{esc(c)}</a> <small>({len(bycat[c])} ürün)</small></h2><ul class="g">' + "".join(card(x) for x in bycat[c][:8]) + "</ul>"
+fq, fld = faq([
+    ("Restoran açıyorum, tüm mutfak ekipmanını sizden alabilir miyim?", "Evet. Ocak, çay ocağı, döner ocağı, benmari, mutfak makineleri, GN küvet ve tüm mutfak aletleriyle yeni işletmenin mutfağını tek seferde hazırlıyoruz; montaj da yapıyoruz."),
+    ("Ekipmanlar LPG mi doğalgaz mı?", "Gazlı ürünlerin çoğunun LPG ve doğalgaz modeli var; siparişte gaz tipini belirtin."),
+    ("Yedek parça ve tamir var mı?", "Evet. Ocak, çay kazanı ve makine yedek parçaları stokta; onarım hizmeti veriyoruz."),
+])
+landing("/mutfak-ekipmanlari/",
+        f"Mutfak Ekipmanları Fiyatları – Restoran ve Endüstriyel Mutfak Ekipmanları | {NAME}",
+        f"Mutfak ekipmanları: ocak, çay ocağı, döner ocağı, benmari, fritöz, kıyma ve soğan makinesi, GN küvet; {neq} ürün güncel fiyatlarla. "
+        f"Dudullu/Ümraniye mağazası, montaj ve yedek parça.",
+        "Mutfak ekipmanları",
+        f'<p class="in">Restoran, lokanta, kafe, döner salonu ve otel mutfakları için mutfak ekipmanları: set üstü ocaklar, kuzine, benmari, '
+        f'fritöz ve pleyt ızgaradan çay ocağı ve semavere, kıyma ve soğan makinesinden GN küvete kadar {neq} ürün. Akcan, Ersöz, Üret, '
+        f'Özlem, Külsan gibi markalarla çalışıyoruz; montaj, onarım ve yedek parça da bizden. Fiyatlar KDV hariçtir.</p>'
+        + CTA + sec + "<h2>Diğer kategoriler</h2>" + catlinks([c for c in cats if c not in EQUIP_CATS and c != "TAMİR"]) + fq,
+        [STORE_LD, fld])
+
+# 7) Züccaciye ("uygun züccaciye", "toptan züccaciye", "ümraniye/dudullu züccaciye")
+sec, nz = "", 0
+for c in ZUC_CATS:
+    if c in bycat:
+        nz += len(bycat[c])
+        sec += f'<h2><a href="/kategori/{CS[c]}/">{esc(c)}</a> <small>({len(bycat[c])} ürün)</small></h2><ul class="g">' + "".join(card(x) for x in bycat[c][:8]) + "</ul>"
+fq, fld = faq([
+    ("Toptan züccaciye satıyor musunuz?", "Evet. Porselen ve thermoset tabaklar 12'li paketlerle, çatal-kaşık-bıçak düzineyle satılır; çok adetli alımda WhatsApp'tan fiyat isteyin."),
+    ("Ev için de alabilir miyim?", "Evet, herkese aynı fiyatla satıyoruz; tek ürün de alabilirsiniz (tabaklar 12'li pakettir)."),
+    ("Mağazanız nerede?", f"{ADDR}, Dudullu'nun hemen yanında."),
+])
+landing("/zuccaciye/",
+        f"Uygun Züccaciye – Porselen Tabak, Bardak, Çatal Kaşık, Tepsi | Dudullu, Ümraniye | {NAME}",
+        f"Uygun züccaciye: porselen ve thermoset tabak, bardak, fincan, çatal-kaşık-bıçak, tepsi ve sofra aksesuarları; {nz} ürün. "
+        f"Toptan ve perakende, Dudullu/Ümraniye mağazası.",
+        "Uygun züccaciye",
+        f'<p class="in">Uygun fiyatlı züccaciye arıyorsanız: Güral Porselen ve Külsan thermoset tabaklar, Gültaş melamin, bardak, fincan, '
+        f'sürahi, çatal-kaşık-bıçak takımları, tepsi, tuzluk, peçetelik ve saklama kapları dahil {nz} ürün. Restoran ve kafeler için '
+        f'toptan, ev için perakende satıyoruz. Fiyatlar KDV hariçtir; çatal-kaşık-bıçak fiyatları düzine, porselen ve thermoset tabaklar 12\'li pakettir.</p>'
+        + CTA + sec + "<h2>Diğer kategoriler</h2>" + catlinks([c for c in cats if c not in ZUC_CATS and c != "TAMİR"]) + fq,
         [STORE_LD, fld])
 
 # Açılış sayfaları birbirine bağlanır
