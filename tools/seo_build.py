@@ -462,10 +462,45 @@ landing("/zuccaciye/",
 lnk = '<h2>İlgili sayfalar</h2><ul class="ct">' + "".join(f'<li><a href="{u}">{esc(h)}</a></li>' for u, h in LANDING) + "</ul>"
 out = [(u, s.replace("</div></main>", lnk + "</div></main>", 1) if u in dict(LANDING) else s) for u, s in out]
 
+# ---------- eski ürün adresleri ----------
+# Kalkan ya da adı değişen ürünün eski /urun/<slug>/ adresi 404 olmasın: aynı kodlu ürün
+# varsa ona, yoksa son bilinen kategorisine, o da yoksa ana sayfaya yönlendiren noindex sayfa.
+EJ = os.path.join(ROOT, "tools", "eski_urunler.json")
+eski = json.load(open(EJ, encoding="utf-8")) if os.path.exists(EJ) else {}
+udir = os.path.join(ROOT, "urun")
+if os.path.isdir(udir):
+    for s in os.listdir(udir):
+        f = os.path.join(udir, s, "index.html")
+        if os.path.exists(f) and "noindex" not in read(f)[:3000]:
+            m = re.search(r'class="cr">.*?href="/kategori/([^/"]+)/"', read(f))
+            if m:
+                eski[s] = m.group(1)
+cur = {p["slug"] for p in P}
+byid = {p["slug"].split("-", 1)[0]: p["url"] for p in P}
+catslugs = set(CS.values())
+
+
+def yonlendir(hedef):
+    h = esc(SITE + hedef)
+    return (f'<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>{NAME}</title>'
+            f'<meta name="robots" content="noindex,follow"><link rel="canonical" href="{h}">'
+            f'<meta http-equiv="refresh" content="0; url={h}"></head><body>'
+            f'<p>Bu ürün sayfası taşındı: <a href="{h}">{h}</a></p>'
+            f'<script>location.replace({json.dumps(hedef)})</script></body></html>\n')
+
+
+yon = []
+for s, cs in sorted(eski.items()):
+    if s in cur:
+        continue
+    hedef = byid.get(s.split("-", 1)[0]) or ("/kategori/" + cs + "/" if cs in catslugs else "/")
+    yon.append(("/urun/" + s + "/", yonlendir(hedef)))
+json.dump(dict(sorted(eski.items())), open(EJ, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+
 # ---------- yaz ----------
 for d in ("urun", "kategori"):
     shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
-for u, s in out:
+for u, s in out + yon:
     write(u.strip("/") + "/index.html", s)
 
 urls = [("/", "1.0")] + [(u, "0.9") for u, _ in LANDING] + [("/kategori/" + CS[c] + "/", "0.8") for c in cats] + [(p["url"], "0.6") for p in P]
@@ -485,4 +520,4 @@ m = re.search(r'(<details class="all"><summary>.*?</summary>)(.*?)(</details>)',
 new = INDEX[:m.start()] + m.group(1) + "".join(parts) + m.group(3) + INDEX[m.end():]
 if new != INDEX:
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8", newline="").write(new)
-print(f"{len(P)} ürün, {len(cats)} kategori sayfası, sitemap {len(urls)} adres")
+print(f"{len(P)} ürün, {len(cats)} kategori sayfası, sitemap {len(urls)} adres, {len(yon)} eski adres yönlendirmesi")
