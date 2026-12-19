@@ -42,6 +42,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .util a:hover{text-decoration:underline}
 .util .ico{width:14px;height:14px}
 .util .sp{margin-left:auto}
+/* online satış kapalıyken duyuru (body.shopon iken gizli) */
+.ann{background:var(--red);color:#fff;font-size:14px;line-height:1.4;text-align:center;padding:8px 14px}
+.ann b{font-weight:700}.ann a{color:#fff;font-weight:700}
+body.shopon .ann,body.shopon .csoon{display:none}
+.csoon{font-size:13.5px;line-height:1.45;background:#FFF6E5;border:1px solid #F0C36D;border-radius:6px;padding:10px 12px;color:var(--ink)}
+.csoon b{display:block;margin-bottom:3px;font-size:14.5px}.csoon a{color:var(--red);font-weight:700}
 
 /* başlık */
 .hd{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
@@ -602,6 +608,7 @@ body.fopen .ov{display:block}
 <symbol id="i-l" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
 <symbol id="i-r" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 </svg>
+<div class="ann" role="note"><b>Online alışveriş çok yakında!</b> O zamana kadar tüm ürünlerimiz Ümraniye mağazamızda sizi bekliyor. <a href="#kurumsal/iletisim">Mağazaya nasıl gelirim?</a></div>
 <div class="util"><div class="in">
 <a href="https://maps.app.goo.gl/PDfty8vGmhS6p3137" target="_blank" rel="noopener" class="hide-s"><svg class="ico"><use href="#i-pin"/></svg>Alemdağ Cd. No: 868/A, Ümraniye</a>
 <span class="hide-s">Tüm fiyatlar KDV hariçtir</span>
@@ -728,7 +735,7 @@ body.fopen .ov{display:block}
 </article>
 <article class="cpg" id="cp-siparis">
 <h1>Sipariş ve teslimat</h1>
-<p class="lead soff">Siparişler WhatsApp üzerinden alınır. Sitede ödeme yapılmaz, kart bilgisi istenmez.</p>
+<p class="lead soff">Online alışveriş sistemimiz çok yakında açılıyor. O zamana kadar alışverişinizi Ümraniye mağazamızdan yapabilir ya da sepetinizi WhatsApp'tan gönderip ürünleri ayırtabilirsiniz. Sitede ödeme yapılmaz, kart bilgisi istenmez.</p>
 <div class="son"><p class="lead">Fiyatı yazan ürünleri sitede kartla satın alabilir ya da siparişinizi WhatsApp'tan gönderebilirsiniz.</p>
 <h2>Online sipariş</h2>
 <ol class="csteps">
@@ -753,7 +760,7 @@ body.fopen .ov{display:block}
 <li>İsterseniz montaj hizmeti de veriyoruz.</li>
 </ul>
 <h2>Ödeme</h2>
-<p>Mağazada banka kartı ve kredi kartı kabul edilir. Sitede ödeme alınmaz.</p>
+<p>Mağazada nakit, banka kartı ve kredi kartı kabul edilir; havale/EFT ile de ödeyebilirsiniz. Sitede ödeme alınmaz.</p>
 <h2>Fiyatlar</h2>
 <ul>
 <li>Katalogdaki tüm fiyatlar KDV hariçtir.</li>
@@ -907,6 +914,7 @@ body.fopen .ov{display:block}
 <div class="df">
 <div class="tot"><span id="ctl">Toplam (KDV hariç)</span><b id="ct">0 ₺</b></div>
 <div class="tkdv"><span id="ctkl">KDV dahil (%20)</span><span id="ctk">0 ₺</span></div>
+<div class="csoon" id="csoon"><b>Online alışveriş sistemimiz çok yakında açılıyor 🙌</b>Şimdilik alışverişinizi mağazamızdan yapabilirsiniz; ürünleri yerinde görür, ihtiyacınıza en uygununu birlikte seçeriz. Sepetinizi WhatsApp'tan gönderin, ürünleri sizin için hazırlayıp ayıralım. Ödeme mağazada nakit ya da kartla veya havale/EFT ile.<br><a href="https://maps.app.goo.gl/PDfty8vGmhS6p3137" target="_blank" rel="noopener">Alemdağ Cd. No: 868/A, Ümraniye</a> · Pzt–Cum 09:00–18:30, Cmt 09:30–18:00</div>
 <div class="nt" id="cn2"></div>
 <div class="cmem" id="cmem"></div>
 <input id="cname" placeholder="Adınız soyadınız ya da firma (isteğe bağlı)" aria-label="Ad soyad ya da firma">
