@@ -1516,7 +1516,7 @@ function sendOrder(){
   var it=items();if(!it.length)return;var sum=0,L=["Merhaba, sipariş vermek istiyorum:",""];
   it.forEach(function(x,i){var p=x.p;L.push((i+1)+") "+p[1]+(p[2]?" ("+p[2]+")":"")+(p[3]?" - Kod: "+p[3]:""));
     if(p[6]>0){var u=pr(p);sum+=u*x.q;L.push("   "+x.q+" "+unitW(p)+" x "+money(u)+(u<p[6]?" (indirimli)":"")+" = "+money(r2(u*x.q)))}else L.push("   "+x.q+" "+unitW(p)+" - fiyat sorulacak")});
-  L.push("");if(sum>0)L.push("Toplam (KDV hariç, fiyatı belirtilen ürünler): "+money(sum));
+  L.push("");if(sum>0){var tg=totals(it);if(it.some(function(x){return !(x.p[6]>0)}))L.push("Fiyatı belirtilen ürünlerin toplamı:");L.push("KDV hariç: "+money(tg.sub));L.push("KDV (%"+Math.round(KDV*100)+"): "+money(tg.kdv));L.push("KDV dahil: "+money(tg.gr))}
   var nm=$("cname").value.trim(),nt=$("cnote").value.trim();if(SHOP){nt="";nm=ME?(((ME.ad||"")+" "+(ME.soyad||"")).trim()+(ME.firma?" / "+ME.firma:"")):""}
   if(nm)L.push("Ad/Firma: "+nm);if(nt)L.push("Not: "+nt);
   window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(L.join("\n")),"_blank");
