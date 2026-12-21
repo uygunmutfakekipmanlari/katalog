@@ -279,12 +279,12 @@ function edForm(k){var f=S.ef||{},h='<div class="edb"><b>Bilgileri düzenle</b><
   return h+'<div class="qbt"><button class="g" id="edd" style="margin-right:auto;color:#A80B14" title="Yalnız hiç hareketi olmayan kayıt silinir">'+dl+'</button><button class="g" id="edx">Vazgeç</button><button id="eds">Kaydet</button></div></div>'}
 function lb(t,inp){return'<label class="mut" style="display:block">'+t+inp+"</label>"}
 function vSale(){var c=calc(),E=S.edS,LK=E&&E.lock?" disabled":"";
-  var h=seBanner();if(!(E&&E.lock))h+='<div class="box"><h3>Ürün ara</h3><div class="cpr"><div class="xw" style="flex:1;min-width:0"><input id="q" placeholder="Ürün adı, marka veya kod..." value="'+esc(S.q)+'"><button class="g xb" id="qx" title="Temizle" style="'+(S.q?"":"display:none")+'">×</button></div><button class="k" id="spb" style="flex:none;white-space:nowrap">'+(S.spO?"Kapat":"+ Ürün ekle")+'</button></div>'+(S.spO?'<div class="edb" style="margin-top:10px"><b>Yeni ürün (kaydedince sepete eklenir)</b>'+pForm()+lists()+"</div>":"")+'<div id="qres">'+saleRes()+"</div></div>";
+  var h=seBanner();if(!(E&&E.lock))h+='<div class="box"><h3>Ürün ara</h3><div class="cpr"><div class="xw" style="flex:1;min-width:0"><input id="q" placeholder="Ürün adı, marka veya kod..." value="'+esc(S.q)+'"><button class="g xb" id="qx" title="Temizle" style="'+(S.q?"":"display:none")+'">×</button></div><button class="k" id="spb" style="flex:none;white-space:nowrap">'+(S.spO?"Kapat":"+ Ürün ekle")+'</button>'+(E?'':'<button class="g" id="tku" style="flex:none;white-space:nowrap" title="Daha önce oluşturulan teklif görselini (PNG/JPEG) yükleyin; ürünler, adetler ve teklif fiyatları sepete gelir">Tekliften yükle</button><input type="file" id="tkf" accept="image/*" hidden>')+'</div>'+(S.spO?'<div class="edb" style="margin-top:10px"><b>Yeni ürün (kaydedince sepete eklenir)</b>'+pForm()+lists()+"</div>":"")+'<div id="qres">'+saleRes()+"</div></div>";
   h+='<div class="box"><h3>Sepet'+(E?' <span class="mut" style="font-size:15px;font-family:Barlow">· '+esc(E.no)+'</span>':'')+'</h3>'+(S.iref?'<div class="mut" style="background:#FFF4D6;border-radius:6px;padding:6px 8px;margin-bottom:6px">'+esc(S.iref.no)+' satışından iade · '+esc(S.iref.ad)+' en çok '+esc(S.iref.max)+' adet <button class="g" id="irx" style="padding:1px 8px;font-size:12px">bağlantıyı kaldır</button></div>':"")+(S.cart.length?S.cart.map(function(l,i){return'<div class="row">'+thumb(l)+'<div class="n">'+esc(l.ad)+'</div><input class="cl" type="number" min="0" step="any" data-q="'+i+'" value="'+l.qty+'" aria-label="Adet"'+LK+'><input class="pr" type="number" min="0" step="any" data-pr="'+i+'" value="'+l.price+'" aria-label="Birim fiyat (KDV hariç)"'+LK+'><span class="p" id="lt'+i+'">'+m(l.qty*l.price)+'</span>'+(LK?'':'<button class="g" data-del="'+i+'" title="Kalemi sepetten çıkar" aria-label="Kalemi çıkar">×</button>')+'</div>'}).join(""):'<span class="mut">Sepet boş. Yukarıdan ürün arayıp ekleyin.</span>')+"</div>";
   h+='<div class="box">'+(E?seFatura():'<label style="display:flex;gap:8px;align-items:center;margin-bottom:10px;cursor:pointer"><input type="checkbox" id="fsw" style="width:auto"'+(S.fsO?" checked":"")+'><b>Faturalı satış</b><span class="mut">e-Fatura / e-Arşiv, satışla birlikte kesilir</span></label>')+'<div class="g2">'+(S.fsO&&!E?fsFrm():custPick(LK))+
    '<div><span class="mut">Kaynak</span><select id="src">'+["Dükkan","WhatsApp/Site"].map(function(o){return"<option"+(S.src===o?" selected":"")+">"+o+"</option>"}).join("")+'</select></div></div>'+payBlock()+'<br><div class="g2"><div><span class="mut">Satış tarihi</span><input id="sd" type="date" max="'+today()+'" value="'+esc(S.sd||today())+'"'+LK+'></div><div><span class="mut">Not</span><input id="nt" placeholder="İsteğe bağlı" value="'+esc(S.nt)+'"></div></div>'+((S.sd&&S.sd!==today()&&!E)?'<span class="mut" style="color:#b26a00">Geriye dönük kayıt: '+esc(S.sd)+'</span>':'')+
    '<div class="tot"><div class="ts"><span>Ara toplam (KDV hariç)</span><b id="t1">'+m(c.a)+'</b></div><div class="ts"><span>KDV</span><b id="t2">'+m(c.k)+'</b></div>'+
-   '<div class="gt"><span>Genel toplam</span><b id="tt">'+m(c.g)+'</b></div><div style="display:flex;gap:10px;width:100%">'+(E?'<button id="sex" style="flex:none;min-height:54px;padding:0 16px;background:transparent;border:1.5px solid rgba(255,255,255,.75);color:#fff">Vazgeç</button>':'')+'<button id="save" style="flex:1;width:auto"'+(S.cart.length?"":" disabled")+'>'+saveTx()+'</button><button id="tkl" title="Sepetten kartvizitli teklif görseli oluşturur ve panoya kopyalar" style="flex:none;min-height:54px;padding:0 16px;font-size:14px;background:transparent;border:1.5px solid rgba(255,255,255,.75);color:#fff"'+(S.cart.length?"":" disabled")+'>Teklif oluştur</button></div></div></div>';
+   '<div class="gt"><span>Genel toplam'+(c.k>0?" (KDV dahil)":"")+'</span><b id="tt">'+m(c.g)+'</b>'+(S.cart.length&&!LK?tdKutu(c):'')+'</div><div style="display:flex;gap:10px;width:100%">'+(E?'<button id="sex" style="flex:none;min-height:54px;padding:0 16px;background:transparent;border:1.5px solid rgba(255,255,255,.75);color:#fff">Vazgeç</button>':'')+'<button id="save" style="flex:1;width:auto"'+(S.cart.length?"":" disabled")+'>'+saveTx()+'</button><button id="tkl" title="Sepetten kartvizitli teklif görseli oluşturur ve panoya kopyalar" style="flex:none;min-height:54px;padding:0 16px;font-size:14px;background:transparent;border:1.5px solid rgba(255,255,255,.75);color:#fff"'+(S.cart.length?"":" disabled")+'>Teklif oluştur</button></div></div></div>';
   return h;
 }
 // Teklif: sepetten kartvizitli teklif görseli (PNG) üretir, panoya kopyalar
@@ -292,9 +292,9 @@ var FIRMA={ad:"UYGUN MUTFAK EKİPMANLARI",alt:"Endüstriyel mutfak ve bulaşıkh
 function tkMus(){if(S.fsO&&S.fs){var f=S.fs,n=f.unvan||((f.ad||"")+" "+(f.soyad||"")).trim();if(n)return n}var c=S.sc&&S.C.filter(function(x){return x.no===S.sc})[0];return c?c.ad:""}
 function tkBirim(l){var p=S.P.filter(function(x){return x.id===l.id})[0];return p&&p.kat==="Çatal, Kaşık & Sofra Bıçağı"?"Düzine":"Adet"}
 function tkVeri(){var kr=S.kr===""||S.kr===undefined||S.kr===null?20:Number(S.kr)||0,a=0,d=new Date(),p2=function(n){return("0"+n).slice(-2)};
-  var sat=S.cart.map(function(l){var q=Number(l.qty)||0,f=Number(l.price)||0,t=Math.round(q*f*100)/100;a+=t;return{ad:l.ad,q:q,b:tkBirim(l),f:f,t:t}});
+  var sat=S.cart.map(function(l){var q=Number(l.qty)||0,f=Number(l.price)||0,t=Math.round(q*f*100)/100;a+=t;return{id:l.id,ad:l.ad,q:q,b:tkBirim(l),f:f,t:t}});
   a=Math.round(a*100)/100;var k=Math.round(a*kr)/100;
-  return{sat:sat,a:a,kr:kr,k:k,g:Math.round((a+k)*100)/100,mus:tkMus(),tarih:p2(d.getDate())+"."+p2(d.getMonth()+1)+"."+d.getFullYear(),no:"TK-"+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+"-"+p2(d.getHours())+p2(d.getMinutes())}}
+  return{sat:sat,a:a,kr:kr,k:k,g:Math.round((a+k)*100)/100,mus:tkMus(),c:S.sc||"",tarih:p2(d.getDate())+"."+p2(d.getMonth()+1)+"."+d.getFullYear(),no:"TK-"+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+"-"+p2(d.getHours())+p2(d.getMinutes())}}
 function tkLogo(){return new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src="logo.jpg"})}
 function tkCiz(v,logo){var W=1240,P=70,F="Arial, Helvetica, sans-serif",cv=document.createElement("canvas"),x=cv.getContext("2d");
   function sat(t,w,font){x.font=font;var r=[],s="";String(t).split(/\s+/).forEach(function(k){var y=s?s+" "+k:k;if(x.measureText(y).width>w&&s){r.push(s);s=k}else s=y});if(s)r.push(s);return r}
@@ -327,9 +327,12 @@ function tkCiz(v,logo){var W=1240,P=70,F="Arial, Helvetica, sans-serif",cv=docum
     if(!t[2]){x.fillStyle="#ddd";x.fillRect(bx,y-1,520,1)}});
   // notlar
   y+=50;x.textAlign="left";x.fillStyle="#555";x.font="20px "+F;["* Teklifimiz 7 gün süreyle geçerlidir.","* Fiyatlar Türk lirasıdır; birim fiyatlara KDV dahil değildir, KDV toplamda ayrıca gösterilmiştir."].forEach(function(t,i){x.fillText(t,P,y+i*30)});
-  x.fillStyle="#c8102e";x.fillRect(P,H-60,W-2*P,3);x.fillStyle="#777";x.font="18px "+F;x.textAlign="center";x.fillText(FIRMA.kisi+"  ·  "+FIRMA.tel+"  ·  "+FIRMA.web,W/2,H-28);
+  tkSerit(x,v.no,H);x.fillStyle="#c8102e";x.fillRect(P,H-60,W-2*P,3);x.fillStyle="#777";x.font="18px "+F;x.textAlign="center";x.fillText(FIRMA.kisi+"  ·  "+FIRMA.tel+"  ·  "+FIRMA.web,W/2,H-28);
   return cv}
-function tkBlob(){var v=tkVeri();return tkLogo().then(function(lg){var cv=tkCiz(v,lg);S.tkImg=cv.toDataURL("image/png");S.tkNo=v.no;return tkDB(S.tkImg)})}
+function tkPaket(v){return{v:1,no:v.no,c:v.c,mus:v.mus,kr:v.kr,k:v.sat.map(function(l){return[l.id,l.q,l.f,l.ad]})}}
+function tkBlob(){var v=tkVeri(),pk=tkPaket(v);
+  api("tkKaydet",pk).catch(function(e){toast("Teklif Teklifler sayfasına kaydedilemedi ("+e.message+"). İndirilen PNG kalemleri yine taşır.",1)});
+  return tkLogo().then(function(lg){var cv=tkCiz(v,lg),u8=pngYaz(du2u8(cv.toDataURL("image/png")),TKK,encodeURIComponent(JSON.stringify(pk)));S.tkImg=u82du(u8);S.tkNo=v.no;return new Blob([u8],{type:"image/png"})})}
 function tkDB(u){var b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:"image/png"})}
 function tkModal(durum){var o=$("tkm");if(!o){o=document.createElement("div");o.id="tkm";o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px";document.body.appendChild(o);o.addEventListener("click",function(e){if(e.target===o||e.target.id==="tkx")o.remove();else if(e.target.id==="tkc")tkKopya()})}
   o.innerHTML='<div style="background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden"><div id="tkt" style="padding:12px 16px;font-weight:600">'+esc(durum)+'</div><div style="overflow:auto;background:#eee;padding:10px;flex:1">'+(S.tkImg?'<img src="'+S.tkImg+'" alt="Teklif" style="width:100%;display:block;box-shadow:0 1px 4px rgba(0,0,0,.2)">':'<span class="mut">Hazırlanıyor…</span>')+'</div><div style="display:flex;gap:8px;padding:12px 16px;justify-content:flex-end;flex-wrap:wrap"><button class="g" id="tkx">Kapat</button><a class="g" id="tkd" download="'+esc((S.tkNo||"teklif")+".png")+'" href="'+(S.tkImg||"#")+'" style="text-decoration:none;padding:8px 14px;border:1px solid #ccc;border-radius:8px;color:inherit">İndir (PNG)</a><button id="tkc">Tekrar kopyala</button></div></div>'}
@@ -339,6 +342,93 @@ function teklif(){if(!S.cart.length)return toast("Önce sepete ürün ekleyin",1
   tkModal("Teklif hazırlanıyor…");pb.then(function(){tkModal(durum||"Panoya kopyalanıyor…")});
   try{if(!navigator.clipboard||!window.ClipboardItem)throw 0;navigator.clipboard.write([new ClipboardItem({"image/png":pb})]).then(function(){son(1)},function(){son(0)})}catch(e){son(0)}}
 function tkKopya(){if(!S.tkImg)return;var pb=Promise.resolve(tkDB(S.tkImg));try{navigator.clipboard.write([new ClipboardItem({"image/png":pb})]).then(function(){toast("Teklif panoya kopyalandı")},function(){toast("Panoya kopyalanamadı",1)})}catch(e){toast("Panoya kopyalanamadı",1)}}
+// ---- Tekliften satış (2026-12-21) ----
+// Teklif görseli kalemleri iki yolla taşır: PNG içinde tEXt "UygunTeklif" (indirilen dosya) ve alt kenardaki kod şeridi (yalnız TK no;
+// WhatsApp'ın JPEG'e çevirdiği görselde de okunur). Kalemler ayrıca Teklifler sayfasında TK no ile durur.
+var TKK="UygunTeklif",TKS={x:70,c:12,y:104,h:18};
+function tkBits(no){var d=String(no).replace(/\D/g,"");if(d.length!==12)return null;var b="1011",s=0;
+  for(var i=0;i<12;i++){var n=+d[i];s+=n*(i+3);b+=("000"+n.toString(2)).slice(-4)}return b+("0000000"+(s%251).toString(2)).slice(-8)+"1101"}
+function tkBitsNo(b){if(b.length!==64||b.slice(0,4)!=="1011"||b.slice(-4)!=="1101")return null;var d="",s=0;
+  for(var i=0;i<12;i++){var n=parseInt(b.substr(4+i*4,4),2);if(n>9)return null;d+=n;s+=n*(i+3)}
+  if(parseInt(b.substr(52,8),2)!==s%251)return null;return"TK-"+d.slice(0,8)+"-"+d.slice(8)}
+function tkSerit(x,no,H){var b=tkBits(no);if(!b)return;x.fillStyle="#222";for(var j=0;j<b.length;j++)if(b[j]==="1")x.fillRect(TKS.x+j*TKS.c,H-TKS.y,TKS.c,TKS.h)}
+// Görselin altındaki şeridi okur; görsel küçültülmüş olabilir (oran genişlikten), kırpılmışsa okunamaz
+function tkSeritOku(img){var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=w/1240,cv=document.createElement("canvas");cv.width=w;cv.height=h;
+  var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(img,0,0);
+  var px=function(X,Y){X=Math.max(1,Math.min(w-2,Math.round(X)));Y=Math.max(1,Math.min(h-2,Math.round(Y)));var d=x.getImageData(X-1,Y-1,3,3).data,l=0;for(var i=0;i<d.length;i+=4)l+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;return l/9};
+  for(var k=0;k<=12;k++){var off=(k%2?1:-1)*Math.ceil(k/2)*2,Y=h-(TKS.y-TKS.h/2+off)*s,b="";
+    for(var j=0;j<64;j++)b+=px((TKS.x+j*TKS.c+TKS.c/2)*s,Y)<128?"1":"0";
+    var no=tkBitsNo(b);if(no)return no}
+  return null}
+var CRCT=null;function crc32(u){if(!CRCT){CRCT=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c>>>0}}
+  var r=-1;for(var i=0;i<u.length;i++)r=CRCT[(r^u[i])&255]^(r>>>8);return(r^-1)>>>0}
+function du2u8(u){var b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function u82du(a){var s="";for(var i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return"data:image/png;base64,"+btoa(s)}
+// IHDR'den hemen sonra tEXt parçası ekler (metin ASCII olmalı)
+function pngYaz(u8,key,txt){var t=key+"\0"+txt,L=t.length,ch=new Uint8Array(12+L),dv=new DataView(ch.buffer);dv.setUint32(0,L);ch.set([116,69,88,116],4);
+  for(var i=0;i<L;i++)ch[8+i]=t.charCodeAt(i)&255;dv.setUint32(8+L,crc32(ch.subarray(4,8+L)));
+  var o=new Uint8Array(u8.length+ch.length);o.set(u8.subarray(0,33));o.set(ch,33);o.set(u8.subarray(33),33+ch.length);return o}
+function pngOku(u8,key){if(u8.length<8||u8[0]!==137||u8[1]!==80||u8[2]!==78||u8[3]!==71)return null;var dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),p=8;
+  while(p+12<=u8.length){var L=dv.getUint32(p),ty=String.fromCharCode(u8[p+4],u8[p+5],u8[p+6],u8[p+7]);
+    if(ty==="tEXt"&&p+8+L<=u8.length){var s="";for(var i=0;i<L;i++)s+=String.fromCharCode(u8[p+8+i]);var z=s.indexOf("\0");if(s.slice(0,z)===key)return s.slice(z+1)}
+    if(ty==="IEND")break;p+=12+L}
+  return null}
+function tkNoDuz(g){var d=String(g||"").replace(/\D/g,"");return d.length===12?"TK-"+d.slice(0,8)+"-"+d.slice(8):""}
+function tkDosya(f){if(!f)return;var rd=new FileReader();
+  rd.onload=function(){var d=null,t=pngOku(new Uint8Array(rd.result),TKK);if(t){try{d=JSON.parse(decodeURIComponent(t))}catch(e){d=null}}
+    if(d&&d.k&&d.k.length)return tkSepet(d,"görselden");
+    var url=URL.createObjectURL(f),im=new Image(),bitir=function(no){URL.revokeObjectURL(url);tkNoIle(no)};
+    im.onload=function(){var no=null;try{no=tkSeritOku(im)}catch(e){}bitir(no)};im.onerror=function(){bitir(null)};im.src=url};
+  rd.onerror=function(){toast("Dosya okunamadı",1)};rd.readAsArrayBuffer(f)}
+function tkNoIle(no){if(!no){var g=prompt("Görselden teklif bilgisi okunamadı (bu sürümden önce oluşturulmuş teklif ya da kırpılmış ekran görüntüsü olabilir).\n\nGörseldeki Teklif No'yu yazın (ör. TK-20261221-1430):","TK-");if(g===null)return;no=tkNoDuz(g);if(!no)return toast("Teklif No TK-YYYYAAGG-SSDD biçiminde olmalı",1)}
+  var p=act(function(){return api("tkGetir",{no:no})});if(p)p.then(function(d){if(d)tkSepet(d,"Teklifler sayfasından")})}
+// d: {no, c, kr, k:[[ürünNo, adet, birimFiyat, ad]]}
+function tkSepet(d,kay){var yok=[],cart=[];
+  d.k.forEach(function(x){var p=S.P.filter(function(y){return String(y.id)===String(x[0])})[0];if(!p){yok.push(x[3]||x[0]);return}
+    cart.push({id:p.id,ad:p.ad,qty:Number(x[1])||0,price:Number(x[2])||0,img:p.img})});
+  if(!cart.length)return toast(d.no+": teklifteki ürünler katalogda bulunamadı ("+yok.join(", ")+")",1);
+  if(S.cart.length&&!confirm("Sepetteki "+S.cart.length+" kalem çıkarılıp "+d.no+" teklifindeki "+cart.length+" kalem yüklensin mi?"))return;
+  S.cart=cart;S.tdB=null;S.tdO=false;S.iref=null;if(d.kr!==undefined&&d.kr!==null&&d.kr!=="")S.kr=Number(d.kr);
+  if(d.c){var c=S.C.filter(function(x){return String(x.no)===String(d.c)})[0];if(c)S.sc=c.no}
+  if(!S.nt)S.nt="Teklif "+d.no;S.tab="sale";render();
+  toast(d.no+" "+kay+" yüklendi: "+cart.length+" kalem"+(yok.length?" · katalogda bulunamayan: "+yok.join(", "):""),!!yok.length)}
+$("view").addEventListener("click",function(e){if(e.target.closest("#tku")){var f=$("tkf");if(f){f.value="";f.click()}}});
+$("view").addEventListener("change",function(e){if(e.target.id==="tkf"&&e.target.files&&e.target.files[0])tkDosya(e.target.files[0])});
+// ---- Toplamdan iskonto (2026-12-21) ----
+// Patron görünen genel toplamı yazar; kalemlerin KDV hariç fiyatları tutarları oranında düşer, kuruş farkı son kaleme yazılır.
+function tdKutu(c){var kd=c.k>0;
+  if(!S.tdO)return'<div style="margin-top:4px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">'+(S.tdB?'<button class="g" id="tdg" style="padding:2px 10px;font-size:12px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;min-height:0;width:auto">İskontoyu geri al</button>':'')+'<button class="g" id="tde" title="Toplamı elle düzeltin; indirim kalemlere oranında dağıtılır" style="padding:2px 10px;font-size:12px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;min-height:0;width:auto">✎ Toplamı düzelt</button></div>';
+  return'<div data-enter="tda" style="margin-top:6px;display:flex;gap:6px;align-items:center;justify-content:flex-end"><input id="tdv" type="number" min="0" step="any" placeholder="Yeni toplam ('+(kd?"KDV dahil":"KDV hariç")+')" style="width:200px;color:#111"><button id="tda" style="min-height:0;padding:6px 12px">Uygula</button><button class="g" id="tdx" style="padding:6px 10px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;min-height:0;width:auto">×</button></div>'}
+// Görünen toplam G'ye karşılık KDV hariç ara toplam
+function tdHedef(G){var r=Number(S.kr)||0,kd=S.pays.some(function(q){return q.k});
+  if(!kd||!r)return{a:G,g:G};
+  if(S.pays.length>1)return{err:"Karma ödemede KDV'li satır varken toplam düzeltilemez; önce toplamı düzeltin, sonra ödemeyi bölün"};
+  var a0=Math.round(G/(1+r/100)*100)/100,b=null;
+  for(var d=-20;d<=20;d++){var a=Math.round((a0*100+d))/100,g=Math.round((a+Math.round(a*r)/100)*100)/100,e=Math.abs(g-G);if(!b||e<b.e-1e-9)b={a:a,g:g,e:e}}
+  return b}
+// q adetli kalemin tutarını tam L yapan en kısa birim fiyat
+function tdFiyat(L,q){for(var d=2;d<=8;d++){var k=Math.pow(10,d),p=Math.round(L/q*k)/k;if(Math.round(q*p*100)/100===L)return p}return L/q}
+// Ara toplamı A'ya getirir: son kalem (tutarı sıfırdan büyük son satır) dışındakiler oranında, 2 haneli birim fiyatla; kalan son kaleme
+function tdDagit(cart,A){var t=cart.map(function(l){return Math.round((Number(l.qty)||0)*(Number(l.price)||0)*100)/100}),A0=0,son=-1;
+  t.forEach(function(x,i){A0+=x;if(x>0&&Number(cart[i].qty)>0)son=i});A0=Math.round(A0*100)/100;
+  if(!(A0>0)||son<0)return"Sepet toplamı sıfır";if(!(A>0))return"Toplam sıfırdan büyük olmalı";
+  var oran=A/A0,yeni=cart.map(function(l){return Number(l.price)||0}),s=0;
+  cart.forEach(function(l,i){if(i===son||!(t[i]>0))return;var p=Math.round((Number(l.price)||0)*oran*100)/100;yeni[i]=p;s+=Math.round((Number(l.qty)||0)*p*100)/100});
+  var Ls=Math.round((A-s)*100)/100;if(!(Ls>0))return"Bu toplam son kaleme sığmıyor; kalemleri elle düzeltin";
+  yeni[son]=tdFiyat(Ls,Number(cart[son].qty));
+  var top=0;cart.forEach(function(l,i){top+=Math.round((Number(l.qty)||0)*yeni[i]*100)/100});if(Math.round(top*100)!==Math.round(A*100))return"Dağıtım tutmadı ("+top+")";
+  return yeni}
+function tdUygula(){var v=$("tdv"),G=Math.round(Number(v&&v.value)*100)/100;if(!(G>0))return toast("Yeni toplamı yazın",1);
+  var h=tdHedef(G);if(h.err)return toast(h.err,1);
+  var y=tdDagit(S.cart,h.a);if(typeof y==="string")return toast(y,1);
+  var c0=calc();if(!S.tdB)S.tdB={ids:S.cart.map(function(l){return l.id+"|"+l.qty}),pr:S.cart.map(function(l){return l.price}),g:c0.g};
+  S.cart.forEach(function(l,i){l.price=y[i]});S.tdO=false;render();var c=calc();
+  toast("Toplam "+m(c0.g)+" → "+m(c.g)+(c.g!==G?" (KDV yuvarlaması nedeniyle "+m(G)+" tam tutmadı)":"")+(S.pays.length>1?" · ödeme paylarını yeniden dağıtın":""),c.g!==G)}
+function tdGeri(){var B=S.tdB;if(!B)return;var ids=S.cart.map(function(l){return l.id+"|"+l.qty});
+  if(ids.join(",")!==B.ids.join(","))return toast("Sepet değiştiği için iskonto geri alınamıyor; fiyatları elle düzeltin",1);
+  S.cart.forEach(function(l,i){l.price=B.pr[i]});S.tdB=null;render();toast("İskonto geri alındı")}
+$("view").addEventListener("click",function(e){var t=e.target.closest("#tde,#tda,#tdx,#tdg");if(!t)return;
+  if(t.id==="tde"){S.tdO=true;render();var v=$("tdv");if(v)v.focus()}else if(t.id==="tdx"){S.tdO=false;render()}else if(t.id==="tda")tdUygula();else tdGeri()});
 function custList(){
   // Borca göre sıralı; bakiyesi 0 olanlar yalnız aramada görünür
   var L=S.C.filter(function(x){return S.cq?fold(x.ad+" "+x.tel+" "+x.vergi).indexOf(fold(S.cq))>=0:Math.abs(x.bakiye)>=0.005}).sort(function(a,b){return b.bakiye-a.bakiye}),z=S.cq?0:S.C.length-L.length;
