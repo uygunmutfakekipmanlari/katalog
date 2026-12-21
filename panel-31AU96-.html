@@ -378,9 +378,9 @@ function tkDosya(f){if(!f)return;var rd=new FileReader();
   rd.onload=function(){var d=null,t=pngOku(new Uint8Array(rd.result),TKK);if(t){try{d=JSON.parse(decodeURIComponent(t))}catch(e){d=null}}
     if(d&&d.k&&d.k.length)return tkSepet(d,"görselden");
     var url=URL.createObjectURL(f),im=new Image(),bitir=function(no){URL.revokeObjectURL(url);tkNoIle(no)};
-    im.onload=function(){var no=null;try{no=tkSeritOku(im)}catch(e){}bitir(no)};im.onerror=function(){bitir(null)};im.src=url};
+    im.onload=function(){var no=null;try{no=tkSeritOku(im)}catch(e){}if(no)return bitir(no);ocrBasla(im);URL.revokeObjectURL(url)};im.onerror=function(){bitir(null)};im.src=url};
   rd.onerror=function(){toast("Dosya okunamadı",1)};rd.readAsArrayBuffer(f)}
-function tkNoIle(no){if(!no){var g=prompt("Görselden teklif bilgisi okunamadı (bu sürümden önce oluşturulmuş teklif ya da kırpılmış ekran görüntüsü olabilir).\n\nGörseldeki Teklif No'yu yazın (ör. TK-20261221-1430):","TK-");if(g===null)return;no=tkNoDuz(g);if(!no)return toast("Teklif No TK-YYYYAAGG-SSDD biçiminde olmalı",1)}
+function tkNoIle(no,vars){if(!no){var g=prompt("Teklif Teklifler sayfasından getirilecek.\n\nGörseldeki Teklif No'yu yazın (ör. TK-20261221-1430):",vars||"TK-");if(g===null)return;no=tkNoDuz(g);if(!no)return toast("Teklif No TK-YYYYAAGG-SSDD biçiminde olmalı",1)}
   var p=act(function(){return api("tkGetir",{no:no})});if(p)p.then(function(d){if(d)tkSepet(d,"Teklifler sayfasından")})}
 // d: {no, c, kr, k:[[ürünNo, adet, birimFiyat, ad]]}
 function tkSepet(d,kay){var yok=[],cart=[];
@@ -392,6 +392,78 @@ function tkSepet(d,kay){var yok=[],cart=[];
   if(d.c){var c=S.C.filter(function(x){return String(x.no)===String(d.c)})[0];if(c)S.sc=c.no}
   if(!S.nt)S.nt="Teklif "+d.no;S.tab="sale";render();
   toast(d.no+" "+kay+" yüklendi: "+cart.length+" kalem"+(yok.length?" · katalogda bulunamayan: "+yok.join(", "):""),!!yok.length)}
+// ---- Eski teklif görselleri: tarayıcıda OCR (Tesseract.js, Türkçe; ücretsiz, görsel dışarı gönderilmez) (2026-12-21) ----
+// Teklif görseli tkCiz düzeninde (1240 px genişlik) varsayılır; sütunlar x konumuyla ayrılır. Okunan satırlar onay listesinde düzeltilip sepete alınır.
+function ocrLib(){if(window.Tesseract)return Promise.resolve(window.Tesseract);return new Promise(function(ok,no){var t=document.createElement("script");t.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";t.integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";t.crossOrigin="anonymous";t.onload=function(){ok(window.Tesseract)};t.onerror=function(){no(new Error("OCR aracı yüklenemedi, interneti kontrol edin"))};document.head.appendChild(t)})}
+// Görseli 1240 genişlik çerçevesine göre büyütür (küçük JPEG'de okumayı iyileştirir)
+function ocrCanvas(img){var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=2000/w,cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+  var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality="high";x.drawImage(img,0,0,cv.width,cv.height);return{cv:cv,s:cv.width/1240}}
+function ocrOku(img,ilerle){var c=ocrCanvas(img);
+  return ocrLib().then(function(T){return T.createWorker("tur",1,{logger:function(m){if(ilerle&&m&&m.status)ilerle(m.status,m.progress||0)}})}).then(function(w){
+    return w.recognize(c.cv,{},{blocks:true,text:true}).then(function(r){w.terminate();return ocrCoz(ocrKelime(r.data),c.s,r.data.text||"")},function(e){w.terminate();throw e})})}
+function ocrKelime(d){var W=[];if(d.words&&d.words.length)W=d.words;else(d.blocks||[]).forEach(function(b){(b.paragraphs||[]).forEach(function(p){(p.lines||[]).forEach(function(l){(l.words||[]).forEach(function(x){W.push(x)})})})});
+  return W.filter(function(x){return x&&x.bbox&&String(x.text||"").trim()}).map(function(x){return{t:String(x.text).trim(),x0:x.bbox.x0,x1:x.bbox.x1,y0:x.bbox.y0,y1:x.bbox.y1,c:x.confidence}})}
+function ocrPara(s){s=String(s).replace(/\s/g,"");var m=s.match(/(\d{1,3}(?:[.,]\d{3})*)[.,](\d{2})/);if(m)return Number(m[1].replace(/[.,]/g,"")+"."+m[2]);m=s.match(/\d+/);return m?Number(m[0]):null}
+// ₺ işareti OCR'da rakama yapışabilir ("124,70 ₺" → "124,706"); bu yüzden ilk "binlik,kuruş" kalıbı alınır
+// Kelimeleri (1240 çerçevesinde) satırlara toplar, tablo sütunlarına ayırır
+function ocrCoz(W,s,txt){
+  W=W.map(function(w){return{t:w.t,x0:w.x0/s,x1:w.x1/s,yc:(w.y0+w.y1)/2/s,h:(w.y1-w.y0)/s,c:w.c}}).sort(function(a,b){return a.yc-b.yc});
+  var L=[];W.forEach(function(w){var g=L[L.length-1];if(g&&Math.abs(w.yc-g.yc)<Math.max(9,w.h*.6)){g.w.push(w);g.yc=(g.yc*(g.w.length-1)+w.yc)/g.w.length}else L.push({yc:w.yc,w:[w]})});
+  L.forEach(function(g){g.w.sort(function(a,b){return a.x0-b.x0});g.t=g.w.map(function(w){return w.t}).join(" ");g.f=fold(g.t)});
+  // Ekran görüntüsünde teklif kaydırılmış/küçülmüş olabilir: "FİYAT TEKLİFİ" sol kenarı (x=70) ve "Teklif No" sağ kenarı (x=1170) ile yatayı yeniden ölçekle
+  var sl=L.filter(function(g){return/fiyat teklif/.test(g.f)})[0],sr=L.filter(function(g){return/teklif no/.test(g.f)})[0];
+  if(sl&&sr){var x0=sl.w.filter(function(w){return/fiyat/i.test(fold(w.t))})[0],x1=sr.w[sr.w.length-1];
+    if(x0&&x1&&x1.x1-x0.x0>200){var K=1100/(x1.x1-x0.x0),B=x0.x0;W.forEach(function(w){w.x0=70+(w.x0-B)*K;w.x1=70+(w.x1-B)*K})}}
+  var o={no:"",kr:null,mus:"",rows:[]},hepsi=fold(txt+" "+L.map(function(g){return g.t}).join(" "));
+  var tk=String(txt+" "+L.map(function(g){return g.t}).join(" ")).match(/T\s*K\s*[-–—_.]?\s*(\d{8})\s*[-–—_.]?\s*(\d{4})/i);if(tk)o.no="TK-"+tk[1]+"-"+tk[2];
+  var kr=hepsi.match(/kdv\s*\(\s*%?\s*(\d{1,2})\s*\)/);if(kr)o.kr=Number(kr[1]);
+  var bas=-1,son=L.length;
+  for(var i=0;i<L.length;i++){if(bas<0&&/sayin|miktar|birim fiyat/.test(L[i].f))bas=i;if(bas>=0&&i>bas&&/toplam|teklifimiz|kdv dahil/.test(L[i].f)){son=i;break}
+    if(/^sayin\b/.test(L[i].f)&&!o.mus)o.mus=L[i].w.filter(function(w){return!/^say[iı]n$/i.test(fold(w.t))}).map(function(w){return w.t}).join(" ").replace(/^[.…\s]+|[.…\s]+$/g,"")}
+  var col=function(g,a,b){return g.w.filter(function(w){var c=(w.x0+w.x1)/2;return c>=a&&c<b})},cat=function(a){return a.map(function(w){return w.t}).join(" ")},cf=function(a){return a.reduce(function(m,w){return Math.min(m,w.c==null?100:w.c)},100)};
+  for(var j=bas+1;j<son;j++){var g=L[j];if(/miktar|birim fiyat/.test(g.f))continue;
+    var ad=col(g,105,655),q=col(g,655,748),f=col(g,848,1018),t=col(g,1018,1240),fv=ocrPara(cat(f)),tv=ocrPara(cat(t));
+    if(fv!==null&&tv!==null){var qv=ocrPara(cat(q).replace(/[^\d.,]/g,""));o.rows.push({ad:cat(ad),q:qv,f:fv,t:tv,cf:Math.min(cf(ad),cf(q),cf(f),cf(t))})}
+    else if(o.rows.length&&ad.length&&!q.length&&!f.length&&!t.length)o.rows[o.rows.length-1].ad+=" "+cat(ad)}
+  return o}
+// Ad benzerliği: harf ikilileri (Dice), 0–1
+function bigr(s){s=" "+fold(s).replace(/[^a-z0-9]+/g," ").trim()+" ";var o={};for(var i=0;i<s.length-1;i++){var k=s.substr(i,2);o[k]=(o[k]||0)+1}return o}
+function dice(a,b){var A=bigr(a),B=bigr(b),n=0,na=0,nb=0,k;for(k in A){na+=A[k];if(B[k])n+=Math.min(A[k],B[k])}for(k in B)nb+=B[k];return na+nb?2*n/(na+nb):0}
+function ocrAday(ad,n){var f=fold(ad).replace(/\s+/g," ").trim(),B=bigr(ad);
+  return S.P.map(function(p){var e=fold(p.ad).replace(/\s+/g," ").trim()===f;return{p:p,s:e?1:dice(ad,p.ad)}}).sort(function(a,b){return b.s-a.s}).slice(0,n||8)}
+// Satırları eşleştirir; şüpheli olanları işaretler
+function ocrEsle(o){o.rows.forEach(function(r){var c=ocrAday(r.ad,8),b=c[0],ik=c[1];r.ad0=r.ad;r.c=c;r.sec=b&&b.s>=.5?b.p.id:"";r.not=[];
+  if(!b||b.s<1){if(!b||b.s<.5)r.not.push("ürün bulunamadı, seçin");else if(b.s<.85||(ik&&b.s-ik.s<.08))r.not.push("en yakın ad seçildi, kontrol edin")}
+  if(!(r.q>0))r.not.push("miktar okunamadı");else if(Math.abs(Math.round(r.q*r.f*100)/100-r.t)>.02)r.not.push("miktar × fiyat tutarı tutmuyor ("+m(r.t)+")");
+  r.al=true});return o}
+function ocrModal(o){S.ocr=o;var w=$("ocm");if(!w){w=document.createElement("div");w.id="ocm";w.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;padding:12px";document.body.appendChild(w);
+    w.addEventListener("click",ocrTik);w.addEventListener("input",ocrGir);w.addEventListener("change",ocrGir)}
+  if(o.yuk){w.innerHTML='<div style="background:#fff;border-radius:12px;padding:20px;max-width:420px;width:100%"><b>Görsel okunuyor…</b><p class="mut" id="ocp">'+esc(o.yuk)+'</p><p class="mut" style="font-size:12px">İlk seferde Türkçe dil verisi (~2 MB) indirilir. Görsel bilgisayarınızda okunur, dışarı gönderilmez.</p></div>';return}
+  var sor=o.rows.filter(function(r){return r.not.length}).length;
+  w.innerHTML='<div style="background:#fff;border-radius:12px;max-width:860px;width:100%;max-height:94vh;display:flex;flex-direction:column;overflow:hidden">'+
+   '<div style="padding:12px 16px;border-bottom:1px solid #eee"><b>Görselden okunan teklif'+(o.no?" · "+esc(o.no):"")+'</b><div class="mut" style="font-size:13px">'+o.rows.length+' satır okundu'+(sor?' · <b style="color:#b26a00">'+sor+' satır kontrol istiyor (sarı)</b>':'')+(o.mus?' · Sayın '+esc(o.mus)+(o.cari?' (cari bulundu)':' (cari eşleşmedi)'):'')+(o.kr!==null?' · KDV %'+o.kr:'')+'. Ürünü, adedi ve fiyatı kontrol edin; fiyatlar KDV hariç, tekliften.</div></div>'+
+   '<div style="overflow:auto;padding:8px 12px;flex:1">'+(o.rows.length?o.rows.map(function(r,i){var bg=r.not.length?"#FFF4D6":"#fff";
+     return'<div style="background:'+bg+';border:1px solid #e5e5e5;border-radius:8px;padding:8px;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="checkbox" data-oal="'+i+'"'+(r.al?" checked":"")+' style="width:auto" title="Sepete al">'+
+      '<div style="flex:1;min-width:220px"><div class="mut" style="font-size:12px">Görselde: '+esc(r.ad0||"(okunamadı)")+'</div><select data-osec="'+i+'" style="width:100%"><option value="">— ürün seçin —</option>'+r.c.map(function(c){return'<option value="'+esc(c.p.id)+'"'+(c.p.id===r.sec?" selected":"")+'>'+esc(c.p.ad)+(c.p.kod?" · "+esc(c.p.kod):"")+' (%'+Math.round(c.s*100)+')</option>'}).join("")+'</select><input data-oara="'+i+'" placeholder="Listede yoksa ürün ara…" style="margin-top:4px;width:100%"></div>'+
+      '<label class="mut" style="font-size:12px">Adet<input class="cl" type="number" min="0" step="any" data-oq="'+i+'" value="'+(r.q>0?r.q:"")+'"></label><label class="mut" style="font-size:12px">Birim fiyat<input class="pr" type="number" min="0" step="any" data-of="'+i+'" value="'+r.f+'"></label></div>'+
+      (r.not.length?'<div style="color:#8a5a00;font-size:12px;margin-top:4px">⚠ '+esc(r.not.join(" · "))+'</div>':'')+'</div>'}).join(""):'<p>Görselde teklif satırı bulunamadı. Görsel bir FİYAT TEKLİFİ değil ya da çok bulanık olabilir.</p>')+'</div>'+
+   '<div style="display:flex;gap:8px;padding:12px 16px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid #eee"><button class="g" id="ocx">Vazgeç</button><button class="g" id="ocn">TK no ile getir</button>'+(o.rows.length?'<button id="ocok">Onayla, sepete ekle</button>':'')+'</div></div>'}
+function ocrGir(e){var t=e.target,o=S.ocr,d=t.dataset;if(!o)return;
+  if(d.oal!==undefined)o.rows[d.oal].al=t.checked;else if(d.osec!==undefined)o.rows[d.osec].sec=t.value;else if(d.oq!==undefined)o.rows[d.oq].q=Number(t.value);else if(d.of!==undefined)o.rows[d.of].f=Number(t.value);
+  else if(d.oara!==undefined&&e.type==="input"){var r=o.rows[d.oara],q=t.value.trim(),c=q.length>1?filt(q).slice(0,8).map(function(p){return{p:p,s:1}}):ocrAday(r.ad0,8),sel=$("ocm").querySelector('[data-osec="'+d.oara+'"]');if(!c.length)c=ocrAday(q,8);r.c=c;if(c[0]&&t.value)r.sec=c[0].p.id;
+    sel.innerHTML='<option value="">— ürün seçin —</option>'+c.map(function(x){return'<option value="'+esc(x.p.id)+'"'+(x.p.id===r.sec?" selected":"")+'>'+esc(x.p.ad)+(x.p.kod?" · "+esc(x.p.kod):"")+'</option>'}).join("")}}
+function ocrTik(e){var t=e.target,o=S.ocr,w=$("ocm");if(t===w||t.id==="ocx"){w.remove();S.ocr=null;return}
+  if(t.id==="ocn"){w.remove();S.ocr=null;tkNoIle(null,o&&o.no);return}
+  if(t.id!=="ocok")return;var al=o.rows.filter(function(r){return r.al});if(!al.length)return toast("Sepete alınacak satır seçin",1);
+  var eks=al.filter(function(r){return!r.sec||!(r.q>0)||!(r.f>=0)});if(eks.length)return toast(eks.length+" seçili satırda ürün, adet ya da fiyat eksik",1);
+  var d={no:o.no||"görsel",kr:o.kr,c:o.cari||"",k:al.map(function(r){var p=S.P.filter(function(x){return x.id===r.sec})[0];return[r.sec,r.q,r.f,p?p.ad:r.ad0]})};
+  w.remove();S.ocr=null;tkSepet(d,"görselden (OCR)")}
+function ocrBasla(img){ocrModal({yuk:"Hazırlanıyor…"});
+  ocrOku(img,function(st,p){var e=$("ocp");if(e)e.textContent=({"loading tesseract core":"OCR aracı yükleniyor","loading language traineddata":"Türkçe dil verisi yükleniyor","recognizing text":"Yazılar okunuyor"}[st]||st)+(p?" %"+Math.round(p*100):"")})
+  .then(function(o){ocrEsle(o);if(o.mus){var cf=fold(o.mus).trim(),c=S.C.filter(function(x){return fold(x.ad).trim()===cf})[0];if(c)o.cari=c.no}
+    // Yeni sürüm teklifiyse (şerit kırpılmış) TK no sayfada olabilir: önce oradan dene
+    if(o.no)return api("tkGetir",{no:o.no}).then(function(d){var w=$("ocm");if(w)w.remove();tkSepet(d,"Teklifler sayfasından")},function(){ocrModal(o)});ocrModal(o)})
+  .catch(function(e){var w=$("ocm");if(w)w.remove();toast("Görsel okunamadı: "+(e&&e.message||e),1);tkNoIle(null)})}
 $("view").addEventListener("click",function(e){if(e.target.closest("#tku")){var f=$("tkf");if(f){f.value="";f.click()}}});
 $("view").addEventListener("change",function(e){if(e.target.id==="tkf"&&e.target.files&&e.target.files[0])tkDosya(e.target.files[0])});
 // ---- Toplamdan iskonto (2026-12-21) ----
